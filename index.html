@@ -854,6 +854,17 @@ html[data-theme="dark"] .seg-att button.on-e{background:#2B5B9B;color:#EAF1FB}
   .msg-card-h{flex-direction:column;align-items:stretch;gap:8px}
   .msg-card-h .row-actions{justify-content:flex-start}
 }
+
+/* ===== paused academy ===== */
+.paused-wrap{min-height:100vh;display:grid;place-items:center;padding:26px 18px;background:var(--bg)}
+.paused-card{max-width:440px;text-align:center;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;padding:34px 26px;box-shadow:var(--sh-1)}
+.paused-ic{width:56px;height:56px;border-radius:17px;background:#FBF1DF;color:#8A5A12;display:grid;place-items:center;margin:0 auto 16px}
+.paused-ic svg{width:26px;height:26px}
+html[data-theme="dark"] .paused-ic{background:#3A2E14;color:#E4C27A}
+.paused-t{font-size:19px;font-weight:800;margin-bottom:10px}
+.paused-s{font-size:13.6px;line-height:1.85;color:var(--ink-3);margin-bottom:10px}
+.paused-who{font-size:12.4px;color:var(--ink-3);margin:14px 0 18px;padding-top:14px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1458,7 +1469,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "2.1";
+const VERSION = "2.2";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1611,7 +1622,8 @@ const S = {
   support: null, supportState: null, spTimer: null, setupOpen: null, email: null, naType: "academy",
   att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false },
   fees: { period: null, groupId: "all", rows: [], all: [], loading: false },
-  msg: { kind: "fees", groupId: "all", text: {}, balances: {}, selected: {}, sends: [], loading: false }
+  msg: { kind: "fees", groupId: "all", text: {}, balances: {}, selected: {}, sends: [], loading: false },
+  paused: false
 };
 
 const NAV = [
@@ -1859,6 +1871,16 @@ const DB = {
     if (error) throw error;
     return Array.isArray(data) ? data : [];
   },
+  async operatorPause(){
+    const { data, error } = await sb.rpc("operator_pause");
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+  async operatorSetPause(academyId, untilISO){
+    const { data, error } = await sb.rpc("operator_pause", { p_academy: academyId, p_until: untilISO });
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
   async operatorAcademies(){
     const { data, error } = await sb.rpc("operator_academies");
     if (error) throw error;
@@ -1976,7 +1998,7 @@ function errText(e){
   if (/admin only|academy admin only/i.test(m)) return T2("هذا الإجراء لمدير الأكاديمية فقط", "Only the academy admin can do this");
   if (/Invalid login credentials|invalid_grant/i.test(m)) return T2("كلمة المرور الحالية غير صحيحة", "Your current password is not correct");
   if (/support access is off/i.test(m)) return T2("الصلاحية مقفولة — الأكاديمية لم تسمح بالوصول أو انتهت المدة", "Access is off — the academy has not allowed it, or it expired");
-  if (/support_grant|support_set|support_audit|operator_support|is_operator|operator_academies|operator_create_academy|operator only/i.test(m)) return T2("طبقة المشغّل غير مُفعّلة بعد — شغّل ملف darb-supabase-operator.sql في Supabase", "Operator layer not installed yet — run darb-supabase-operator.sql in Supabase");
+  if (/support_grant|support_set|support_audit|operator_support|is_operator|operator_academies|operator_create_academy|operator_pause|operator only/i.test(m)) return T2("طبقة المشغّل غير مُفعّلة بعد — شغّل ملف darb-supabase-operator.sql في Supabase", "Operator layer not installed yet — run darb-supabase-operator.sql in Supabase");
   if (/duplicate key/i.test(m)) return T2("هذا السجل موجود بالفعل", "That record already exists");
   if (/operator only/i.test(m)) return T2("هذه العملية للمشغّل فقط", "This action is for the operator only");
   if (/slug already taken/i.test(m)) return T2("الرابط المختصر مستعمل بالفعل", "That short link is already taken");
@@ -2375,7 +2397,17 @@ const App = {
           .select("id,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", data.academy_id).maybeSingle();
       }
       if (acRes.error) throw acRes.error;
-      S.academy = acRes.data || { name_ar:"—", name_en:"—", type:"edu" };
+      if (!acRes.data){
+        /* the academy row is not visible to us: the operator paused it, or it was closed.
+           every table is gated by current_academy(), so nothing else would load either. */
+        S.paused = true;
+        Auth.hide();
+        $("#app").style.display = "";
+        App.renderPaused();
+        return;
+      }
+      S.paused = false;
+      S.academy = acRes.data;
       await DB.loadAll();
     } else {
       S.academy = null;
@@ -2384,6 +2416,22 @@ const App = {
     $("#app").style.display = "";
     App.renderAll();
     App.go(canScreen(S.route) ? S.route : (hasAcademy() ? "dash" : "operator"));
+  },
+
+  renderPaused(){
+    const host = $("#app");
+    const nm = S.profile ? (I18n.lang === "ar" ? (S.profile.name_ar || S.profile.username) : (S.profile.name_en || S.profile.username)) : "";
+    host.innerHTML = `
+      <div class="paused-wrap">
+        <div class="paused-card">
+          <div class="paused-ic">${IC.clock}</div>
+          <div class="paused-t">${T2("الحساب موقوف مؤقتاً", "This account is paused")}</div>
+          <div class="paused-s">${T2("الاشتراك متوقف حالياً، فمش ممكن الدخول على البيانات دلوقتي. كل بياناتك محفوظة زي ما هي وهترجع زي ما كانت أول ما يتم التجديد.", "The subscription is paused, so the data cannot be opened right now. Nothing is lost — everything comes back exactly as it was when it is renewed.")}</div>
+          <div class="paused-s">${T2("كلّم مشغّل النظام لتجديد الاشتراك.", "Contact the system operator to renew.")}</div>
+          ${nm ? `<div class="paused-who">${esc(nm)}</div>` : ""}
+          <button class="btn btn-g" onclick="Auth.logout()">${T2("تسجيل الخروج", "Sign out")}</button>
+        </div>
+      </div>`;
   },
 
   academyName(){
@@ -3043,6 +3091,14 @@ App.msgLoad = async function(){
 };
 
 /* ---------- fees ---------- */
+/* a timestamptz rendered as the user's own calendar day, not the UTC one */
+function localDay(iso){
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso || "").slice(0,10);
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+}
+
 function monthStart(d){
   const x = d ? new Date(d) : new Date();
   return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-01";
@@ -3866,11 +3922,30 @@ R.operator = function(){
   App.loadOperator();
 };
 
+App.setPause = async function(academyId, untilISO){
+  const btn = $("#pauseSave");
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
+  try {
+    await DB.operatorSetPause(academyId, untilISO);
+    UI.closeModal();
+    toast(untilISO ? T2("تم إيقاف الأكاديمية مؤقتاً", "Academy paused") : T2("تم تشغيل الأكاديمية", "Academy resumed"));
+    await App.loadOperator();
+  } catch (e){
+    const err = $("#pauseErr");
+    if (err) err.textContent = errText(e); else toast(errText(e), "err");
+  } finally {
+    busy(btn, false);
+  }
+};
+
 App.loadOperator = async function(){
   const host = () => $("#opBody");
-  let rows = [], err = null, del = [];
+  let rows = [], err = null, del = [], pauses = [];
   try { const got = await DB.operatorAcademies(); rows = Array.isArray(got) ? got : []; } catch (e) { err = errText(e); }
   if (!err){ try { del = await DB.operatorDeletions(); } catch (e) { del = []; } }
+  if (!err){ try { pauses = await DB.operatorPause(); } catch (e) { pauses = []; } }
+  const pauseMap = {};
+  pauses.forEach(p => { if (p && p.id) pauseMap[p.id] = p.paused_until; });
   S.opDeletions = del;
   if (!host()) return;
   if (err){
@@ -3888,9 +3963,14 @@ App.loadOperator = async function(){
     return base + "?a=" + slug;
   };
 
+  const now = Date.now();
+  const pausedRows = rows.filter(r => pauseMap[r.id] && new Date(pauseMap[r.id]).getTime() > now);
   const tableRows = rows.map(r => {
     const ageDays = (Date.now() - new Date(r.created_at || 0).getTime()) / 86400000;
     const fresh = ageDays >= 0 && ageDays < 7;
+    const until = pauseMap[r.id];
+    const paused = !!(until && new Date(until).getTime() > now);
+    const untilTxt = paused ? fmtDate(localDay(until)) : "";
     const nm = I18n.lang === "ar" ? (r.name_ar || r.name_en) : (r.name_en || r.name_ar);
     return `<tr>
       <td><div class="who"><div class="ava ava-sm">${logoMarkup(r.id, esc(nm).slice(0,2))}</div>
@@ -3903,7 +3983,8 @@ App.loadOperator = async function(){
         ${r.support_active ? `<button class="linkish" onclick="App.openSupport('${r.id}')">${T2("عرض", "Open")}</button>` : ""}</td>
       <td class="hide-sm">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
       <td><div class="rowline" style="gap:8px;flex-wrap:nowrap">
-          <span class="pill ${fresh ? "p-grey" : "p-green"}"><i></i>${fresh ? T2("جديدة", "New") : T2("نشطة", "Active")}</span>
+          <span class="pill ${paused ? "p-gold" : (fresh ? "p-grey" : "p-green")}"><i></i>${paused ? T2("موقوفة حتى ", "Paused until ") + esc(untilTxt) : (fresh ? T2("جديدة", "New") : T2("نشطة", "Active"))}</span>
+          <button class="icon-sm" title="${paused ? T2("تشغيل الآن", "Resume now") : T2("إيقاف مؤقت", "Pause")}" onclick="UI.pauseAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${until ? esc(String(until)) : ""}')">${paused ? IC.check : IC.clock}</button>
           <button class="icon-sm danger" title="${T2("حذف الأكاديمية", "Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
         </div>
         <div class="t-sub" style="margin-top:3px">${esc(typeLabel(r.type))}</div></td>
@@ -3918,7 +3999,8 @@ App.loadOperator = async function(){
     </div>
     <div class="card">
       <div class="card-h"><div><div class="card-t">${T2("الأكاديميات", "Academies")}</div>
-        <div class="card-s">${T2("أرسل رابط كل أكاديمية لصاحبها — يفتح صفحة دخول أكاديميته وحدها", "Send each academy's link to its owner — it opens that academy's sign-in page only")}</div></div></div>
+        <div class="card-s">${T2("أرسل رابط كل أكاديمية لصاحبها — يفتح صفحة دخول أكاديميته وحدها", "Send each academy's link to its owner — it opens that academy's sign-in page only")}</div></div>
+        ${pausedRows.length ? `<div class="card-a"><span class="pill p-gold"><i></i>${arNum(pausedRows.length)} ${T2("موقوفة", "paused")}</span></div>` : ""}</div>
       ${rows.length ? `<div class="tbl-wrap"><table>
         <thead><tr><th>${T2("الأكاديمية", "Academy")}</th><th class="hide-sm">${T2("الرابط", "Link")}</th>
           <th class="num">${T2("الحسابات", "Staff")}</th><th class="num">${T2("ال{students}", "{Students}")}</th>
@@ -4363,6 +4445,44 @@ UI.feeHistory = async function(studentId){
     </div>
     <div class="modal-b">${body}</div>
     <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`);
+};
+
+/* ---------- pause / resume an academy ---------- */
+UI.pauseAcademy = function(id, name, untilISO){
+  const paused = untilISO && new Date(untilISO).getTime() > Date.now();
+  const pad = n => String(n).padStart(2,"0");
+  const d = new Date(Date.now() + 30*86400000);
+  const def = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  const cur = paused ? (() => {
+    const x = new Date(untilISO);
+    return x.getFullYear() + "-" + pad(x.getMonth()+1) + "-" + pad(x.getDate()) + "T" + pad(x.getHours()) + ":" + pad(x.getMinutes());
+  })() : def;
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${paused ? T2("تشغيل الأكاديمية", "Resume the academy") : T2("إيقاف مؤقت", "Pause the academy")}</div>
+      <div class="modal-s">${esc(name || "")}</div>
+    </div>
+    <div class="modal-b">
+      ${paused
+        ? `<div class="hint" style="margin-bottom:12px">${T2("موقوفة حتى ", "Paused until ") + esc(fmtDate(localDay(untilISO)))}</div>`
+        : `<div class="field"><label>${T2("موقوفة حتى", "Paused until")}</label>
+             <input class="inp" type="datetime-local" id="pauseUntil" value="${cur}"></div>
+           <div class="hint">${T2("هترجع لوحدها في الميعاد ده — مش محتاج تفتكرها. وتقدر تشغّلها في أي وقت من الزرار التاني.", "It comes back by itself at that time — you do not have to remember it. You can also switch it back on at any moment.")}</div>`}
+      <div class="auth-err" id="pauseErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      ${paused
+        ? `<button class="btn btn-p" id="pauseSave" onclick="App.setPause('${id}', null)">${T2("تشغيل الآن", "Resume now")}</button>`
+        : `<button class="btn btn-p" id="pauseSave" onclick="App.setPause('${id}', UI.pauseValue())">${T2("إيقاف", "Pause")}</button>`}
+    </div>`);
+};
+
+UI.pauseValue = function(){
+  const el = $("#pauseUntil");
+  if (!el || !el.value) return null;
+  const d = new Date(el.value);
+  return isNaN(d) ? null : d.toISOString();
 };
 
 /* =========================================================
