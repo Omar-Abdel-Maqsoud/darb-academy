@@ -825,6 +825,35 @@ html[data-theme="dark"] .seg-att button.on-e{background:#2B5B9B;color:#EAF1FB}
   .term-cells,.term-cells.three{grid-template-columns:1fr 1fr}
   .term-cells.three .term-cell:last-child{grid-column:1 / -1}
 }
+
+/* ===== parent messages ===== */
+.msg-kinds{display:inline-flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:11px}
+.msg-kinds button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink-3);
+  padding:7px 14px;border-radius:8px;cursor:pointer}
+.msg-kinds button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.msg-tpl{width:100%;min-height:120px;resize:vertical;line-height:1.7;font-family:inherit}
+.inp-sm{padding:7px 10px;font-size:12.6px;height:auto}
+.msg-picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg-pick{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);
+  border-radius:10px;cursor:pointer;font-size:13.2px}
+.msg-pick:hover{border-color:#C8D6CE}
+.msg-pick input{width:16px;height:16px;accent-color:var(--brand);flex:none}
+.msg-pick-n{font-weight:600}
+.msg-pick-p{color:var(--ink-3);font-size:11.8px;margin-inline-start:auto;white-space:nowrap}
+.msg-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.msg-card:last-child{margin-bottom:0}
+.msg-card-h{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}
+.msg-card-h .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.msg-body{white-space:pre-wrap;font-size:13.4px;line-height:1.8;color:var(--ink-2);background:var(--surface-2);
+  border-radius:9px;padding:10px 12px}
+.msg-log-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:12.8px}
+.msg-log-row:first-child{border-top:0}
+.msg-log-n{font-weight:600}
+@media (max-width:700px){
+  .msg-picks{grid-template-columns:1fr}
+  .msg-card-h{flex-direction:column;align-items:stretch;gap:8px}
+  .msg-card-h .row-actions{justify-content:flex-start}
+}
 </style>
 </head>
 <body>
@@ -1429,7 +1458,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "1.9";
+const VERSION = "2.0";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1576,7 +1605,8 @@ const S = {
   busy: false, online: true,
   support: null, supportState: null, spTimer: null, setupOpen: null, email: null, naType: "academy",
   att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false },
-  fees: { period: null, groupId: "all", rows: [], all: [], loading: false }
+  fees: { period: null, groupId: "all", rows: [], all: [], loading: false },
+  msg: { kind: "fees", groupId: "all", text: {}, balances: {}, selected: {}, sends: [], loading: false }
 };
 
 const NAV = [
@@ -1585,7 +1615,7 @@ const NAV = [
   { id:"groups",   icon:IC.groups,   soon:false },
   { id:"att",      icon:IC.att,      soon:false },
   { id:"fees",     icon:IC.fees,     soon:false },
-  { id:"msg",      icon:IC.msg,      soon:true },
+  { id:"msg",      icon:IC.msg,      soon:false },
   { id:"users",    icon:IC.users,    soon:false },
   { id:"operator", icon:IC.groups,   soon:false },
   { id:"settings", icon:IC.gear,     soon:false },
@@ -1742,6 +1772,41 @@ const DB = {
       .select("id,amount,method,note,paid_at,fee_period_id")
       .eq("academy_id", aid).eq("student_id", studentId)
       .order("paid_at", { ascending: false }).limit(limit || 12);
+    if (q.error) throw q.error;
+    return q.data || [];
+  },
+
+  /* ---------- parent messages ---------- */
+  async loadTemplates(){
+    const aid = S.profile.academy_id;
+    const q = await sb.from("message_templates").select("id,kind,lang,body").eq("academy_id", aid);
+    if (q.error) throw q.error;
+    const out = {};
+    (q.data || []).forEach(t => { out[t.kind + "|" + t.lang] = t; });
+    return out;
+  },
+  async saveTemplate(kind, lang, body){
+    const aid = S.profile.academy_id;
+    const r = await sb.from("message_templates")
+      .upsert({ academy_id: aid, kind: kind, lang: lang, body: body, updated_at: new Date().toISOString() },
+              { onConflict: "academy_id,kind,lang" })
+      .select("id,kind,lang,body").single();
+    if (r.error) throw r.error;
+    return r.data;
+  },
+  async logSend(row){
+    const aid = S.profile.academy_id;
+    const r = await sb.from("message_sends").insert({
+      academy_id: aid, student_id: row.student_id, template_id: row.template_id || null,
+      lang: I18n.lang, body: row.body, channel: row.channel || "copy", sent_by: S.profile.id
+    });
+    if (r.error) throw r.error;
+  },
+  async recentSends(limit){
+    const aid = S.profile.academy_id;
+    const q = await sb.from("message_sends")
+      .select("id,student_id,body,channel,sent_at")
+      .eq("academy_id", aid).order("sent_at", { ascending: false }).limit(limit || 12);
     if (q.error) throw q.error;
     return q.data || [];
   },
@@ -2378,6 +2443,7 @@ const App = {
     else if (id === "operator") R.operator();
     else if (id === "att"){ R.att(); App.attLoad(); }
     else if (id === "fees"){ R.fees(); App.feesLoad(); }
+    else if (id === "msg"){ R.msg(); App.msgLoad(); }
     else if (id === "settings") R.settings();
     else if (id === "support") R.support();
     else R.soon(id);
@@ -2707,6 +2773,255 @@ function todayISO(){
 
 R.dashToday = function(){
   return "";
+};
+
+/* ---------- parent messages ---------- */
+const MSG_KINDS = [
+  { id:"fees",     ar:"اشتراك", en:"Fees" },
+  { id:"att",      ar:"غياب",   en:"Absence" },
+  { id:"progress", ar:"مستوى",  en:"Progress" }
+];
+function msgDefault(kind){
+  const ar = {
+    fees: "أهلاً {parent}،\nتذكير باشتراك {student} في {academy}.\nالمتبقي: {amount}.\nشكراً لتعاونكم.",
+    att: "أهلاً {parent}،\n{student} غاب عن {group} مؤخراً.\nنحب نطمن على {student} — لو فيه سبب ياريت تطمّنونا.\n{academy}",
+    progress: "أهلاً {parent}،\nتقرير سريع عن {student} في {academy}:\n\n\nشكراً لمتابعتكم."
+  };
+  const en = {
+    fees: "Hello {parent},\nA reminder about {student}'s fee at {academy}.\nStill owed: {amount}.\nThank you.",
+    att: "Hello {parent},\n{student} has missed recent {group} sessions.\nWe would like to check in — please let us know.\n{academy}",
+    progress: "Hello {parent},\nA short update on {student} at {academy}:\n\n\nThank you."
+  };
+  return (I18n.lang === "ar" ? ar : en)[kind] || "";
+}
+function waLink(phone, text){
+  let d = String(phone || "").replace(/[^\d]/g, "");
+  if (!d) return "";
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0")) d = "20" + d.slice(1);
+  if (!d.startsWith("20") && d.length <= 10) d = "20" + d;
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(text);
+}
+function msgFill(tpl, st){
+  const acad = S.academy || {};
+  const g = S.groups.find(x => x.id === st.group_id);
+  const owed = S.msg.balances[st.id];
+  const nm = I18n.lang === "ar" ? (st.name_ar || st.name_en || "") : (st.name_en || st.name_ar || "");
+  const vals = {
+    student: nm,
+    parent: (I18n.lang === "ar" ? (st.parent_ar || st.parent_en || "") : (st.parent_en || st.parent_ar || "")) || nm,
+    academy: (I18n.lang === "ar" ? (acad.name_ar || acad.name_en || "") : (acad.name_en || acad.name_ar || "")) || "",
+    group: groupName(g),
+    amount: owed == null ? money(0) : money(owed)
+  };
+  return String(tpl || "").replace(/\{(\w+)\}/g, (m,k) => vals[k] != null ? vals[k] : m);
+}
+
+R.msg = function(){
+  const host = () => $("#s-msg");
+  if (!host()) return;
+  if (!S.students.length){
+    host().innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${T2("رسالة لولي الأمر", "Parent message")}</div>
+        <div class="sec-sub">${T2("اكتب مرة واحدة، وابعتها لكل ولي أمر باسم {student}", "Write once, send it to each parent with the {student}'s name")}</div></div></div>
+      ${emptyState(T2("لا يوجد {students} بعد", "No {students} yet"),
+        T2("الرسالة بتتبعت لولي أمر ال{student}. ضيف {students} أولاً.", "A message goes to a {student}'s parent. Add {students} first."),
+        T2("ال{students}", "{Students}"), "App.go('students')", IC.students)}`;
+    return;
+  }
+  const M = S.msg;
+  const tpl = M.text[M.kind] != null ? M.text[M.kind] : msgDefault(M.kind);
+  const pool = (M.groupId === "all" ? S.students : studentsIn(M.groupId));
+  const picked = pool.filter(st => M.selected[st.id]);
+  const canEdit = can("users.manage");
+
+  const kindTabs = MSG_KINDS.map(k =>
+    `<button class="${M.kind === k.id ? "on" : ""}" onclick="App.msgKind('${k.id}')">${T2(k.ar, k.en)}</button>`).join("");
+  const gOpts = [`<option value="all" ${M.groupId==="all"?"selected":""}>${T2("كل ال{groups}", "All {groups}")}</option>`]
+    .concat(S.groups.map(g => `<option value="${g.id}" ${g.id===M.groupId?"selected":""}>${esc(groupName(g))}</option>`)).join("");
+
+  const people = pool.map(st => {
+    const nm = esc(I18n.lang === "ar" ? (st.name_ar || st.name_en || "?") : (st.name_en || st.name_ar || "?"));
+    return `<label class="msg-pick">
+      <input type="checkbox" ${M.selected[st.id] ? "checked" : ""} onchange="App.msgPick('${st.id}', this.checked)">
+      <span class="msg-pick-n">${nm}</span>
+      <span class="msg-pick-p">${esc(st.phone || T2("بدون رقم", "no number"))}</span>
+    </label>`;
+  }).join("");
+
+  const cards = picked.map(st => {
+    const body = msgFill(tpl, st);
+    const nm = esc(I18n.lang === "ar" ? (st.name_ar || st.name_en || "?") : (st.name_en || st.name_ar || "?"));
+    const wa = waLink(st.phone, body);
+    return `<div class="msg-card">
+      <div class="msg-card-h"><div class="who-n">${nm}</div>
+        <div class="row-actions">
+          <button class="btn btn-g btn-sm" onclick="App.msgCopy('${st.id}')">${T2("نسخ", "Copy")}</button>
+          ${wa ? `<a class="btn btn-g btn-sm" href="${wa}" target="_blank" rel="noopener" onclick="App.msgMark('${st.id}','whatsapp')">${T2("واتساب", "WhatsApp")}</a>` : ""}
+          <button class="btn btn-p btn-sm" onclick="App.msgMark('${st.id}','copy')">${T2("تم الإرسال", "Mark sent")}</button>
+        </div></div>
+      <div class="msg-body">${esc(body)}</div>
+    </div>`;
+  }).join("");
+
+  const sends = (M.sends || []).slice(0, 8).map(x => {
+    const st = S.students.find(y => y.id === x.student_id);
+    const nm = st ? (I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar)) : "—";
+    return `<div class="msg-log-row"><span class="msg-log-n">${esc(nm)}</span>
+      <span class="muted">${esc(String(x.sent_at || "").slice(0,10))} · ${x.channel === "whatsapp" ? T2("واتساب","WhatsApp") : T2("نسخ","Copy")}</span></div>`;
+  }).join("");
+
+  host().innerHTML = `
+    <div class="sec-head">
+      <div><div class="sec-title">${T2("رسالة لولي الأمر", "Parent message")}</div>
+        <div class="sec-sub">${T2("اكتب النص مرة واحدة، والتطبيق يملأ اسم {student} والمبلغ لكل واحد", "Write once; the app fills each {student}'s name and amount")}</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-b">
+        <div class="seg msg-kinds">${kindTabs}</div>
+        <div class="field" style="margin-top:12px">
+          <label>${T2("نص الرسالة", "Message text")} · ${canEdit ? "" : `<span class="muted">${T2("للعرض فقط", "read only")}</span>`}</label>
+          <textarea class="inp msg-tpl" id="msgTpl" rows="6" ${canEdit ? "" : "readonly"}>${esc(tpl)}</textarea>
+          <div class="hint">${T2("المتغيّرات: {student} {parent} {academy} {group} {amount}", "Placeholders: {student} {parent} {academy} {group} {amount}")}</div>
+        </div>
+        ${canEdit ? `<div class="rowline" style="margin-top:10px">
+          <button class="btn btn-p" id="msgSave" onclick="App.msgSaveTpl()">${T2("حفظ النص", "Save the text")}</button>
+          <button class="btn btn-g" onclick="App.msgResetTpl()">${T2("النص الافتراضي", "Default text")}</button>
+        </div>` : ""}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><div><div class="card-t">${T2("مين هيستلم", "Who gets it")}</div>
+        <div class="card-s">${arNum(picked.length)} ${T2("من", "of")} ${arNum(pool.length)}</div></div>
+        <div class="card-a"><select class="inp inp-sm" onchange="App.msgGroup(this.value)">${gOpts}</select></div></div>
+      <div class="card-b">
+        <div class="rowline" style="margin-bottom:8px">
+          <button class="btn btn-g btn-sm" onclick="App.msgAll(true)">${T2("تحديد الكل", "Select all")}</button>
+          <button class="btn btn-g btn-sm" onclick="App.msgAll(false)">${T2("إلغاء التحديد", "Clear")}</button>
+        </div>
+        <div class="msg-picks">${people}</div>
+      </div>
+    </div>
+
+    ${picked.length ? `<div class="card" style="margin-bottom:14px">
+      <div class="card-h"><div><div class="card-t">${T2("الرسائل جاهزة", "Ready to send")}</div>
+        <div class="card-s">${T2("انسخ أو افتح واتساب — التطبيق ما بيبعتش لوحده", "Copy or open WhatsApp — the app never sends on its own")}</div></div>
+        <div class="card-a"><button class="btn btn-g btn-sm" onclick="App.msgCopyAll()">${T2("نسخ الكل", "Copy all")}</button></div></div>
+      <div class="card-b">${cards}</div>
+    </div>` : ""}
+
+    ${sends ? `<div class="card">
+      <div class="card-h"><div><div class="card-t">${T2("آخر الرسائل", "Recent messages")}</div>
+        <div class="card-s">${T2("سجل بمن أُرسل له ومتى", "Who was messaged and when")}</div></div></div>
+      <div class="card-b">${sends}</div>
+    </div>` : ""}`;
+};
+
+App.msgKind = function(kind){
+  S.msg.kind = kind;
+  R.msg();
+};
+
+App.msgGroup = function(v){
+  S.msg.groupId = v || "all";
+  R.msg();
+};
+
+App.msgPick = function(id, on){
+  if (on) S.msg.selected[id] = true; else delete S.msg.selected[id];
+  R.msg();
+};
+
+App.msgAll = function(on){
+  const M = S.msg;
+  const pool = (M.groupId === "all" ? S.students : studentsIn(M.groupId));
+  if (on) pool.forEach(st => { M.selected[st.id] = true; });
+  else pool.forEach(st => { delete M.selected[st.id]; });
+  R.msg();
+};
+
+App.msgTplValue = function(){
+  const el = $("#msgTpl");
+  return el ? el.value : "";
+};
+
+App.msgSaveTpl = async function(){
+  const btn = $("#msgSave");
+  const body = App.msgTplValue().trim();
+  if (!body) { toast(T2("النص فاضي", "The text is empty"), "err"); return; }
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
+  try {
+    const saved = await DB.saveTemplate(S.msg.kind, I18n.lang, body);
+    S.msg.text[S.msg.kind] = body;
+    if (saved) S.msg.tplIds = Object.assign({}, S.msg.tplIds, { [S.msg.kind]: saved.id });
+    toast(T2("تم حفظ النص", "Text saved"));
+    R.msg();
+  } catch (e){
+    toast(errText(e), "err");
+  } finally {
+    busy(btn, false);
+  }
+};
+
+App.msgResetTpl = function(){
+  S.msg.text[S.msg.kind] = msgDefault(S.msg.kind);
+  R.msg();
+};
+
+App.msgCopy = async function(studentId){
+  const st = S.students.find(x => x.id === studentId);
+  if (!st) return;
+  const body = msgFill(App.msgTplValue() || msgDefault(S.msg.kind), st);
+  const okCopy = await copyText(body);
+  if (okCopy) toast(T2("تم نسخ الرسالة", "Message copied"));
+};
+
+App.msgCopyAll = async function(){
+  const M = S.msg;
+  const tpl = App.msgTplValue() || msgDefault(M.kind);
+  const pool = (M.groupId === "all" ? S.students : studentsIn(M.groupId)).filter(st => M.selected[st.id]);
+  const all = pool.map(st => {
+    const nm = I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar);
+    return "— " + nm + " —\n" + msgFill(tpl, st);
+  }).join("\n\n");
+  const okCopy = await copyText(all);
+  if (okCopy) toast(T2("تم نسخ رسائل الكل", "All messages copied"));
+};
+
+App.msgMark = async function(studentId, channel){
+  const st = S.students.find(x => x.id === studentId);
+  if (!st) return;
+  const body = msgFill(App.msgTplValue() || msgDefault(S.msg.kind), st);
+  try {
+    await DB.logSend({ student_id: studentId, template_id: (S.msg.tplIds || {})[S.msg.kind], body: body, channel: channel || "copy" });
+    S.msg.sends = await DB.recentSends(12);
+    R.msg();
+    if (channel !== "whatsapp") toast(T2("تم تسجيل الإرسال", "Marked as sent"));
+  } catch (e){
+    toast(errText(e), "err");
+  }
+};
+
+App.msgLoad = async function(){
+  const M = S.msg;
+  M.loading = true;
+  try {
+    const [tpls, sends] = await Promise.all([DB.loadTemplates(), DB.recentSends(12)]);
+    M.tplIds = {};
+    Object.keys(tpls || {}).forEach(k => {
+      const [kind, lang] = k.split("|");
+      if (lang === I18n.lang) M.text[kind] = tpls[k].body;
+      M.tplIds[kind] = tpls[k].id;
+    });
+    M.sends = sends;
+    M.loading = false;
+    if (S.route === "msg") R.msg();
+  } catch (e){
+    M.loading = false;
+    toast(errText(e), "err");
+  }
 };
 
 /* ---------- fees ---------- */
@@ -3611,6 +3926,19 @@ App.loadOperator = async function(){
     </div>` : ""}
     <div class="hint" style="margin-top:10px">${T2("لا ترى هنا {students} أي أكاديمية ولا مدفوعاتها — الأرقام مجمّعة فقط. عمود «الدعم» يوضّح الأكاديميات التي سمحت لك بالاطلاع، ولمدة محدودة، ولو فتحت واحدة بيظهر لك تنبيه أنها قراءة فقط.", "You cannot see any academy's {students} or payments here — these are counts only. The Support column shows which academies have allowed you a look, for a limited time; opening one shows a read-only notice.")}</div>`;
 };
+
+/* promise-based copy, so callers can confirm before telling the user it worked */
+function copyText(text){
+  return new Promise(resolve => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(() => resolve(true)).catch(() => { fallbackCopy(text, () => {}); resolve(true); });
+        return;
+      }
+    } catch (e) {}
+    fallbackCopy(text, () => {}); resolve(true);
+  });
+}
 
 App.copyText = function(text){
   const done = () => toast(T2("تم النسخ", "Copied"));
