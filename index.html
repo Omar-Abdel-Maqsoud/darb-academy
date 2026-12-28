@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>درب — نظام إدارة الأكاديميات | Darb Academy Suite</title>
+<style>
+/* ===== Design tokens ===== */
+:root{
+  --bg:#F3F5F2;
+  --surface:#FFFFFF;
+  --surface-2:#FAFBFA;
+  --ink:#0D211C;
+  --ink-2:#485A55;
+  --ink-3:#7A8A85;
+  --line:#E2E8E3;
+  --line-2:#EDF1ED;
+  --brand:#0E6B57;
+  --brand-700:#0A5344;
+  --brand-800:#073A30;
+  --brand-50:#E9F2EE;
+  --brand-100:#D6E7E0;
+  --gold:#B07A2C;
+  --gold-50:#FBF3E7;
+  --red:#A93B3B;
+  --red-50:#FBEEEE;
+  --amber:#9A6B12;
+  --amber-50:#FBF2DF;
+  --blue:#2B5B9B;
+  --blue-50:#EDF2FA;
+  --r-lg:18px;
+  --r-md:12px;
+  --r-sm:9px;
+  --sh-1:0 1px 2px rgba(13,33,28,.05);
+  --sh-2:0 10px 30px -18px rgba(13,33,28,.35);
+  --sh-3:0 24px 60px -24px rgba(13,33,28,.45);
+  --sidebar:250px;
+  --sans:-apple-system,"Segoe UI","Noto Sans","Helvetica Neue",Liberation Sans,Arial,sans-serif;
+  --ar:"Segoe UI","Noto Sans Arabic",Tahoma,"Geeza Pro",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:clip}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+html[dir="rtl"] body{font-family:var(--ar);font-size:15px;line-height:1.65}
+html[dir="rtl"] input,html[dir="rtl"] button,html[dir="rtl"] select,html[dir="rtl"] textarea{font-family:var(--ar)}
+h1,h2,h3,h4,p{margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+::selection{background:var(--brand-100)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== App frame ===== */
+.app{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+
+/* ===== Sidebar ===== */
+.side{
+  background:linear-gradient(178deg,#0C3F35 0%,#0A352D 55%,#082B25 100%);
+  color:#E7F1ED;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+  padding:20px 14px 14px;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 20px;text-decoration:none;color:inherit}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(150deg,#12806A,#0B5A4A);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 6px 16px -8px rgba(0,0,0,.7);
+  font-family:"Noto Kufi Arabic",var(--ar);font-size:20px;color:#F4E4C4;line-height:1;
+  padding-bottom:2px;
+}
+.brand-name{font-size:16.5px;font-weight:650;letter-spacing:.01em;line-height:1.15}
+.brand-sub{font-size:11px;color:#8FB3A8;letter-spacing:.06em;margin-top:2px}
+html[dir="rtl"] .brand-sub{letter-spacing:0;font-size:11.5px}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.nav-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6E9186;padding:14px 12px 7px}
+html[dir="rtl"] .nav-label{letter-spacing:0;font-size:11px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;
+  color:#C6DAD3;font-size:14px;font-weight:500;text-align:start;width:100%;position:relative;
+  transition:background .16s,color .16s;
+}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.on{background:rgba(255,255,255,.11);color:#fff;font-weight:600}
+.nav-item.on::before{
+  content:"";position:absolute;inset-inline-start:-14px;top:9px;bottom:9px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--gold);
+}
+html[dir="rtl"] .nav-item.on::before{border-radius:3px 0 0 3px}
+.nav-item svg{width:18px;height:18px;flex:none;opacity:.92}
+.nav-badge{
+  margin-inline-start:auto;background:#C8963F;color:#20180A;font-size:11px;font-weight:700;
+  padding:1px 7px;border-radius:20px;line-height:1.5;
+}
+.side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.09);padding-top:12px}
+.org{display:flex;align-items:center;gap:10px;padding:8px 8px}
+.org-av{
+  width:32px;height:32px;border-radius:9px;background:#15594B;color:#DCEBE5;display:grid;place-items:center;
+  font-size:12.5px;font-weight:700;flex:none;border:1px solid rgba(255,255,255,.12);
+}
+.org-name{font-size:12.8px;font-weight:600;color:#E7F1ED;line-height:1.3}
+.org-meta{font-size:11px;color:#8FB3A8}
+
+/* ===== Main ===== */
+.main{display:flex;flex-direction:column;min-width:0;min-height:100vh}
+.topbar{
+  height:66px;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(8px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;
+  padding:0 26px;position:sticky;top:0;z-index:30;
+}
+.hamb{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);align-items:center;justify-content:center;background:#fff}
+.page-titles{min-width:0}
+.page-title{font-size:16.5px;font-weight:650;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-sub{font-size:12px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-right{margin-inline-start:auto;display:flex;align-items:center;gap:9px}
+.search{
+  display:flex;align-items:center;gap:8px;background:#F4F6F3;border:1px solid var(--line);
+  border-radius:10px;padding:0 10px;height:38px;width:250px;transition:.16s;
+}
+.search:focus-within{background:#fff;border-color:var(--brand-100);box-shadow:0 0 0 3px rgba(14,107,87,.08)}
+.search input{border:0;background:none;outline:0;width:100%;font-size:13.5px}
+.search svg{width:16px;height:16px;color:var(--ink-3);flex:none}
+.lang{
+  display:flex;background:#F1F4F1;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;
+}
+.lang button{
+  padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:650;color:var(--ink-3);
+  letter-spacing:.03em;transition:.15s;line-height:1.3;
+}
+.lang button.on{background:#fff;color:var(--brand-700);box-shadow:var(--sh-1),0 0 0 1px rgba(13,33,28,.05)}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;color:var(--ink-2);position:relative;transition:.15s;
+}
+.icon-btn:hover{border-color:#CFD9D2;color:var(--ink)}
+.icon-btn svg{width:17px;height:17px}
+.dot{position:absolute;top:8px;inset-inline-end:9px;width:7px;height:7px;border-radius:50%;background:#C8963F;border:1.5px solid #fff}
+.av-me{
+  width:36px;height:36px;border-radius:50%;background:linear-gradient(150deg,#1B6E5C,#0C4A3C);color:#fff;
+  display:grid;place-items:center;font-size:12.5px;font-weight:700;letter-spacing:.02em;flex:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+}
+.content{padding:24px 26px 60px;max-width:1400px;width:100%;margin:0 auto}
+.screen{display:none;animation:fade .22s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ===== Cards & headings ===== */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
+.card-h{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+.card-t{font-size:14.5px;font-weight:650;letter-spacing:-.005em}
+.card-s{font-size:12px;color:var(--ink-3);margin-top:1px}
+.card-a{margin-inline-start:auto;display:flex;align-items:center;gap:7px}
+.card-b{padding:16px 18px}
+.sec-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.sec-title{font-size:20px;font-weight:680;letter-spacing:-.02em;line-height:1.25}
+html[dir="rtl"] .sec-title{letter-spacing:0}
+.sec-sub{font-size:12.8px;color:var(--ink-3);margin-top:3px}
+.sec-actions{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ===== Buttons ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;
+  border-radius:10px;font-size:13.5px;font-weight:600;border:1px solid transparent;transition:.15s;
+  white-space:nowrap;
+}
+.btn svg{width:16px;height:16px}
+.btn-p{background:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(10,83,68,.3),inset 0 1px 0 rgba(255,255,255,.14)}
+.btn-p:hover{background:var(--brand-700)}
+.btn-p:active{transform:translateY(.5px)}
+.btn-g{background:#fff;border-color:var(--line);color:var(--ink);box-shadow:var(--sh-1)}
+.btn-g:hover{border-color:#CBD6CF;background:#FCFDFC}
+.btn-q{background:var(--brand-50);color:var(--brand-700);border-color:var(--brand-100)}
+.btn-q:hover{background:#DEEBE5}
+.btn-s{height:32px;padding:0 11px;font-size:12.5px;border-radius:8px}
+.btn-sm{height:30px;padding:0 9px;font-size:12px;border-radius:8px;gap:5px}
+.btn-sm svg{width:14px;height:14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* ===== Pills ===== */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;
+  font-size:11.8px;font-weight:650;line-height:1.5;white-space:nowrap;letter-spacing:.01em;
+}
+html[dir="rtl"] .pill{font-size:12.2px;letter-spacing:0}
+.pill i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none;font-style:normal}
+.p-green{background:#E9F4EE;color:#136B48}
+.p-amber{background:var(--amber-50);color:#8A5E0E}
+.p-red{background:var(--red-50);color:#97352F}
+.p-blue{background:var(--blue-50);color:#27538D}
+.p-grey{background:#F0F3F1;color:#5A6B65}
+.p-gold{background:var(--gold-50);color:#8E6120}
+
+/* ===== KPI ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px 14px;box-shadow:var(--sh-1);position:relative;overflow:hidden}
+.kpi-top{display:flex;align-items:center;gap:8px}
+.kpi-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-700);flex:none}
+.kpi-ic svg{width:16px;height:16px}
+.kpi-l{font-size:12.2px;color:var(--ink-3);font-weight:600;letter-spacing:.01em}
+.kpi-v{font-size:26px;font-weight:680;letter-spacing:-.03em;margin-top:9px;line-height:1.1;display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+html[dir="rtl"] .kpi-v{letter-spacing:0;font-size:25px}
+.kpi-v small{font-size:12.5px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.kpi-f{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11.8px;color:var(--ink-3)}
+.delta{font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.up{color:#136B48}.down{color:#97352F}
+
+/* ===== Table ===== */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.6px}
+thead th{
+  text-align:start;font-size:11.2px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-3);padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);
+  white-space:nowrap;position:sticky;top:0;z-index:1;
+}
+html[dir="rtl"] thead th{letter-spacing:0;font-size:11.8px}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#FAFCFA}
+td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.ava{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;
+  flex:none;letter-spacing:.01em;
+}
+.ava-lg{width:46px;height:46px;font-size:14.5px}
+.who-n{font-weight:600;font-size:13.6px;line-height:1.35;white-space:nowrap}
+.who-m{font-size:11.6px;color:var(--ink-3);line-height:1.35;white-space:nowrap}
+.t-sub{font-size:11.8px;color:var(--ink-3);margin-top:2px}
+.strong{font-weight:650}
+.mono{font-variant-numeric:tabular-nums}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+
+/* ===== Chips / segmented filters ===== */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;font-size:12.6px;
+  font-weight:600;color:var(--ink-2);transition:.14s;display:inline-flex;align-items:center;gap:6px;
+}
+.chip:hover{border-color:#CFD9D2}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip b{font-weight:700;opacity:.75;font-size:11.5px}
+
+/* ===== Forms ===== */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12.2px;font-weight:650;color:var(--ink-2)}
+.inp{
+  height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;
+  font-size:13.8px;outline:0;transition:.15s;width:100%;
+}
+textarea.inp{height:auto;padding:10px 12px;resize:vertical;line-height:1.6}
+.inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,107,87,.1)}
+select.inp{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A8A85' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;padding-inline-end:34px}
+html[dir="rtl"] select.inp{background-position:left 12px center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:11.6px;color:var(--ink-3)}
+
+/* ===== Modal ===== */
+.overlay{
+  position:fixed;inset:0;background:rgba(9,26,22,.42);backdrop-filter:blur(3px);z-index:80;
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.overlay.on{display:flex;animation:fade .16s ease}
+.modal{
+  background:#fff;border-radius:20px;width:100%;max-width:470px;box-shadow:var(--sh-3);
+  animation:pop .2s cubic-bezier(.2,.8,.3,1);max-height:92vh;overflow:auto;
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.modal-h{padding:18px 20px 0}
+.modal-t{font-size:16.5px;font-weight:680;letter-spacing:-.01em}
+.modal-s{font-size:12.6px;color:var(--ink-3);margin-top:3px}
+.modal-b{padding:16px 20px;display:flex;flex-direction:column;gap:13px}
+.modal-f{padding:0 20px 18px;display:flex;gap:9px;justify-content:flex-end}
+.amount-big{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.amount-big .k{font-size:12.2px;color:var(--ink-3);font-weight:600}
+.amount-big .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ===== Toast ===== */
+.toasts{position:fixed;inset-inline:0;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:200;pointer-events:none}
+.toast{
+  background:#0C2B24;color:#EAF3EF;padding:10px 16px;border-radius:11px;font-size:13px;font-weight:550;
+  box-shadow:0 12px 30px -12px rgba(0,0,0,.5);display:flex;align-items:center;gap:9px;
+  animation:tin .22s cubic-bezier(.2,.8,.3,1);
+}
+.toast svg{width:15px;height:15px;color:#7FD3AE}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== Dashboard layout ===== */
+.dash{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:14px;align-items:start}
+.dash-3{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.sess{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line-2)}
+.sess:last-child{border-bottom:0}
+.sess-time{
+  width:62px;flex:none;text-align:center;border-radius:9px;background:var(--surface-2);
+  border:1px solid var(--line);padding:5px 0;
+}
+.sess-time .t{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.sess-time .d{font-size:10px;color:var(--ink-3);letter-spacing:.04em}
+html[dir="rtl"] .sess-time .d{letter-spacing:0}
+.sess-body{min-width:0;flex:1}
+.sess-n{font-size:13.6px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-m{font-size:11.8px;color:var(--ink-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-bar{width:74px;flex:none}
+.sess-bar .bar{height:5px;border-radius:4px;background:#EDF1EE;overflow:hidden}
+.sess-bar .bar i{display:block;height:100%;border-radius:4px;background:var(--brand)}
+.sess-bar .lbl{font-size:10.5px;color:var(--ink-3);margin-top:3px;text-align:end;font-variant-numeric:tabular-nums}
+
+/* feed */
+.feed{display:flex;flex-direction:column}
+.feed-i{display:flex;gap:11px;padding:11px 18px;border-bottom:1px solid var(--line-2)}
+.feed-i:last-child{border-bottom:0}
+.feed-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:13px}
+.feed-b{min-width:0}
+.feed-t{font-size:12.9px;line-height:1.45}
+.feed-t b{font-weight:650}
+.feed-m{font-size:11.4px;color:var(--ink-3);margin-top:2px}
+.feed-amt{font-weight:700;font-variant-numeric:tabular-nums;color:#136B48}
+
+/* donut */
+.donut-wrap{display:flex;align-items:center;gap:16px;padding:4px 2px}
+.donut{position:relative;width:104px;height:104px;flex:none}
+.donut svg{transform:rotate(-90deg)}
+html[dir="rtl"] .donut svg{transform:rotate(-90deg) scaleX(-1)}
+.donut-c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut-c .v{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.donut-c .l{font-size:10px;color:var(--ink-3)}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:12.3px;min-width:0}
+.legend-i{display:flex;align-items:center;gap:7px;color:var(--ink-2)}
+.legend-i i{width:8px;height:8px;border-radius:2.5px;flex:none}
+.legend-i b{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+
+/* weekly bars */
+.bars{display:flex;align-items:flex-end;gap:10px;height:112px;padding:6px 2px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-col .b{
+  flex:none;width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#1B7A63,#0E6B57);
+  transition:height .4s ease;min-height:4px;
+}
+.bar-col.dim .b{background:#BFD9CE}
+.bar-col .x{font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+.bar-col .p{font-size:10.5px;font-weight:650;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+/* ===== Attendance ===== */
+.att-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.att-toolbar .sp{flex:1}
+.seg{display:flex;background:#F1F4F1;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{padding:6px 12px;border-radius:7px;font-size:12.6px;font-weight:650;color:var(--ink-3);transition:.14s}
+.seg button.on{background:#fff;color:var(--brand-700);box-shadow:var(--sh-1)}
+.att-row{display:flex;align-items:center;gap:12px;padding:9px 18px;border-bottom:1px solid var(--line-2)}
+.att-row:last-child{border-bottom:0}
+.att-row .who{flex:1;min-width:0}
+.mark{display:flex;gap:4px;background:#F4F6F3;border:1px solid var(--line);border-radius:9px;padding:3px;flex:none}
+.mark button{
+  padding:5px 11px;border-radius:6px;font-size:12.2px;font-weight:650;color:var(--ink-3);transition:.14s;white-space:nowrap;
+}
+.mark button:hover{color:var(--ink)}
+.mark button.on[data-v="p"]{background:#136B48;color:#fff}
+.mark button.on[data-v="l"]{background:#B5852B;color:#fff}
+.mark button.on[data-v="a"]{background:#A93B3B;color:#fff}
+.att-sum{display:flex;gap:22px;padding:2px 0}
+.att-sum .it .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.att-sum .it .k{font-size:11.5px;color:var(--ink-3)}
+
+/* ===== Fees ===== */
+.fee-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.balance-cell .amt{font-weight:700;font-variant-numeric:tabular-nums}
+.balance-cell .sub{font-size:11.4px;color:var(--ink-3);margin-top:1px;font-variant-numeric:tabular-nums}
+.prog{width:100%;min-width:70px;height:6px;border-radius:4px;background:#EDF1EE;overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;border-radius:4px;background:var(--brand)}
+.prog.warn i{background:#C08A2B}
+.prog.bad i{background:#B04A45}
+
+/* ===== Parent message ===== */
+.msg-grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+.pick{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;transition:.13s;border:1px solid transparent}
+.pick:hover{background:#F6F8F6}
+.pick.on{background:var(--brand-50);border-color:var(--brand-100)}
+.pick .who{flex:1;min-width:0}
+.picklist{max-height:420px;overflow:auto;padding:6px}
+.wa{
+  background:#EDEDED;border-radius:16px;padding:14px;position:relative;overflow:hidden;
+  background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:14px 14px;
+}
+html[dir="rtl"] .wa{background:#EDEDED}
+.wa-in{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 1px rgba(0,0,0,.08);max-width:460px;position:relative}
+.wa-h{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid #EFEFEF}
+.wa-h .n{font-size:13px;font-weight:700;color:#111}
+.wa-h .t{font-size:11px;color:#888;margin-inline-start:auto}
+.wa-body{font-size:13.8px;line-height:1.75;color:#141414;white-space:pre-wrap;word-wrap:break-word}
+html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
+.wa-foot{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:6px;font-size:10.5px;color:#8A8A8A}
+.wa-foot svg{width:14px;height:14px;color:#4FA6E8}
+.wa-phone{background:#0F1B17;border-radius:14px;padding:16px 16px 22px}
+.msg-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tmpl{display:flex;flex-direction:column;gap:8px}
+
+/* ===== Empty state ===== */
+.empty{padding:40px 20px;text-align:center;color:var(--ink-3);font-size:13.4px}
+.empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px;font-weight:650}
+
+/* ===== Responsive ===== */
+.scrim{display:none;position:fixed;inset:0;background:rgba(9,26,22,.4);z-index:39}
+@media (max-width:1080px){
+  .kpis,.fee-kpis{grid-template-columns:repeat(2,1fr)}
+  .dash{grid-template-columns:1fr}
+  .msg-grid{grid-template-columns:1fr}
+  .search{width:180px}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{
+    position:fixed;inset-block:0;inset-inline-start:0;width:270px;transform:translateX(-100%);
+    transition:transform .24s cubic-bezier(.2,.8,.3,1);height:100vh;z-index:45;
+  }
+  html[dir="rtl"] .side{transform:translateX(100%)}
+  .side.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.4)}
+  .scrim.on{display:block}
+  .hamb{display:flex}
+  .topbar{padding:0 14px;height:60px;gap:10px}
+  .content{padding:16px 14px 90px}
+  .search{display:none}
+  .page-sub{display:none}
+  .sec-title{font-size:18px}
+  .kpi-v{font-size:22px}
+  .dash-3{grid-template-columns:1fr}
+  .hide-sm{display:none}
+  .att-row{padding:9px 12px;gap:8px}
+  .mark button{padding:5px 8px;font-size:11.6px}
+  .card-h{padding:14px 14px}
+  .card-b{padding:14px}
+  .sess{padding:10px 14px}
+  .modal{max-width:100%}
+  .msg-grid{gap:12px}
+  .av-me{display:none}
+  table{font-size:13px}
+  thead th{padding:9px 11px}
+  tbody td{padding:10px 11px}
+}
+@media (max-width:420px){
+  .kpis,.fee-kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:12px}
+  .kpi-v{font-size:20px}
+  .kpi-v small{font-size:11px}
+  .lang button{padding:5px 8px}
+}
+
+/* ===== small screens (phones) ===== */
+@media (max-width:640px){
+  .sess-bar{display:none}
+  .sess{gap:9px;padding:10px 14px}
+  .sess-time{width:56px}
+  .att-toolbar{flex-direction:column;align-items:stretch;padding:14px !important;gap:10px}
+  .att-toolbar .sp{display:none}
+  .att-toolbar .field{min-width:0 !important}
+  .att-toolbar .btn{width:100%}
+  .att-row{flex-wrap:wrap;row-gap:8px}
+  .att-row .who{flex:1 1 55%}
+  .att-row .who{flex:1 1 auto;min-width:0}
+  .att-row .who-m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mark{flex:1 1 100%;justify-content:space-between;margin-top:2px}
+  .mark button{flex:1;text-align:center}
+  .kpi-f{font-size:11px;line-height:1.4}
+  .kpi-l{font-size:11.6px}
+  .follow-amt{flex:none;white-space:nowrap}
+  .sec-actions .btn{flex:1}
+  .card-h{flex-wrap:wrap;gap:8px}
+  .card-h .card-a{margin-inline-start:auto}
+  .card-a-full{width:100%;margin-inline-start:0 !important}
+  .card-h .card-a .search{width:100% !important}
+  .wa-in{max-width:100%}
+}
+
+/* ===== sign-in ===== */
+.auth{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:22px;
+  background:radial-gradient(1100px 620px at 72% -14%, #12604F 0%, #0A4034 46%, #062A24 100%)}
+.auth.hide{display:none}
+.auth-card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:24px 24px 18px;
+  box-shadow:0 34px 80px rgba(3,26,21,.5)}
+.auth-brand{display:flex;align-items:center;gap:11px}
+.auth-mark{width:44px;height:44px;border-radius:13px;background:var(--brand);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:21px;font-family:var(--ar)}
+.auth-name{font-size:17.5px;font-weight:700;letter-spacing:-.02em}
+.auth-tag{font-size:11.8px;color:var(--ink-3)}
+.auth-switch{display:flex;gap:3px;background:#F1F5F2;border-radius:9px;padding:3px;margin-inline-start:auto}
+.auth-switch button{border:0;background:transparent;padding:4px 9px;border-radius:7px;font:inherit;
+  font-size:11.5px;color:var(--ink-3);cursor:pointer}
+.auth-switch button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(13,33,28,.12)}
+.auth-title{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:20px 0 3px}
+.auth-sub{font-size:12.6px;color:var(--ink-3);margin-bottom:16px}
+.auth .field{margin-bottom:12px}
+.auth-err{color:#97352F;font-size:12.4px;min-height:17px;margin-bottom:4px}
+.auth-btn{width:100%;justify-content:center;height:42px;font-size:14.5px}
+.auth-hint{margin-top:14px;border-top:1px solid var(--line-2);padding-top:11px}
+.auth-hint-t{font-size:11.4px;color:var(--ink-3);margin-bottom:7px}
+.auth-acc{display:flex;flex-wrap:wrap;gap:5px}
+.auth-acc .chip{font-size:11px;padding:4px 9px;font-family:ui-monospace,Menlo,monospace}
+.auth-foot{margin-top:13px;display:flex;align-items:center;justify-content:space-between;
+  font-size:11.2px;color:var(--ink-3);opacity:.85}
+
+/* ===== signed-in user / version ===== */
+.side-user{display:flex;align-items:center;gap:9px;margin-top:6px;padding:8px 8px 0;
+  border-top:1px solid rgba(255,255,255,.09)}
+.su-av{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.12);color:#E7F1ED;
+  display:grid;place-items:center;font-size:11.5px;font-weight:600;flex:none;font-family:var(--ar)}
+.su-b{min-width:0;flex:1}
+.su-n{font-size:12.2px;color:#E7F1ED;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su-r{font-size:10.6px;color:#8FB3A8}
+.su-out{width:27px;height:27px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:transparent;color:#9FBFB4;display:grid;place-items:center;cursor:pointer;flex:none}
+.su-out:hover{background:rgba(255,255,255,.08);color:#fff}
+.su-out svg{width:14px;height:14px}
+.side-ver{font-size:10.4px;color:#6E9488;padding:9px 8px 0;letter-spacing:.01em}
+
+/* ===== notifications ===== */
+.bell-wrap{position:relative}
+.bell-pop{position:absolute;top:42px;inset-inline-end:0;width:308px;max-width:calc(100vw - 28px);
+  background:#fff;border:1px solid var(--line);border-radius:15px;padding:8px;z-index:75;
+  box-shadow:0 20px 48px rgba(9,40,33,.18);display:none}
+.bell-pop.on{display:block}
+.bell-h{font-size:12.4px;font-weight:700;color:var(--ink-2);padding:6px 10px 8px}
+.bell-i{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:11px;cursor:pointer}
+.bell-i:hover{background:#F4F8F5}
+.bell-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;
+  background:var(--brand-50);color:var(--brand-700)}
+.bell-ic svg{width:15px;height:15px}
+.bell-t{font-size:12.6px;color:var(--ink);line-height:1.35}
+.bell-s{font-size:11.2px;color:var(--ink-3);margin-top:2px}
+.bell-empty{padding:14px 12px;font-size:12.4px;color:var(--ink-3)}
+
+/* ===== read-only note ===== */
+.ro-note{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:11px;
+  background:#FBF3E7;color:#7A5410;font-size:12.4px;border:1px solid #F0E1C6}
+.ro-note svg{width:15px;height:15px;flex:none}
+
+/* ===== modal extras ===== */
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.prof-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:12px 14px;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:12px}
+.prof-grid .k{font-size:11.4px;color:var(--ink-3)}
+.prof-grid .v{font-size:13.4px;font-weight:600;margin-top:1px}
+.day-chips{display:flex;flex-wrap:wrap;gap:6px}
+.day-chip{position:relative;cursor:pointer}
+.day-chip input{position:absolute;opacity:0;pointer-events:none}
+.day-chip span{display:inline-block;padding:6px 11px;border-radius:9px;border:1px solid var(--line);
+  font-size:12.2px;color:var(--ink-2);background:#fff}
+.day-chip input:checked + span{background:var(--brand);border-color:var(--brand);color:#fff}
+.mark.ro{justify-content:flex-end}
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.role-card{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--surface-2)}
+.role-h{font-size:13px;font-weight:700;margin-bottom:4px}
+.role-s{font-size:11.6px;color:var(--ink-3);line-height:1.6}
+@media (max-width:820px){
+  .role-grid{grid-template-columns:1fr}
+  .row-2{grid-template-columns:1fr}
+}
+
+/* ===== academy type cards ===== */
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.type-card{text-align:start;border:1px solid var(--line);background:#fff;border-radius:13px;padding:15px 16px;cursor:pointer;
+  font:inherit;transition:border-color .15s,box-shadow .15s}
+.type-card:hover{border-color:#C8D6CE}
+.type-card.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,107,87,.1)}
+.type-t{font-size:14px;font-weight:700;color:var(--ink)}
+.type-s{font-size:11.8px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+@media (max-width:700px){.type-grid{grid-template-columns:1fr}}
+
+/* ===== empty states ===== */
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;
+  padding:52px 26px 56px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--sh-1)}
+.es-ic{width:54px;height:54px;border-radius:16px;background:var(--brand-50);color:var(--brand-700);
+  display:grid;place-items:center;margin-bottom:4px}
+.es-ic svg{width:25px;height:25px}
+.es-t{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.es-s{font-size:13px;color:var(--ink-3);max-width:430px;line-height:1.65}
+.empty-state .btn{margin-top:8px}
+.auth{overflow:auto}
+.auth-card{margin:auto}
+.auth-acc .chip{min-height:32px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.auth-btn.ready{box-shadow:0 0 0 3px rgba(14,107,87,.16)}
+@media (max-width:700px){.empty-state{padding:38px 18px 42px}}
+</style>
+</head>
+<body>
+<div class="auth" id="auth">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-mark">د</div>
+      <div style="min-width:0">
+        <div class="auth-name" id="authName">درب</div>
+        <div class="auth-tag" id="authTag">نظام إدارة الأكاديميات</div>
+      </div>
+      <div class="auth-switch" id="authSwitch">
+        <button data-lang="ar" class="on" onclick="Auth.setLang('ar')">ع</button>
+        <button data-lang="en" onclick="Auth.setLang('en')">EN</button>
+      </div>
+    </div>
+    <div class="auth-title" id="authTitle">تسجيل الدخول</div>
+    <div class="auth-sub" id="authSub">ادخل ببيانات حسابك للمتابعة</div>
+    <form onsubmit="Auth.submit(event)" autocomplete="off">
+      <div class="field"><label id="authUserLbl">اسم المستخدم</label>
+        <input class="inp" id="authUser" autocomplete="username" spellcheck="false"></div>
+      <div class="field"><label id="authPassLbl">كلمة المرور</label>
+        <input class="inp" id="authPass" type="password" autocomplete="current-password"></div>
+      <div class="auth-err" id="authErr"></div>
+      <button class="btn btn-p auth-btn" type="submit" id="authBtn">دخول</button>
+    </form>
+    <div class="auth-hint">
+      <div class="auth-hint-t" id="authHintT">حسابات للتجربة</div>
+      <div class="auth-acc">
+        <button type="button" class="chip" data-fill="admin">admin · admin123</button>
+        <button type="button" class="chip" data-fill="accountant">accountant · acc123</button>
+        <button type="button" class="chip" data-fill="teacher">teacher · teach123</button>
+      </div>
+    </div>
+    <div class="auth-foot"><span id="authAcademy">أكاديمية النخبة</span><span id="authFoot">الإصدار 1.0</span></div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="side" id="side">
+    <a class="brand" href="#" onclick="return false">
+      <div class="brand-mark">د</div>
+      <div>
+        <div class="brand-name" data-brand="name">درب</div>
+        <div class="brand-sub" data-brand="tag">إدارة الأكاديمية</div>
+      </div>
+    </a>
+    <div class="nav" id="nav"></div>
+    <div class="side-foot">
+      <div class="org">
+        <div class="org-av" id="orgAv">ن</div>
+        <div style="min-width:0">
+          <div class="org-name" id="orgName">أكاديمية النخبة</div>
+          <div class="org-meta" id="orgMeta">الخطة الشهرية</div>
+        </div>
+      </div>
+      <div class="side-user">
+        <div class="su-av" id="suAv">ع.م</div>
+        <div class="su-b">
+          <div class="su-n" id="suName">م. عمر عبد المقصود</div>
+          <div class="su-r" id="suRole">مدير</div>
+        </div>
+        <button class="su-out" id="suOut" onclick="Auth.logout()" aria-label="sign out" title="sign out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12H4"/><path d="m8 8-4 4 4 4"/><path d="M11 4.5h6a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-6"/></svg>
+        </button>
+      </div>
+      <div class="side-ver" id="sideVer">الإصدار 1.0</div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" onclick="UI.closeNav()"></div>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamb" id="hamb" onclick="UI.openNav()" aria-label="menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="page-titles">
+        <div class="page-title" id="pageTitle">لوحة التحكم</div>
+        <div class="page-sub" id="pageSub"></div>
+      </div>
+      <div class="top-right">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="globalSearch" placeholder="ابحث عن طالب…" oninput="App.globalSearch(this.value)">
+        </div>
+        <div class="lang" id="langSwitch">
+          <button data-lang="ar" class="on" onclick="I18n.set('ar')">ع</button>
+          <button data-lang="en" onclick="I18n.set('en')">EN</button>
+        </div>
+        <div class="bell-wrap">
+          <button class="icon-btn" id="bellBtn" onclick="UI.bell(event)" aria-label="notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="dot" id="bellDot"></span>
+          </button>
+          <div class="bell-pop" id="bellPop"></div>
+        </div>
+        <div class="av-me" id="meAv">م.ع</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="screen on" id="s-dash"></section>
+      <section class="screen" id="s-students"></section>
+      <section class="screen" id="s-groups"></section>
+      <section class="screen" id="s-att"></section>
+      <section class="screen" id="s-fees"></section>
+      <section class="screen" id="s-msg"></section>
+      <section class="screen" id="s-users"></section>
+      <section class="screen" id="s-settings"></section>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)UI.closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script>
+/* =========================================================
+   Darb Academy Suite — bilingual dictionary
+   Bilingual dictionary + formatters
+   ========================================================= */
+const DICT = {
+  ar: {
+    dir: "rtl",
+    brandName: "درب",
+    brandTag: "إدارة الأكاديمية",
+    academy: "أكاديمية النخبة",
+    academyMeta: "الخطة الشهرية",
+    owner: "م. عمر عبد المقصود",
+    navSection1: "الرئيسية",
+    navSection2: "العمليات",
+    nav: { dash: "لوحة التحكم", students: "الطلاب", groups: "المجموعات", att: "الحضور", fees: "الاشتراكات", msg: "رسالة لولي الأمر" },
+    badgeAtt: "3",
+    page: {
+      dash: ["لوحة التحكم", "نظرة سريعة على اليوم"],
+      students: ["الطلاب", "كل الطلاب المسجلين في الأكاديمية"],
+      groups: ["المجموعات", "المجموعات الدراسية والجداول"],
+      att: ["الحضور والغياب", "تسجيل حضور المجموعات"],
+      fees: ["الاشتراكات والمدفوعات", "متابعة تحصيل الاشتراكات الشهرية"],
+      msg: ["رسالة لولي الأمر", "رسالة جاهزة من سجل الطالب"]
+    },
+    common: {
+      today: "اليوم", yesterday: "أمس", egp: "ج.م", students: "طالب", session: "حصة",
+      viewAll: "عرض الكل", save: "حفظ", cancel: "إلغاء", close: "إغلاق", search: "بحث",
+      all: "الكل", total: "الإجمالي", paid: "المدفوع", remaining: "المتبقي", actions: "",
+      of: "من", date: "التاريخ", time: "الوقت", room: "قاعة", teacher: "المعلم",
+      group: "المجموعة", student: "الطالب", phone: "الهاتف", parent: "ولي الأمر",
+      grade: "الصف", status: "الحالة", amount: "المبلغ", method: "طريقة الدفع",
+      attendance: "الحضور", present: "حاضر", absent: "غائب", late: "متأخر",
+      presentF: "حاضرة", absentF: "غائبة", lateF: "متأخرة",
+      active: "منتظم", owing: "عليه متأخرات", risk: "متعثر", month: "ديسمبر 2026",
+      sar: "ريال", none: "لا يوجد", required: "مطلوب", notes: "ملاحظات", copy: "نسخ",
+      copied: "تم النسخ", print: "طباعة", export: "تصدير", add: "إضافة", filter: "تصفية",
+      showing: "يتم عرض", results: "نتيجة", clear: "مسح"
+    },
+    dash: {
+      hello: "أهلاً بك، أ. عمر",
+      sub: "ملخص يومك في الأكاديمية",
+      kStudents: "الطلاب النشطون",
+      kStudentsF: "من إجمالي 246 مسجل",
+      kCollected: "محصّل هذا الشهر",
+      kCollectedF: "من أصل 186,400 ج.م مستحقة",
+      kToday: "حضور اليوم",
+      kTodayF: "بعد تسجيل 5 من 8 مجموعات",
+      kLate: "متأخرات مستحقة",
+      kLateF: "38 طالب عليهم متأخرات",
+      sessions: "حصص اليوم",
+      sessionsSub: "8 حصص · 3 قاعات",
+      attendanceWeek: "نسبة الحضور هذا الأسبوع",
+      attendanceWeekSub: "متوسط كل المجموعات",
+      collection: "تحصيل الشهر",
+      collectionSub: "ديسمبر 2026",
+      recentPay: "أحدث المدفوعات",
+      recentPaySub: "آخر العمليات المسجلة",
+      followUp: "طلاب يحتاجون متابعة",
+      followUpSub: "متأخرات أو غياب متكرر",
+      started: "بدأت", live: "جارية الآن", upcoming: "لم تبدأ", done: "انتهت",
+      reg: "تسجيل", dueNow: "مستحق",
+      openAtt: "فتح الحضور", openFees: "فتح الاشتراكات"
+    },
+    students: {
+      title: "الطلاب",
+      sub: "28 طالباً في 7 مجموعات",
+      searchPh: "ابحث بالاسم أو رقم الهاتف…",
+      fAll: "كل الطلاب", fActive: "منتظم", fOwing: "عليه متأخرات", fTop: "حضور مرتفع",
+      cName: "الطالب", cGroup: "المجموعة", cGrade: "الصف", cParent: "ولي الأمر",
+      cPhone: "الهاتف", cAtt: "الحضور", cBalance: "المستحق", cStatus: "الحالة",
+      addStudent: "طالب جديد",
+      empty: "لا يوجد طالب مطابق",
+      emptySub: "جرّب كلمة بحث أخرى أو أزل التصفية"
+    },
+    groups: {
+      title: "المجموعات",
+      sub: "7 مجموعات نشطة · 4 معلمين",
+      cGroup: "المجموعة", cSubject: "المادة", cTeacher: "المعلم", cDays: "المواعيد",
+      cRoom: "القاعة", cCount: "عدد الطلاب", cFee: "الاشتراك الشهري", cAtt: "متوسط الحضور",
+      seats: "مقعد",
+      addGroup: "مجموعة جديدة"
+    },
+    att: {
+      title: "الحضور والغياب",
+      sub: "اختر المجموعة وسجّل الحضور",
+      pickGroup: "المجموعة", pickDate: "التاريخ", markAll: "تحضير الكل",
+      reset: "إعادة تعيين", save: "حفظ الحضور", saved: "تم حفظ حضور الحصة",
+      sumP: "حاضر", sumA: "غائب", sumL: "متأخر", sumRate: "نسبة الحضور",
+      notSaved: "لم يتم الحفظ", savedAt: "آخر حفظ",
+      note: "التعديلات تُحدّث لوحة التحكم مباشرة",
+      rows: "طالب في هذه المجموعة"
+    },
+    fees: {
+      title: "الاشتراكات والمدفوعات",
+      sub: "متابعة تحصيل اشتراكات ديسمبر 2026",
+      kTotal: "إجمالي المستحق", kPaid: "المحصّل", kDue: "المتبقي", kOverdue: "متأخرات سابقة", kOwing: "طلاب عليهم متأخرات",
+      fAll: "الكل", fPaid: "مدفوع", fPartial: "مدفوع جزئياً", fUnpaid: "غير مدفوع",
+      cStudent: "الطالب", cGroup: "المجموعة", cFee: "الاشتراك", cPaid: "المدفوع",
+      cBal: "المتبقي", cDue: "تاريخ الاستحقاق", cStatus: "الحالة", cAct: "",
+      pay: "تسجيل دفعة", recordPay: "تسجيل دفعة", paySub: "سيتم تحديث رصيد الطالب فوراً",
+      amount: "المبلغ المدفوع", amountPh: "أدخل المبلغ",
+      method: "طريقة الدفع", mCash: "نقداً", mVodafone: "فودافون كاش", mInsta: "إنستاباي", mBank: "تحويل بنكي",
+      note: "ملاحظة (اختياري)", notePh: "مثال: دفعة شهر ديسمبر",
+      confirm: "تأكيد الدفعة", paidOk: "تم تسجيل الدفعة وتحديث الرصيد",
+      full: "دفع المتبقي كاملاً", balanceAfter: "المتبقي بعد الدفعة",
+      paidUp: "مدفوع", partial: "جزئي", unpaid: "غير مدفوع", overdue: "متأخر",
+      dueDay: "الاستحقاق", receipt: "إيصال"
+    },
+    msg: {
+      title: "رسالة لولي الأمر",
+      sub: "اختر الطالب ونوع الرسالة، ثم انسخها أو أرسلها",
+      pickStudent: "اختر الطالب", templates: "نوع الرسالة",
+      tFees: "تذكير بالاشتراك", tAtt: "متابعة الحضور", tProgress: "تقرير المستوى",
+      preview: "معاينة الرسالة", to: "إلى", via: "عبر واتساب",
+      copy: "نسخ الرسالة", copyLink: "نسخ رابط واتساب", send: "إرسال عبر واتساب",
+      sent: "تم فتح واتساب مع الرسالة جاهزة",
+      copiedOk: "تم نسخ الرسالة", linkOk: "تم نسخ رابط واتساب",
+      edit: "يمكنك تعديل نص الرسالة قبل الإرسال",
+      placeholders: "الحقول تُملأ تلقائياً من سجل الطالب",
+      regen: "تحديث الرسالة"
+    },
+    toast: {
+      noNotif: "لا توجد إشعارات جديدة",
+      saved: "تم الحفظ"
+    },
+    months: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
+    days: ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],
+    daysShort: ["أحد","اثن","ثلا","أرب","خمي","جمع","سبت"],
+    am: "ص", pm: "م"
+  },
+
+  en: {
+    dir: "ltr",
+    brandName: "Darb",
+    brandTag: "Academy Suite",
+    academy: "Elite Academy",
+    academyMeta: "Monthly plan · December 2026",
+    owner: "Eng. Omar Abdel Maqsoud",
+    navSection1: "Overview",
+    navSection2: "Operations",
+    nav: { dash: "Dashboard", students: "Students", groups: "Groups", att: "Attendance", fees: "Fees", msg: "Parent message" },
+    badgeAtt: "3",
+    page: {
+      dash: ["Dashboard", "A quick look at today"],
+      students: ["Students", "Everyone enrolled at the academy"],
+      groups: ["Groups", "Classes, teachers and timetables"],
+      att: ["Attendance", "Take the register for a group"],
+      fees: ["Fees & payments", "Track this month's subscriptions"],
+      msg: ["Parent message", "A ready message built from the student record"]
+    },
+    common: {
+      today: "Today", yesterday: "Yesterday", egp: "EGP", students: "students", session: "session",
+      viewAll: "View all", save: "Save", cancel: "Cancel", close: "Close", search: "Search",
+      all: "All", total: "Total", paid: "Paid", remaining: "Remaining", actions: "",
+      of: "of", date: "Date", time: "Time", room: "Room", teacher: "Teacher",
+      group: "Group", student: "Student", phone: "Phone", parent: "Parent",
+      grade: "Grade", status: "Status", amount: "Amount", method: "Method",
+      attendance: "Attendance", present: "Present", absent: "Absent", late: "Late",
+      presentF: "Present", absentF: "Absent", lateF: "Late",
+      active: "Active", owing: "Owes fees", risk: "At risk", month: "December 2026",
+      sar: "SAR", none: "None", required: "Required", notes: "Notes", copy: "Copy",
+      copied: "Copied", print: "Print", export: "Export", add: "Add", filter: "Filter",
+      showing: "Showing", results: "results", clear: "Clear"
+    },
+    dash: {
+      hello: "Welcome back, Omar",
+      sub: "Here is how the academy is doing today",
+      kStudents: "Active students",
+      kStudentsF: "of 246 enrolled",
+      kCollected: "Collected this month",
+      kCollectedF: "out of EGP 186,400 due",
+      kToday: "Attendance today",
+      kTodayF: "5 of 8 groups registered",
+      kLate: "Outstanding fees",
+      kLateF: "38 students behind",
+      sessions: "Today's sessions",
+      sessionsSub: "8 sessions · 3 rooms",
+      attendanceWeek: "Attendance this week",
+      attendanceWeekSub: "All groups average",
+      collection: "Collection this month",
+      collectionSub: "December 2026",
+      recentPay: "Recent payments",
+      recentPaySub: "Latest recorded transactions",
+      followUp: "Students to follow up",
+      followUpSub: "Late fees or repeated absence",
+      started: "Started", live: "Live now", upcoming: "Upcoming", done: "Finished",
+      reg: "Registered", dueNow: "Due",
+      openAtt: "Open attendance", openFees: "Open fees"
+    },
+    students: {
+      title: "Students",
+      sub: "28 students across 7 groups",
+      searchPh: "Search by name or phone…",
+      fAll: "All students", fActive: "Active", fOwing: "Owes fees", fTop: "High attendance",
+      cName: "Student", cGroup: "Group", cGrade: "Grade", cParent: "Parent",
+      cPhone: "Phone", cAtt: "Attendance", cBalance: "Balance", cStatus: "Status",
+      addStudent: "New student",
+      empty: "No matching students",
+      emptySub: "Try another search term or clear the filters"
+    },
+    groups: {
+      title: "Groups",
+      sub: "7 active groups · 4 teachers",
+      cGroup: "Group", cSubject: "Subject", cTeacher: "Teacher", cDays: "Schedule",
+      cRoom: "Room", cCount: "Students", cFee: "Monthly fee", cAtt: "Attendance",
+      seats: "seats",
+      addGroup: "New group"
+    },
+    att: {
+      title: "Attendance",
+      sub: "Pick a group and take the register",
+      pickGroup: "Group", pickDate: "Date", markAll: "Mark all present",
+      reset: "Reset", save: "Save attendance", saved: "Attendance saved",
+      sumP: "Present", sumA: "Absent", sumL: "Late", sumRate: "Attendance rate",
+      notSaved: "Not saved", savedAt: "Last saved",
+      note: "Changes update the dashboard instantly",
+      rows: "students in this group"
+    },
+    fees: {
+      title: "Fees & payments",
+      sub: "December 2026 subscriptions",
+      kTotal: "Total due", kPaid: "Collected", kDue: "Remaining", kOverdue: "Previous arrears", kOwing: "Students owing",
+      fAll: "All", fPaid: "Paid", fPartial: "Partially paid", fUnpaid: "Unpaid",
+      cStudent: "Student", cGroup: "Group", cFee: "Fee", cPaid: "Paid",
+      cBal: "Balance", cDue: "Due date", cStatus: "Status", cAct: "",
+      pay: "Record payment", recordPay: "Record a payment", paySub: "The student balance updates immediately",
+      amount: "Amount received", amountPh: "Enter amount",
+      method: "Payment method", mCash: "Cash", mVodafone: "Vodafone Cash", mInsta: "InstaPay", mBank: "Bank transfer",
+      note: "Note (optional)", notePh: "e.g. December payment",
+      confirm: "Confirm payment", paidOk: "Payment recorded, balance updated",
+      full: "Pay full balance", balanceAfter: "Balance after payment",
+      paidUp: "Paid", partial: "Partial", unpaid: "Unpaid", overdue: "Overdue",
+      dueDay: "Due", receipt: "Receipt"
+    },
+    msg: {
+      title: "Parent message",
+      sub: "Pick a student and a template, then copy or send",
+      pickStudent: "Choose student", templates: "Message type",
+      tFees: "Fee reminder", tAtt: "Attendance follow-up", tProgress: "Progress report",
+      preview: "Message preview", to: "To", via: "via WhatsApp",
+      copy: "Copy message", copyLink: "Copy WhatsApp link", send: "Send on WhatsApp",
+      sent: "WhatsApp opened with the message ready",
+      copiedOk: "Message copied", linkOk: "WhatsApp link copied",
+      edit: "You can edit the text before sending",
+      placeholders: "Fields fill automatically from the student record",
+      regen: "Regenerate"
+    },
+    toast: {
+      noNotif: "No new notifications",
+      saved: "Saved"
+    },
+    months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+    days: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    daysShort: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+    am: "AM", pm: "PM"
+  }
+};
+
+
+/* ---------- v1.0 additions ---------- */
+DICT.ar.nav.users = "المستخدمون";
+DICT.ar.nav.settings = "الإعدادات";
+DICT.en.nav.settings = "Settings";
+DICT.en.nav.users = "Users";
+DICT.ar.page.users = ["المستخدمون", "حسابات الدخول وصلاحيات كل دور"];
+DICT.en.page.users = ["Users", "Sign-in accounts and what each role can do"];
+DICT.ar.page.settings = ["الإعدادات", "نوع الأكاديمية والمفردات المستخدمة"];
+DICT.en.page.settings = ["Settings", "Academy type and the wording it drives"];
+DICT.ar.set = { title:"الإعدادات", sub:"إعدادات الأكاديمية", type:"نوع الأكاديمية",
+  typeSub:"يغيّر المفردات في كل الشاشات دون تغيير البيانات أو طريقة العمل",
+  vocab:"المفردات", vocabSub:"نفس الحقول، كلمات مختلفة",
+  data:"البيانات", dataSub:"ابدأ فارغاً أو حمّل بيانات تجريبية للعرض",
+  loadDemo:"تحميل بيانات تجريبية", clearData:"مسح كل البيانات",
+  emptyNow:"فارغ", hasData:"بيانات موجودة" };
+DICT.en.set = { title:"Settings", sub:"Academy settings", type:"Academy type",
+  typeSub:"Changes the wording across every screen without changing the data or the workflow",
+  vocab:"Vocabulary", vocabSub:"Same fields, different words",
+  data:"Data", dataSub:"Start empty, or load sample data for a presentation",
+  loadDemo:"Load sample data", clearData:"Clear all data",
+  emptyNow:"Empty", hasData:"Data loaded" };
+
+Object.assign(DICT.ar, {
+  version: "الإصدار 1.0",
+  plan: "الخطة الشهرية",
+  noAccess: "لا تملك صلاحية الوصول إلى هذه الشاشة",
+  readOnly: "عرض فقط — لا تملك صلاحية التعديل",
+  signOut: "تسجيل الخروج",
+  usr: {
+    title: "المستخدمون", sub: "من يستطيع الدخول وماذا يرى كل دور",
+    add: "مستخدم جديد", cName: "الاسم", cUser: "اسم المستخدم", cRole: "الدور", cCreated: "تاريخ الإنشاء",
+    you: "أنت", del: "حذف", delConfirm: "حذف هذا المستخدم؟", newUser: "مستخدم جديد",
+    nameAr: "الاسم بالعربية", nameEn: "الاسم بالإنجليزية", username: "اسم المستخدم",
+    password: "كلمة المرور", role: "الدور", create: "إنشاء الحساب",
+    errName: "أدخل اسم المستخدم الكامل", errUser: "اسم المستخدم مستعمل بالفعل أو غير صالح (حروف إنجليزية وأرقام)",
+    errPass: "كلمة المرور ٤ أحرف على الأقل", okAdd: "تم إنشاء الحساب", okDel: "تم حذف المستخدم",
+    roleHint: "كل دور يرى شاشات مختلفة، والصلاحية مطبقة على الشاشة نفسها لا على القائمة فقط.",
+    permsTitle: "ما يراه كل دور", canSee: "الشاشات المتاحة"
+  },
+  bell: {
+    title: "التنبيهات", empty: "لا توجد تنبيهات",
+    unsaved: "حصص لم يُسجّل حضورها", unsavedSub: "افتح الحضور وسجّل المجموعات المتبقية",
+    owing: "طلاب عليهم متأخرات", owingSub: "افتح الاشتراكات لمتابعة التحصيل",
+    lowAtt: "مجموعات حضورها أقل من ٨٥٪", lowAttSub: "راجع المجموعات",
+    allClear: "كل حصص اليوم مسجلة"
+  },
+  prof: {
+    title: "ملف الطالب", attendance: "نسبة الحضور", fee: "الاشتراك", paid: "المدفوع", balance: "المتبقي",
+    phone: "الهاتف", parent: "ولي الأمر", group: "المجموعة", joined: "تاريخ التسجيل",
+    history: "سجل المدفوعات", noHistory: "لا توجد مدفوعات مسجلة", pay: "تسجيل دفعة",
+    message: "رسالة لولي الأمر", close: "إغلاق", sessions: "حصة", none: "—"
+  },
+  addStu: {
+    title: "إضافة طالب", nameAr: "الاسم بالعربية", nameEn: "الاسم بالإنجليزية (اختياري)",
+    parent: "اسم ولي الأمر", phone: "هاتف ولي الأمر", group: "المجموعة", fee: "الاشتراك الشهري",
+    gender: "النوع", male: "طالب", female: "طالبة", save: "إضافة الطالب",
+    errName: "أدخل اسم الطالب", errGroup: "اختر المجموعة", errFee: "أدخل اشتراكاً صحيحاً",
+    ok: "تمت إضافة الطالب", dupPhone: "رقم الهاتف مستعمل لطالب آخر"
+  },
+  addGrp: {
+    title: "مجموعة جديدة", nameAr: "اسم المجموعة بالعربية", nameEn: "الاسم بالإنجليزية (اختياري)",
+    teacher: "المعلم", fee: "الاشتراك الشهري", capacity: "السعة", time: "الموعد", days: "أيام الحصة",
+    room: "القاعة", save: "إنشاء المجموعة", errName: "أدخل اسم المجموعة", errFee: "أدخل اشتراكاً صحيحاً",
+    errDays: "اختر يوماً واحداً على الأقل", ok: "تم إنشاء المجموعة"
+  },
+  exp: { ok: "تم تصدير الملف", empty: "لا توجد بيانات للتصدير" }
+});
+Object.assign(DICT.en, {
+  version: "Version 1.0",
+  plan: "Monthly plan",
+  noAccess: "You do not have access to this screen",
+  readOnly: "View only — you cannot edit here",
+  signOut: "Sign out",
+  usr: {
+    title: "Users", sub: "Who can sign in, and what each role sees",
+    add: "New user", cName: "Name", cUser: "Username", cRole: "Role", cCreated: "Created",
+    you: "You", del: "Delete", delConfirm: "Delete this user?", newUser: "New user",
+    nameAr: "Name in Arabic", nameEn: "Name in English", username: "Username",
+    password: "Password", role: "Role", create: "Create account",
+    errName: "Enter the user's full name", errUser: "That username is taken or invalid (letters and digits)",
+    errPass: "Password must be at least 4 characters", okAdd: "Account created", okDel: "User deleted",
+    roleHint: "Each role sees different screens; the check runs on the screen itself, not only the menu.",
+    permsTitle: "What each role sees", canSee: "Screens"
+  },
+  bell: {
+    title: "Notifications", empty: "Nothing to report",
+    unsaved: "Sessions not registered", unsavedSub: "Open attendance and finish the register",
+    owing: "Students with a balance", owingSub: "Open fees to follow up collection",
+    lowAtt: "Groups below 85% attendance", lowAttSub: "Review the groups",
+    allClear: "Every session today is registered"
+  },
+  prof: {
+    title: "Student record", attendance: "Attendance", fee: "Fee", paid: "Paid", balance: "Balance",
+    phone: "Phone", parent: "Parent", group: "Group", joined: "Joined",
+    history: "Payment history", noHistory: "No payments recorded", pay: "Record payment",
+    message: "Message parent", close: "Close", sessions: "sessions", none: "—"
+  },
+  addStu: {
+    title: "Add student", nameAr: "Name in Arabic", nameEn: "Name in English (optional)",
+    parent: "Parent name", phone: "Parent phone", group: "Group", fee: "Monthly fee",
+    gender: "Gender", male: "Male", female: "Female", save: "Add student",
+    errName: "Enter the student name", errGroup: "Pick a group", errFee: "Enter a valid fee",
+    ok: "Student added", dupPhone: "That phone number is already used by another student"
+  },
+  addGrp: {
+    title: "New group", nameAr: "Group name in Arabic", nameEn: "Name in English (optional)",
+    teacher: "Teacher", fee: "Monthly fee", capacity: "Capacity", time: "Time", days: "Session days",
+    room: "Room", save: "Create group", errName: "Enter the group name", errFee: "Enter a valid fee",
+    errDays: "Pick at least one day", ok: "Group created"
+  },
+  exp: { ok: "File exported", empty: "Nothing to export" }
+});
+
+const I18n = {
+  lang: "ar",
+  get d() { return DICT[this.lang]; },
+  t(path) {
+    const parts = path.split(".");
+    let v = this.d;
+    for (const p of parts) { if (v == null) return path; v = v[p]; }
+    return v == null ? path : v;
+  },
+  set(lang) {
+    if (lang === this.lang) return;
+    this.lang = lang;
+    App.msgText = "";
+    App.renderAll();
+    Store.save();
+  }
+};
+
+/* =========================================================
+   Demo data — realistic Egyptian academy records
+   ========================================================= */
+const TODAY = new Date();
+TODAY.setHours(0,0,0,0);
+
+function daysAgo(n){ const d = new Date(TODAY); d.setDate(d.getDate()-n); return d; }
+function iso(d){ const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+
+const SEED_GROUPS = [
+  { id:"G1", nameAr:"فيزياء — ثالثة ثانوي", nameEn:"Physics — Grade 12", subjectAr:"فيزياء", subjectEn:"Physics",
+    teacherAr:"أ. محمد الشريف", teacherEn:"M. El-Sherif", days:[0,2], time:"16:00", roomAr:"قاعة 1", roomEn:"Room 1",
+    fee:750, capacity:18, attAvg:92 },
+  { id:"G2", nameAr:"رياضيات — ثالثة ثانوي", nameEn:"Math — Grade 12", subjectAr:"رياضيات", subjectEn:"Mathematics",
+    teacherAr:"أ. هالة منصور", teacherEn:"H. Mansour", days:[6,1], time:"18:00", roomAr:"قاعة 2", roomEn:"Room 2",
+    fee:800, capacity:20, attAvg:88 },
+  { id:"G3", nameAr:"كيمياء — ثانية ثانوي", nameEn:"Chemistry — Grade 11", subjectAr:"كيمياء", subjectEn:"Chemistry",
+    teacherAr:"أ. محمد الشريف", teacherEn:"M. El-Sherif", days:[0,3], time:"18:30", roomAr:"قاعة 1", roomEn:"Room 1",
+    fee:700, capacity:16, attAvg:85 },
+  { id:"G4", nameAr:"إنجليزي — IGCSE Year 11", nameEn:"English — IGCSE Year 11", subjectAr:"لغة إنجليزية", subjectEn:"English",
+    teacherAr:"أ. نهى صبري", teacherEn:"N. Sabry", days:[1,3], time:"17:00", roomAr:"قاعة 3", roomEn:"Room 3",
+    fee:950, capacity:14, attAvg:90 },
+  { id:"G5", nameAr:"رياضيات — ثالثة إعدادي", nameEn:"Math — Grade 9", subjectAr:"رياضيات", subjectEn:"Mathematics",
+    teacherAr:"أ. هالة منصور", teacherEn:"H. Mansour", days:[6,2], time:"15:00", roomAr:"قاعة 2", roomEn:"Room 2",
+    fee:600, capacity:22, attAvg:83 },
+  { id:"G6", nameAr:"أحياء — American Diploma G11", nameEn:"Biology — American Diploma G11", subjectAr:"أحياء", subjectEn:"Biology",
+    teacherAr:"أ. نهى صبري", teacherEn:"N. Sabry", days:[4], time:"16:30", roomAr:"قاعة 3", roomEn:"Room 3",
+    fee:1100, capacity:12, attAvg:95 },
+  { id:"G7", nameAr:"برمجة Python — إعدادي", nameEn:"Python — Prep stage", subjectAr:"برمجة", subjectEn:"Programming",
+    teacherAr:"م. كريم فؤاد", teacherEn:"K. Fouad", days:[5], time:"14:00", roomAr:"المعمل", roomEn:"Lab",
+    fee:900, capacity:15, attAvg:87 }
+];
+
+/* nameAr, nameEn (transliteration for EN mode), parent, phone, group, grade, joined, fee, paid, att {p,a,l} */
+let GROUPS = [];
+
+const RAW = [
+  ["يوسف أحمد شعبان","Youssef A. Shaaban","أحمد شعبان","0100 234 8817","G1","ثالثة ثانوي","2026-09-06",750,750,{p:14,a:1,l:1}],
+  ["مريم مصطفى عبد الحميد","Mariam M. Abdel Hamid","مصطفى عبد الحميد","0122 771 4430","G1","ثالثة ثانوي","2026-09-06",750,400,{p:12,a:2,l:1}],
+  ["عمر خالد السيد","Omar K. El-Sayed","خالد السيد","0111 908 2277","G1","ثالثة ثانوي","2026-09-13",750,750,{p:16,a:0,l:0}],
+  ["سلمى محمود فتحي","Salma M. Fathy","محمود فتحي","0106 552 3311","G1","ثالثة ثانوي","2026-09-20",750,0,{p:9,a:5,l:0}],
+  ["أحمد سامي عبد الله","Ahmed S. Abdallah","سامي عبد الله","0128 330 7765","G1","ثالثة ثانوي","2026-10-04",750,750,{p:11,a:2,l:1}],
+
+  ["نور الهدى إبراهيم","Nour El-Hoda Ibrahim","إبراهيم حسن","0109 887 6621","G2","ثالثة ثانوي","2026-09-06",800,800,{p:15,a:1,l:0}],
+  ["كريم هشام الديب","Karim H. El-Deeb","هشام الديب","0114 220 9988","G2","ثالثة ثانوي","2026-09-06",800,300,{p:10,a:4,l:2}],
+  ["حبيبة عمرو سليمان","Habiba A. Soliman","عمرو سليمان","0101 445 7712","G2","ثالثة ثانوي","2026-09-13",800,800,{p:14,a:0,l:2}],
+  ["محمد عبد الرحمن الشاذلي","Mohamed A. El-Shazly","عبد الرحمن الشاذلي","0127 663 1140","G2","ثالثة ثانوي","2026-10-11",800,0,{p:8,a:6,l:1}],
+  ["جنى وليد عطية","Jana W. Attia","وليد عطية","0115 909 3321","G2","ثالثة ثانوي","2026-09-27",800,800,{p:16,a:0,l:0}],
+
+  ["زياد طارق النجار","Ziad T. El-Naggar","طارق النجار","0102 771 5566","G3","ثانية ثانوي","2026-09-06",700,700,{p:13,a:1,l:1}],
+  ["ملك أيمن رشدي","Malak A. Roshdy","أيمن رشدي","0118 330 2277","G3","ثانية ثانوي","2026-09-13",700,350,{p:11,a:2,l:1}],
+  ["عبد الرحمن فتحي زكي","Abdelrahman F. Zaki","فتحي زكي","0120 118 6644","G3","ثانية ثانوي","2026-10-04",700,700,{p:12,a:0,l:2}],
+  ["لارا أشرف مينا","Lara A. Mina","أشرف مينا","0112 556 9900","G3","ثانية ثانوي","2026-10-18",700,0,{p:7,a:6,l:0}],
+
+  ["حمزة شريف أبو زيد","Hamza S. Abu Zeid","شريف أبو زيد","0103 992 4471","G4","IGCSE Y11","2026-09-06",950,950,{p:16,a:0,l:0}],
+  ["رنا عماد الدين حسين","Rana E. Hussein","عماد الدين حسين","0129 664 2203","G4","IGCSE Y11","2026-09-06",950,500,{p:13,a:2,l:1}],
+  ["سيف الدين مجدي","Seif El-Din Magdy","مجدي عبد العال","0105 441 8832","G4","IGCSE Y11","2026-09-20",950,950,{p:14,a:1,l:1}],
+  ["فرح إسلام الصاوي","Farah I. El-Sawy","إسلام الصاوي","0116 773 5590","G4","IGCSE Y11","2026-11-01",950,0,{p:6,a:3,l:1}],
+
+  ["مازن علاء الجندي","Mazen A. El-Gendy","علاء الجندي","0107 228 6614","G5","ثالثة إعدادي","2026-09-06",600,600,{p:15,a:1,l:0}],
+  ["ياسمين هاني الشرقاوي","Yasmine H. El-Sharkawy","هاني الشرقاوي","0123 884 1122","G5","ثالثة إعدادي","2026-09-13",600,300,{p:10,a:3,l:2}],
+  ["أدهم مصطفى كامل","Adham M. Kamel","مصطفى كامل","0110 447 9981","G5","ثالثة إعدادي","2026-10-04",600,600,{p:12,a:1,l:0}],
+  ["مروة صلاح الدين","Marwa S. El-Din","صلاح الدين فوزي","0121 556 3344","G5","ثالثة إعدادي","2026-11-08",600,0,{p:5,a:4,l:0}],
+
+  ["طارق أشرف عبد العزيز","Tarek A. Abdel Aziz","أشرف عبد العزيز","0104 990 2211","G6","G11","2026-09-06",1100,1100,{p:16,a:0,l:0}],
+  ["دينا شريف لطفي","Dina S. Lotfy","شريف لطفي","0125 331 7788","G6","G11","2026-09-13",1100,600,{p:14,a:1,l:1}],
+  ["علي حسن البنا","Ali H. El-Banna","حسن البنا","0117 662 4455","G6","G11","2026-10-11",1100,1100,{p:15,a:0,l:1}],
+
+  ["مينا عماد فايز","Mina E. Fayez","عماد فايز","0108 774 3321","G7","ثالثة إعدادي","2026-09-20",900,900,{p:12,a:1,l:1}],
+  ["سارة إيهاب منير","Sara E. Mounir","إيهاب منير","0124 118 9966","G7","ثانية إعدادي","2026-10-04",900,450,{p:9,a:2,l:1}],
+  ["يوسف ناصر الجمال","Youssef N. El-Gamal","ناصر الجمال","0113 889 2200","G7","ثانية إعدادي","2026-11-15",900,0,{p:4,a:3,l:0}]
+];
+
+const PARENT_EN = ["Ahmed Shaaban","Mostafa Abdel Hamid","Khaled El-Sayed","Mahmoud Fathy","Samy Abdallah",
+"Ibrahim Hassan","Hisham El-Deeb","Amr Soliman","Abdelrahman El-Shazly","Waleed Attia","Tarek El-Naggar",
+"Ayman Roshdy","Fathy Zaki","Ashraf Mina","Sherif Abu Zeid","Emad El-Din Hussein","Magdy Abdel Aal",
+"Islam El-Sawy","Alaa El-Gendy","Hany El-Sharkawy","Mostafa Kamel","Salah El-Din Fawzy","Ashraf Abdel Aziz",
+"Sherif Lotfy","Hassan El-Banna","Emad Fayez","Ehab Mounir","Nasser El-Gamal"];
+const GRADE_EN = {"ثالثة ثانوي":"Grade 12","ثانية ثانوي":"Grade 11","ثالثة إعدادي":"Grade 9","ثانية إعدادي":"Grade 8","IGCSE Y11":"IGCSE Y11","G11":"G11"};
+
+const FEMALE = new Set([1,3,5,7,9,11,13,15,17,19,21,23,26]);
+const SEED_STUDENTS = RAW.map((r, i) => {
+  const [nameAr, nameEn, parentAr, phone, groupId, gradeAr, joined, fee, paid, att] = r;
+  const hue = (i * 47 + 168) % 360;
+  return {
+    id: "ST" + String(101 + i),
+    nameAr, nameEn,
+    parentAr,
+    parentEn: PARENT_EN[i] || nameEn,
+    phone,
+    groupId,
+    gradeAr,
+    gradeEn: GRADE_EN[gradeAr] || gradeAr,
+    joined,
+    fee,
+    paid,
+    att,
+    hue,
+    female: FEMALE.has(i),
+    lastVisit: daysAgo((i % 5) + (i % 3 === 0 ? 4 : 0)),
+    assess: 58 + ((i * 13 + 7) % 40),
+    note: ""
+  };
+});
+
+let STUDENTS = [];
+
+const SEED_PAYMENTS = [
+  { studentIdx: 0, amount: 750, method: "cash", when: daysAgo(0), noteAr: "اشتراك ديسمبر", noteEn: "December fee" },
+  { studentIdx: 14, amount: 500, method: "insta", when: daysAgo(0), noteAr: "دفعة أولى", noteEn: "First instalment" },
+  { studentIdx: 5, amount: 800, method: "vodafone", when: daysAgo(1), noteAr: "اشتراك ديسمبر", noteEn: "December fee" },
+  { studentIdx: 18, amount: 600, method: "cash", when: daysAgo(1), noteAr: "اشتراك ديسمبر", noteEn: "December fee" },
+  { studentIdx: 10, amount: 700, method: "bank", when: daysAgo(2), noteAr: "تحويل بنكي", noteEn: "Bank transfer" },
+  { studentIdx: 23, amount: 600, method: "insta", when: daysAgo(2), noteAr: "دفعة جزئية", noteEn: "Part payment" }
+];
+
+let PAYMENTS = [];
+
+/* today's sessions — 8 slots */
+const SESSIONS = [
+  { groupId:"G7", time:"14:00", status:"done",    registered:true,  rate:96 },
+  { groupId:"G5", time:"15:00", status:"done",    registered:true,  rate:88 },
+  { groupId:"G1", time:"16:00", status:"live",    registered:true,  rate:92 },
+  { groupId:"G6", time:"16:30", status:"live",    registered:false, rate:0 },
+  { groupId:"G4", time:"17:00", status:"live",    registered:false, rate:0 },
+  { groupId:"G2", time:"18:00", status:"next",    registered:false, rate:0 },
+  { groupId:"G3", time:"18:30", status:"next",    registered:false, rate:0 },
+  { groupId:"G4", time:"20:00", status:"next",    registered:false, rate:0 }
+];
+
+/* today's register seed pattern */
+const PAT = ["p","p","a","p","l","p","p","p","a","p","l","p","p","p","a","p","p","l","p","p"];
+
+const WEEK = [
+  { dayAr:"السبت", dayEn:"Sat", rate:88 },
+  { dayAr:"الأحد", dayEn:"Sun", rate:93 },
+  { dayAr:"الاثنين", dayEn:"Mon", rate:86 },
+  { dayAr:"الثلاثاء", dayEn:"Tue", rate:91 },
+  { dayAr:"الأربعاء", dayEn:"Wed", rate:79 },
+  { dayAr:"الخميس", dayEn:"Thu", rate:90 },
+  { dayAr:"الجمعة", dayEn:"Fri", rate:84 }
+];
+
+/* sport-mode names for the same seven groups */
+const SPORT_DATA = [
+  ["فريق كرة قدم — مواليد 2008","Football — Born 2008","ك. أحمد سمير","Coach A. Samir","كرة قدم","Football","ملعب 1","Pitch 1"],
+  ["فريق كرة سلة — مواليد 2008","Basketball — Born 2008","ك. طارق منصور","Coach T. Mansour","كرة سلة","Basketball","ملعب 2","Court 2"],
+  ["فريق سباحة — مواليد 2009","Swimming — Born 2009","ك. هالة فهمي","Coach H. Fahmy","سباحة","Swimming","حوض 1","Pool 1"],
+  ["فريق تنس طاولة — مواليد 2008","Table tennis — Born 2008","ك. نهى صبري","Coach N. Sabry","تنس طاولة","Table tennis","صالة 3","Hall 3"],
+  ["فريق ألعاب قوى — مواليد 2010","Athletics — Born 2010","ك. هالة منصور","Coach H. Mansour","ألعاب قوى","Athletics","مضمار","Track"],
+  ["فريق جمباز — مواليد 2009","Gymnastics — Born 2009","ك. سلمى رشاد","Coach S. Rashad","جمباز","Gymnastics","صالة 2","Hall 2"],
+  ["فريق كيك بوكسينج — مواليد 2011","Kickboxing — Born 2011","ك. كريم فؤاد","Coach K. Fouad","كيك بوكسينج","Kickboxing","صالة 4","Hall 4"]
+];
+SEED_GROUPS.forEach((g, i) => {
+  const d = SPORT_DATA[i]; if (!d) return;
+  g.sportNameAr = d[0]; g.sportNameEn = d[1]; g.coachAr = d[2]; g.coachEn = d[3];
+  g.sportAr = d[4]; g.sportEn = d[5]; g.sportVenueAr = d[6]; g.sportVenueEn = d[7];
+  g.birthYear = (d[0].match(/مواليد (\d{4})/) || [])[1] || "—";
+});
+
+/* =========================================================
+   Roles, users, session, persistence
+   ========================================================= */
+const STORE_KEY = "darb.academy.v1";
+
+const ROLES = {
+  admin: {
+    ar: "مدير", en: "Administrator",
+    screens: ["dash","students","groups","att","fees","msg","users","settings"],
+    perms: ["students.add","groups.add","att.edit","fees.view","fees.edit","export","users.manage"]
+  },
+  accountant: {
+    ar: "محاسب", en: "Accountant",
+    screens: ["dash","students","fees","msg"],
+    perms: ["fees.view","fees.edit","export"]
+  },
+  teacher: {
+    ar: "مدرّس", en: "Teacher",
+    screens: ["dash","students","groups","att","msg"],
+    perms: ["att.edit"]
+  }
+};
+
+const DEFAULT_USERS = [
+  { id:"u1", nameAr:"م. عمر عبد المقصود", nameEn:"Omar Abdel Maqsoud", username:"admin",      password:"admin123", role:"admin",      created:"2026-09-01" },
+  { id:"u2", nameAr:"أ. هدى عبد العال",   nameEn:"Hoda Abdel Aal",      username:"accountant", password:"acc123",   role:"accountant", created:"2026-09-03" },
+  { id:"u3", nameAr:"أ. محمد الشريف",     nameEn:"Mohamed El-Sherif",   username:"teacher",    password:"teach123", role:"teacher",    created:"2026-09-05" }
+];
+
+let USERS = DEFAULT_USERS.map(u => ({ ...u }));
+let REG = {};
+const Session = { user: null };
+
+function roleName(role){
+  const r = ROLES[role];
+  return r ? (I18n.lang === "ar" ? r.ar : r.en) : role;
+}
+function can(perm){
+  if (!Session.user) return false;
+  const r = ROLES[Session.user.role];
+  return !!(r && r.perms.indexOf(perm) >= 0);
+}
+function canScreen(id){
+  if (!Session.user) return false;
+  const r = ROLES[Session.user.role];
+  return !!(r && r.screens.indexOf(id) >= 0);
+}
+function firstAllowed(){
+  const r = Session.user ? ROLES[Session.user.role] : null;
+  const list = r ? r.screens : ["dash"];
+  return list.indexOf("dash") >= 0 ? "dash" : list[0];
+}
+
+/* ---------- attendance registers, keyed by date ---------- */
+function regFor(gid, date){
+  const key = date || App.attDate || iso(TODAY);
+  if (!REG[key]) REG[key] = {};
+  if (!REG[key][gid]) REG[key][gid] = { marks:{}, saved:false, savedAt:"" };
+  return REG[key][gid];
+}
+function regDay(key){ return REG[key] || {}; }
+
+function seedRegisters(){
+  const out = {};
+  for (let back = 6; back >= 1; back--){
+    const d = daysAgo(back), key = iso(d), wd = d.getDay();
+    out[key] = {};
+    GROUPS.forEach(g => {
+      if (g.days.indexOf(wd) === -1) return;
+      const marks = {};
+      STUDENTS.filter(s => s.groupId === g.id).forEach((s, i) => {
+        const base = attPct(s);
+        const x = Math.sin(i * 7.31 + back * 3.17 + g.id.charCodeAt(1) * 2.7) * 10000;
+        const r = Math.abs(x - Math.floor(x)) * 100;
+        marks[s.id] = r > base + 3 ? "a" : (r > base - 7 ? "l" : "p");
+      });
+      out[key][g.id] = { marks, saved:true, savedAt:"20:15" };
+    });
+  }
+  const tk = iso(TODAY);
+  out[tk] = {};
+  GROUPS.forEach(g => {
+    const marks = {};
+    STUDENTS.filter(s => s.groupId === g.id).forEach(s => {
+      marks[s.id] = PAT[STUDENTS.indexOf(s) % PAT.length];
+    });
+    out[tk][g.id] = { marks, saved:["G7","G5","G1"].indexOf(g.id) >= 0, savedAt:"18:40" };
+  });
+  return out;
+}
+
+/* ---------- persistence ---------- */
+const Store = {
+  available: true,
+  save(){
+    try {
+      const data = {
+        v: 1,
+        lang: I18n.lang,
+        route: App.route,
+        session: Session.user ? Session.user.username : null,
+        users: USERS,
+        students: STUDENTS,
+        groups: GROUPS,
+        payments: PAYMENTS.map(p => ({ ...p, when: (p.when instanceof Date) ? p.when.toISOString() : p.when })),
+        reg: REG,
+        attGroup: App.attGroup,
+        attDate: App.attDate,
+        msgStudent: App.msgStudent,
+        msgTemplate: App.msgTemplate,
+        type: App.type
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      Store.available = true;
+    } catch (e) {
+      Store.available = false;
+    }
+  },
+  load(){
+    let raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { Store.available = false; return false; }
+    if (!raw) return false;
+    let d = null;
+    try { d = JSON.parse(raw); } catch (e) { return false; }
+    if (!d || d.v !== 1) return false;
+    if (Array.isArray(d.students) && d.students.length){ STUDENTS.length = 0; d.students.forEach(s => STUDENTS.push(s)); }
+    if (Array.isArray(d.groups) && d.groups.length){ GROUPS.length = 0; d.groups.forEach(g => GROUPS.push(g)); }
+    if (Array.isArray(d.payments)){ PAYMENTS.length = 0; d.payments.forEach(p => PAYMENTS.push({ ...p, when: new Date(p.when) })); }
+    if (d.reg && typeof d.reg === "object" && Object.keys(d.reg).length) REG = d.reg;
+    if (Array.isArray(d.users) && d.users.length) USERS = d.users;
+    if (d.lang === "ar" || d.lang === "en") I18n.lang = d.lang;
+    if (d.route) App.route = d.route;
+    if (d.attGroup) App.attGroup = d.attGroup;
+    if (d.attDate) App.attDate = d.attDate;
+    if (d.msgStudent) App.msgStudent = d.msgStudent;
+    if (d.msgTemplate) App.msgTemplate = d.msgTemplate;
+    if (d.type === "edu" || d.type === "sport") App.type = d.type;
+    if (d.session){
+      const u = USERS.find(x => x.username === d.session);
+      if (u) Session.user = u;
+    }
+    return true;
+  },
+  reset(){
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    location.reload();
+  },
+  firstRun: false,
+  init(){
+    const had = Store.load();
+    if (!had) Store.firstRun = true;
+    return had;
+  }
+};
+
+/* ---------- demo data / empty ---------- */
+const Demo = {
+  load(){
+    STUDENTS.length = 0;
+    SEED_STUDENTS.forEach(s => STUDENTS.push({ ...s, att: { ...s.att } }));
+    GROUPS.length = 0;
+    SEED_GROUPS.forEach(g => GROUPS.push({ ...g, days: g.days.slice() }));
+    PAYMENTS.length = 0;
+    SEED_PAYMENTS.forEach(p => PAYMENTS.push({ ...p, when: new Date(p.when) }));
+    REG = seedRegisters();
+    App.attGroup = GROUPS[0] ? GROUPS[0].id : "";
+    App.attDate = iso(TODAY);
+    App.msgStudent = STUDENTS[0] ? STUDENTS[0].id : "";
+    App.msgText = "";
+    Store.save();
+  },
+  clear(){
+    STUDENTS.length = 0;
+    GROUPS.length = 0;
+    PAYMENTS.length = 0;
+    REG = {};
+    App.attGroup = "";
+    App.msgStudent = "";
+    App.msgText = "";
+    Store.save();
+  },
+  isEmpty(){ return STUDENTS.length === 0 && GROUPS.length === 0; }
+};
+
+/* ---------- sign in / out ---------- */
+const Auth = {
+  render(){
+    const ar = I18n.lang === "ar";
+    const T = (a, b) => (ar ? a : b);
+    document.documentElement.dir = ar ? "rtl" : "ltr";
+    document.documentElement.lang = I18n.lang;
+    const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+    set("#authName", T("درب", "Darb"));
+    set("#authTag", T("نظام إدارة الأكاديميات", "Academy management"));
+    set("#authAcademy", T("أكاديمية النخبة", "Elite Academy"));
+    set("#authTitle", T("تسجيل الدخول", "Sign in"));
+    set("#authSub", T("ادخل ببيانات حسابك للمتابعة", "Use your account details to continue"));
+    set("#authUserLbl", T("اسم المستخدم", "Username"));
+    set("#authPassLbl", T("كلمة المرور", "Password"));
+    $("#authUser").placeholder = T("مثال: admin", "e.g. admin");
+    $("#authPass").placeholder = T("••••••••", "••••••••");
+    set("#authBtn", T("دخول", "Sign in"));
+    set("#authFoot", T("الإصدار 1.0", "Version 1.0"));
+    set("#authHintT", T("حسابات للتجربة", "Accounts to try"));
+    $$("#authSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
+    const err = $("#authErr");
+    if (err && err.dataset.keep !== "1") err.textContent = "";
+  },
+  setLang(l){
+    I18n.lang = l;
+    Auth.render();
+    Store.save();
+  },
+  show(){
+    Auth.render();
+    $("#auth").classList.remove("hide");
+    $("#authPass").value = "";
+    if (window.innerWidth > 760) setTimeout(() => { const u = $("#authUser"); if (u) u.focus(); }, 60);
+  },
+  hide(){ $("#auth").classList.add("hide"); },
+  submit(e){
+    if (e && e.preventDefault) e.preventDefault();
+    const u = ($("#authUser").value || "").trim().toLowerCase();
+    const p = ($("#authPass").value || "");
+    const err = $("#authErr");
+    const ar = I18n.lang === "ar";
+    if (!u || !p){
+      if (err){ err.dataset.keep = "1"; err.textContent = ar ? "أدخل اسم المستخدم وكلمة المرور" : "Enter your username and password"; }
+      return;
+    }
+    const found = USERS.find(x => x.username.toLowerCase() === u && x.password === p);
+    if (!found){
+      if (err){ err.dataset.keep = "1"; err.textContent = ar ? "اسم المستخدم أو كلمة المرور غير صحيحة" : "Wrong username or password"; }
+      return;
+    }
+    if (err){ err.dataset.keep = "0"; err.textContent = ""; }
+    Session.user = found;
+    Store.save();
+    Auth.hide();
+    App.renderAll();
+    App.go(canScreen(App.route) ? App.route : firstAllowed());
+    if (Store.firstRun){ Store.firstRun = false; UI.setupType(); }
+    App.toast((ar ? "أهلاً " : "Welcome, ") + (ar ? found.nameAr : found.nameEn));
+  },
+  fill(username){
+    $("#authUser").value = username;
+    $("#authPass").value = (USERS.find(x => x.username === username) || {}).password || "";
+    const err = $("#authErr"); if (err){ err.dataset.keep = "0"; err.textContent = ""; }
+    const btn = $("#authBtn");
+    if (btn){ btn.classList.add("ready"); if (window.innerWidth > 760) btn.focus(); }
+  },
+  logout(){
+    Session.user = null;
+    Store.save();
+    $("#authUser").value = "";
+    Auth.show();
+  }
+};
+
+/* =========================================================
+   Academy type — vocabulary layer (sports / education)
+   ========================================================= */
+const TYPE_KEY = { edu: "edu", sport: "sport" };
+
+const VOC = {
+  edu: {
+    ar: { group:"مجموعة", groups:"المجموعات", teacher:"مدرّس", subject:"مادة", session:"حصة",
+          sessions:"حصص", student:"طالب", students:"طلاب", room:"قاعة", grade:"الصف", training:"حصة" },
+    en: { group:"Group", groups:"Groups", teacher:"Teacher", subject:"Subject", session:"Session",
+          sessions:"Sessions", student:"Student", students:"Students", room:"Room", grade:"Grade", training:"Session" }
+  },
+  sport: {
+    ar: { group:"فريق", groups:"الفرق", teacher:"مدرب", subject:"رياضة", session:"حصة تدريب",
+          sessions:"حصص تدريب", student:"لاعب", students:"لاعبون", room:"ملعب", grade:"الفئة", training:"تدريب" },
+    en: { group:"Team", groups:"Teams", teacher:"Coach", subject:"Sport", session:"Training session",
+          sessions:"Training sessions", student:"Player", students:"Players", room:"Court", grade:"Age group", training:"Training" }
+  }
+};
+
+function V(k){
+  const t = VOC[App.type] || VOC.edu;
+  return (t[I18n.lang] && t[I18n.lang][k]) || VOC.edu[I18n.lang][k] || k;
+}
+
+/* data-aware accessors */
+function pick(g, sportKey, baseKey){
+  if (!g) return "—";
+  if (App.type === "sport"){ const v = L(g, sportKey); if (v) return v; }
+  return L(g, baseKey) || "—";
+}
+function gname(g){ return pick(g, "sportName", "name"); }
+function gteacher(g){ return pick(g, "coach", "teacher"); }
+function gsubject(g){ return pick(g, "sport", "subject"); }
+function gvenue(g){ return pick(g, "sportVenue", "room"); }
+
+/* grade wording: school grade or birth-year band */
+const AGE_AR = { "ثالثة ثانوي":"مواليد 2008", "ثانية ثانوي":"مواليد 2009", "ثالثة إعدادي":"مواليد 2010",
+  "ثانية إعدادي":"مواليد 2011", "IGCSE Y11":"مواليد 2008", "G11":"مواليد 2009" };
+const AGE_EN = { "ثالثة ثانوي":"Born 2008", "ثانية ثانوي":"Born 2009", "ثالثة إعدادي":"Born 2010",
+  "ثانية إعدادي":"Born 2011", "IGCSE Y11":"Born 2008", "G11":"Born 2009" };
+function sgrade(s){
+  if (!s) return "—";
+  if (App.type === "sport"){
+    const k = s.gradeAr;
+    return I18n.lang === "ar" ? (AGE_AR[k] || "—") : (AGE_EN[k] || "—");
+  }
+  return I18n.lang === "ar" ? s.gradeAr : s.gradeEn;
+}
+
+/* word-level vocabulary pass for literal interface strings */
+const VOC_MAP = {
+  ar: [
+    ["عدد الطلاب","عدد اللاعبين"],["طالب عليهم متأخرات","لاعبين عليهم متأخرات"],["طلاب عليهم متأخرات","لاعبين عليهم متأخرات"],
+    ["المجموعات","الفرق"],["مجموعات","فرق"],["المجموعة","الفريق"],["مجموعة","فريق"],
+    ["المعلم","المدرب"],["معلم","مدرب"],["المدرّس","المدرب"],["مدرّس","مدرب"],["مدرسون","مدربون"],
+    ["المواد","الرياضات"],["المادة","الرياضة"],["مادة","رياضة"],
+    ["حصة دراسية","حصة تدريب"],["حصص دراسية","حصص تدريب"],["الحصص","حصص التدريب"],["حصص","حصص تدريب"],["حصة","حصة تدريب"],
+    ["القاعات","الملاعب"],["قاعات","ملاعب"],["القاعة","الملعب"],["قاعة","ملعب"],
+    ["الطلاب","اللاعبون"],["طلاب","لاعبون"],["الطالب","اللاعب"],["طالب","لاعب"],["الطالبة","اللاعبة"],
+    ["الصف الدراسي","الفئة"],["الصف","الفئة"],["دراسي","تدريبي"],["دراسية","تدريبية"]
+  ],
+  en: [
+    ["Groups","Teams"],["groups","teams"],["Group","Team"],["group","team"],
+    ["Teachers","Coaches"],["teachers","coaches"],["Teacher","Coach"],["teacher","coach"],
+    ["Subjects","Sports"],["Subjects","Sports"],["Subject","Sport"],["subject","sport"],
+    ["Students","Players"],["students","players"],["Student","Player"],["student","player"],
+    ["Sessions","Training sessions"],["sessions","training sessions"],["Session","Training session"],["session","training session"],
+    ["Rooms","Courts"],["rooms","courts"],["Room","Court"],["room","court"],
+    ["Grade","Age group"],["grade","age group"],["Class","Squad"],["class","squad"]
+  ]
+};
+
+function vocabText(t){
+  if (App.type !== "sport" || !t) return t;
+  const map = VOC_MAP[I18n.lang] || VOC_MAP.ar;
+  let out = String(t);
+  const latin = I18n.lang === "en";
+  map.forEach(pair => {
+    if (out.indexOf(pair[0]) < 0) return;
+    if (latin){
+      const re = new RegExp("\\b" + pair[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g");
+      out = out.replace(re, pair[1]);
+    } else {
+      out = out.split(pair[0]).join(pair[1]);
+    }
+  });
+  return out;
+}
+
+function applyVocab(root){
+  if (App.type !== "sport") return;
+  const host = root || document.body;
+  const skip = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, SVG:1, PATH:1 };
+  const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {
+    acceptNode(n){
+      if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      let p = n.parentNode;
+      while (p && p !== host){
+        if (skip[p.nodeName]) return NodeFilter.FILTER_REJECT;
+        if (p.hasAttribute && p.hasAttribute("data-novoc")) return NodeFilter.FILTER_REJECT;
+        p = p.parentNode;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (walk.nextNode()) nodes.push(walk.currentNode);
+  nodes.forEach(n => {
+    if (n.__voc) return;
+    const t = vocabText(n.nodeValue);
+    if (t !== n.nodeValue) n.nodeValue = t;
+    n.__voc = 1;
+  });
+}
+
+/* =========================================================
+   Helpers + shell rendering + dashboard + students
+   ========================================================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function L(obj, base){ return I18n.lang === "ar" ? obj[base + "Ar"] : obj[base + "En"]; }
+function money(n){ const v = Number(n||0).toLocaleString("en-US"); return I18n.lang === "ar" ? v + " ج.م" : "EGP " + v; }
+function moneyShort(n){ return Number(n||0).toLocaleString("en-US"); }
+function fmtDate(d, withDay){
+  const dt = (d instanceof Date) ? d : new Date(d + "T00:00:00");
+  const D = I18n.d;
+  if (I18n.lang === "ar") return (withDay ? D.days[dt.getDay()] + " " : "") + dt.getDate() + " " + D.months[dt.getMonth()] + " " + dt.getFullYear();
+  return (withDay ? D.daysShort[dt.getDay()] + ", " : "") + dt.getDate() + " " + D.months[dt.getMonth()].slice(0,3) + " " + dt.getFullYear();
+}
+function fmtTime(t){
+  const [h, m] = t.split(":").map(Number);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  const ap = h < 12 ? I18n.d.am : I18n.d.pm;
+  return h12 + ":" + String(m).padStart(2,"0") + " " + ap;
+}
+function grp(id){ return GROUPS.find(g => g.id === id); }
+function studentById(id){ return STUDENTS.find(s => s.id === id); }
+function attPct(s){ const t = s.att.p + s.att.a + s.att.l; return t ? Math.round((s.att.p + s.att.l) / t * 100) : 0; }
+function balance(s){ return Math.max(0, s.fee - s.paid); }
+function feeState(s){ const b = balance(s); return b === 0 ? "paid" : (s.paid > 0 ? "partial" : "unpaid"); }
+function initials(s){
+  const parts = (I18n.lang === "ar" ? s.nameAr : s.nameEn).split(" ").filter(Boolean);
+  return (parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : "");
+}
+function ava(s, cls){
+  return `<div class="ava ${cls||""}" style="background:hsl(${s.hue} 42% 90%);color:hsl(${s.hue} 55% 28%)">${esc(initials(s))}</div>`;
+}
+function statusPill(s){
+  const st = feeState(s), D = I18n.d.fees;
+  if (st === "paid") return `<span class="pill p-green"><i></i>${D.paidUp}</span>`;
+  if (st === "partial") return `<span class="pill p-amber"><i></i>${D.partial}</span>`;
+  return `<span class="pill p-red"><i></i>${D.unpaid}</span>`;
+}
+function attPill(p){
+  const cls = p >= 90 ? "p-green" : p >= 80 ? "p-amber" : "p-red";
+  return `<span class="pill ${cls}"><i></i>${p}%</span>`;
+}
+
+function emptyState(title, sub, cta, action, icon){
+  return `<div class="empty-state">
+    <div class="es-ic">${icon || IC.students}</div>
+    <div class="es-t">${title}</div>
+    <div class="es-s">${sub}</div>
+    ${cta ? `<button class="btn btn-p" onclick="${action}">${IC.plus}${cta}</button>` : ""}
+  </div>`;
+}
+
+function sessionsToday(){
+  const wd = TODAY.getDay();
+  const seen = {}, out = [];
+  SESSIONS.forEach(s => {
+    const g = grp(s.groupId);
+    if (!g || seen[g.id]) return;
+    seen[g.id] = 1;
+    out.push({ groupId: g.id, time: g.time, status: s.status });
+  });
+  GROUPS.forEach(g => {
+    if (seen[g.id]) return;
+    if (g.days && g.days.indexOf(wd) >= 0) out.push({ groupId: g.id, time: g.time, status: "next" });
+  });
+  return out.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+}
+
+/* ---------- icons ---------- */
+const IC = {
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  students:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.2"/><path d="M22 19v-1a4 4 0 0 0-3-3.8"/><path d="M16.5 4.2a3.2 3.2 0 0 1 0 6"/></svg>',
+  groups:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/><path d="M9 7.5h6"/></svg>',
+  att:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M8 3v3M16 3v3M3 9.5h18"/><path d="m8.5 14.5 2 2 4-4.5"/></svg>',
+  fees:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 14.5h3"/></svg>',
+  msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8 8 0 0 1-11.6 7.2L4 20.5l1.8-4.7A8 8 0 1 1 20.5 11.5z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.5 9.8c-.5-1-1.4-1.5-2.5-1.5-1.4 0-2.3.7-2.3 1.8 0 2.6 5 1.4 5 3.9 0 1.1-1 1.9-2.6 1.9-1.3 0-2.3-.6-2.8-1.6"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 3 19.5h18z"/><path d="M12 10v4M12 17.2v.2"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 6.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1.5"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+};
+
+/* ---------- shell ---------- */
+const NAV = [
+  { id:"dash", key:"nav.dash", icon:IC.dash, screen:"s-dash" },
+  { id:"students", key:"nav.students", icon:IC.students, screen:"s-students" },
+  { id:"groups", key:"nav.groups", icon:IC.groups, screen:"s-groups" },
+  { id:"att", key:"nav.att", icon:IC.att, screen:"s-att", badge:true },
+  { id:"fees", key:"nav.fees", icon:IC.fees, screen:"s-fees" },
+  { id:"msg", key:"nav.msg", icon:IC.msg, screen:"s-msg" },
+  { id:"users", key:"nav.users", icon:IC.users, screen:"s-users" },
+  { id:"settings", key:"nav.settings", icon:IC.gear, screen:"s-settings" }
+];
+
+const App = {
+  route: "dash",
+  studentQuery: "",
+  studentFilter: "all",
+  feeFilter: "all",
+  attGroup: "",
+  msgStudent: "",
+  msgTemplate: "fees",
+  msgText: "",
+  attDate: iso(TODAY),
+  type: "edu",
+
+  renderShell(){
+    const D = I18n.d;
+    document.documentElement.dir = D.dir;
+    document.documentElement.lang = I18n.lang;
+    $("[data-brand=name]").textContent = D.brandName;
+    $("[data-brand=tag]").textContent = D.brandTag;
+    $("#orgName").textContent = D.academy;
+    $("#orgMeta").textContent = D.plan + " · " + STUDENTS.length + " " + D.common.students;
+    $("#orgAv").textContent = I18n.lang === "ar" ? "ن" : "EA";
+
+    const me = Session.user || { nameAr:"", nameEn:"", role:"admin" };
+    const meName = I18n.lang === "ar" ? me.nameAr : me.nameEn;
+    const bits = meName.replace(/^(م\.|أ\.|د\.)\s*/, "").split(" ").filter(Boolean);
+    const ini = ((bits[0] || "")[0] || "") + ((bits[1] || "")[0] || "");
+    if ($("#suAv")) $("#suAv").textContent = ini;
+    if ($("#suName")) $("#suName").textContent = meName;
+    if ($("#suRole")) $("#suRole").textContent = roleName(me.role);
+    if ($("#meAv")) $("#meAv").textContent = ini;
+    if ($("#suOut")) $("#suOut").title = D.signOut;
+    if ($("#sideVer")) $("#sideVer").textContent = D.version + " · " + D.academy;
+
+    $("#globalSearch").placeholder = I18n.t("students.searchPh");
+    $$("#langSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
+
+    const visible = NAV.filter(n => canScreen(n.id));
+    $("#nav").innerHTML =
+      `<div class="nav-label">${D.navSection1}</div>` +
+      visible.slice(0,1).map(navItem).join("") +
+      `<div class="nav-label">${D.navSection2}</div>` +
+      visible.slice(1).map(navItem).join("");
+  },
+
+  go(id){
+    if (!canScreen(id)){
+      App.toast(I18n.d.noAccess);
+      id = firstAllowed();
+    }
+    App.route = id;
+    const n = NAV.find(x => x.id === id);
+    $$(".screen").forEach(s => s.classList.remove("on"));
+    const el = document.getElementById(n.screen);
+    if (el) el.classList.add("on");
+    $$("#nav .nav-item").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+    const p = I18n.d.page[id];
+    $("#pageTitle").textContent = p[0];
+    $("#pageSub").textContent = p[1];
+    UI.closeNav();
+    try { history.replaceState(null, "", "#" + (I18n.lang === "en" ? "en/" : "ar/") + id); } catch(e){}
+    window.scrollTo({ top: 0, behavior: "instant" });
+    App.renderScreen(id);
+    applyVocab(document.body);
+    Store.save();
+  },
+
+  renderAll(){
+    App.renderShell();
+    if (App.type) document.documentElement.dataset.academy = App.type;
+    NAV.forEach(n => App.renderScreen(n.id));
+    App.go(App.route);
+  },
+
+  renderScreen(id){
+    if (!canScreen(id)) return;
+    if (id === "dash") R.dash();
+    if (id === "students") R.students();
+    if (id === "groups") R.groups();
+    if (id === "att") R.att();
+    if (id === "fees") R.fees();
+    if (id === "msg") R.msg();
+    if (id === "users") R.users();
+    if (id === "settings") R.settings();
+  },
+
+  globalSearch(v){
+    if (!canScreen("students")) return;
+    App.studentQuery = v;
+    if (App.route !== "students") App.go("students");
+    else R.students();
+  },
+
+  setType(t){
+    App.type = t;
+    Store.save();
+    App.renderAll();
+    App.toast(T2("تم تغيير نوع الأكاديمية","Academy type changed"));
+  },
+
+  toast(msg){
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML = IC.check + `<span>${esc(msg)}</span>`;
+    $("#toasts").appendChild(t);
+    setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .25s"; }, 2200);
+    setTimeout(() => t.remove(), 2550);
+  }
+};
+
+function attBadge(){
+  const k = iso(TODAY);
+  return sessionsToday().filter(s => { const r = REG[k] && REG[k][s.groupId]; return !(r && r.saved); }).length;
+}
+function navItem(n){
+  const nb = n.badge ? attBadge() : 0;
+  const badge = nb > 0 ? `<span class="nav-badge">${nb}</span>` : "";
+  return `<button class="nav-item ${App.route===n.id?"on":""}" data-id="${n.id}" onclick="App.go('${n.id}')">
+    ${n.icon}<span>${I18n.t(n.key)}</span>${badge}</button>`;
+}
+
+/* =========================================================
+   Screen renderers — dashboard & students
+   ========================================================= */
+const T2 = (ar, en) => (I18n.lang === "ar" ? ar : en);
+
+const R = {};
+
+/* ---------- shared small pieces ---------- */
+function kpi(icon, label, value, unit, foot){
+  return `<div class="kpi">
+    <div class="kpi-top"><div class="kpi-ic">${icon}</div><div class="kpi-l">${label}</div></div>
+    <div class="kpi-v">${value}${unit ? `<small>${unit}</small>` : ""}</div>
+    <div class="kpi-f">${foot}</div>
+  </div>`;
+}
+
+function totals(){
+  const due = STUDENTS.reduce((a,s) => a + s.fee, 0);
+  const paid = STUDENTS.reduce((a,s) => a + s.paid, 0);
+  return { due, paid, remaining: due - paid, owing: STUDENTS.filter(s => balance(s) > 0).length };
+}
+
+function todayAttendance(){
+  const c = dayCounts(iso(TODAY));
+  return { p:c.p, a:c.a, l:c.l, groupsDone:c.groups, rate:c.rate };
+}
+
+/* ---------- dashboard ---------- */
+function dayCounts(key){
+  const day = regDay(key);
+  let p = 0, a = 0, l = 0, groups = 0;
+  Object.keys(day).forEach(gid => {
+    const r = day[gid];
+    if (!r || !r.saved) return;
+    groups++;
+    Object.values(r.marks).forEach(v => { if (v === "p") p++; else if (v === "a") a++; else if (v === "l") l++; });
+  });
+  const total = p + a + l;
+  return { p, a, l, groups, total, rate: total ? Math.round((p + l) / total * 100) : null };
+}
+
+function weekSeries(){
+  const out = [];
+  for (let back = 6; back >= 0; back--){
+    const d = daysAgo(back);
+    out.push({ d, key: iso(d), c: dayCounts(iso(d)) });
+  }
+  return out;
+}
+
+R.dash = function(){
+  const D = I18n.d, t = totals(), at = todayAttendance();
+  const showFees = can("fees.view");
+  const isSport = App.type === "sport";
+  const tk = iso(TODAY);
+
+  if (!GROUPS.length && !STUDENTS.length){
+    $("#s-dash").innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${D.dash.hello}</div>
+        <div class="sec-sub">${fmtDate(TODAY,true)}</div></div></div>
+      ${emptyState(T2("ابدأ بإعداد أكاديميتك","Set up your academy"),
+        T2("لا توجد مجموعات أو طلاب بعد. أضف أول مجموعة ثم أضف الطلاب إليها، أو حمّل بيانات تجريبية من الإعدادات لترى النظام كاملاً.",
+           "No groups or students yet. Add your first group and then its students, or load sample data from Settings to see the whole system."),
+        can("groups.add") ? T2("أضف أول مجموعة","Add your first group") : "", "UI.newGroup()", IC.groups)}`;
+    return;
+  }
+
+  const todays = sessionsToday();
+  const sessionRows = todays.map(s => {
+    const g = grp(s.groupId);
+    const r = (REG[tk] || {})[s.groupId];
+    const live = !!(r && r.saved);
+    const vals = r ? Object.values(r.marks) : [];
+    const rate = vals.length ? vals.reduce((a,v)=>a+(v==="p"||v==="l"?1:0),0) / vals.length * 100 : 0;
+    const stKey = live ? "done" : (s.status === "next" ? "upcoming" : s.status);
+    const stCls = stKey === "done" ? "p-green" : stKey === "live" ? "p-gold" : "p-grey";
+    const stTxt = D.dash[stKey];
+    return `<div class="sess">
+      <div class="sess-time"><div class="t">${fmtTime(s.time)}</div><div class="d">${g.roomEn === "Lab" ? T2("معمل","Lab") : T2("قاعة","Room")}</div></div>
+      <div class="sess-body">
+        <div class="sess-n">${esc(gname(g))}</div>
+        <div class="sess-m">${esc(gteacher(g))} · ${esc(gvenue(g))}</div>
+      </div>
+      <div class="sess-bar">
+        <div class="bar"><i style="width:${live ? Math.round(rate) : 0}%"></i></div>
+        <div class="lbl">${live ? Math.round(rate) + "%" : "—"}</div>
+      </div>
+      <span class="pill ${stCls}"><i></i>${stTxt}</span>
+    </div>`;
+  }).join("");
+
+  const payRows = PAYMENTS.slice(0, 6).map(p => {
+    const s = STUDENTS[p.studentIdx];
+    if (!s) return "";
+    const mKey = { cash:"mCash", vodafone:"mVodafone", insta:"mInsta", bank:"mBank" }[p.method];
+    return `<div class="feed-i">
+      <div class="feed-ic" style="background:hsl(${s.hue} 40% 92%);color:hsl(${s.hue} 50% 30%)">${IC.cash}</div>
+      <div class="feed-b" style="flex:1">
+        <div class="feed-t"><b>${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</b> · <span class="feed-amt">${money(p.amount)}</span></div>
+        <div class="feed-m">${D.fees[mKey]} · ${esc(gname(grp(s.groupId)))}</div>
+      </div>
+      <div class="feed-m" style="white-space:nowrap">${p.when.getDate()===TODAY.getDate()?D.common.today:fmtDate(p.when)}</div>
+    </div>`;
+  }).join("");
+
+  const follow = STUDENTS
+    .filter(s => balance(s) > 0 || attPct(s) < 80)
+    .sort((a,b) => (balance(b) - balance(a)))
+    .slice(0,4);
+  const followRows = follow.map(s => {
+    const reason = balance(s) > 0 && attPct(s) < 85
+      ? T2("متأخرات وغياب", "Fees and absence")
+      : balance(s) > 0 ? T2("متأخرات", "Late fees") : T2("غياب متكرر", "Repeated absence");
+    const right = showFees
+      ? (balance(s) > 0 ? `<div class="strong num follow-amt" style="color:#97352F;white-space:nowrap">${money(balance(s))}</div>` : `<div class="pill p-amber"><i></i>${attPct(s)}%</div>`)
+      : `<div class="pill ${attPct(s)>=85?"p-green":"p-amber"}"><i></i>${attPct(s)}%</div>`;
+    return `<div class="att-row" style="padding:9px 18px">
+      ${ava(s)}
+      <div class="who"><div><div class="who-n">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
+        <div class="who-m">${esc(gname(grp(s.groupId)))} · ${showFees ? reason : T2("متابعة الحضور","Attendance follow-up")}</div></div></div>
+      <div style="display:flex;align-items:center;gap:8px;flex:none">
+        ${right}
+        <button class="btn btn-g btn-s" onclick="UI.profile('${s.id}')">${T2("الملف","Record")}</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  const collPct = t.due ? Math.round(t.paid / t.due * 100) : 0;
+  const circ = 2 * Math.PI * 42;
+  const wk = weekSeries();
+  const rated = wk.filter(w => w.c.rate != null);
+  const avgWeek = rated.length ? Math.round(rated.reduce((a,w)=>a+w.c.rate,0) / rated.length) : null;
+  const bars = wk.map(w => {
+    const isToday = w.key === tk;
+    const h = w.c.rate == null ? 0 : Math.round(w.c.rate * 0.72);
+    return `<div class="bar-col ${isToday?"":"dim"}">
+      <div class="p">${w.c.rate == null ? "—" : w.c.rate + "%"}</div>
+      <div class="b" style="height:${h}px"></div>
+      <div class="x">${I18n.lang==="ar"?D.days[w.d.getDay()]:D.daysShort[w.d.getDay()]}</div>
+    </div>`;
+  }).join("");
+
+  const venues = new Set(todays.map(s => gvenue(grp(s.groupId)))).size;
+
+  const kpiGroups = kpi(IC.groups, isSport ? T2("الفرق","Teams") : T2("المجموعات","Groups"), GROUPS.length,
+    isSport ? T2("فريق","teams") : T2("مجموعة","groups"),
+    `${STUDENTS.length} ${isSport ? T2("لاعب","players") : T2("طالب","students")}`);
+  const kpiToday = kpi(IC.att, isSport ? T2("تدريبات اليوم","Trainings today") : T2("حصص اليوم","Sessions today"),
+    todays.length, "", `${T2("تم تسجيل","registered")} ${at.groupsDone} ${T2("من","of")} ${todays.length}`);
+  const kpiPaid = kpi(IC.fees, isSport ? T2("اشتراكات اللاعبين","Player subscriptions") : T2("التحصيل الشهري","Monthly collection"),
+    moneyShort(t.paid), D.common.egp, `<b style="color:#136B48;font-weight:700">${collPct}%</b> ${T2("من إجمالي","of")} ${money(t.due)}`);
+  const kpiLate = kpi(IC.alert, D.dash.kLate, moneyShort(t.remaining), D.common.egp,
+    `${t.owing} ${isSport ? T2("لاعب عليهم متأخرات","players behind") : T2("طالب عليهم متأخرات","students behind")}`);
+
+  const kpiBlock = !showFees ? kpiGroups + kpiToday
+    : (isSport ? kpiGroups + kpiToday + kpiPaid + kpiLate : kpiGroups + kpiPaid + kpiToday + kpiLate);
+
+  const scored = STUDENTS.filter(s => s.assess > 0);
+  const avgAssess = scored.length ? Math.round(scored.reduce((a,s)=>a+s.assess,0)/scored.length) : 0;
+  const weak = scored.slice().sort((a,b)=>a.assess-b.assess).slice(0,4);
+
+  const modeCard = isSport ? `
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><div><div class="card-t">${T2("الفرق والمدربون","Teams and coaches")}</div>
+      <div class="card-s">${T2("الفريق · المدرب · المواليد · عدد اللاعبين","Team · coach · birth year · squad size")}</div></div>
+      ${canScreen("groups") ? `<div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('groups')">${D.common.viewAll}</button></div>` : ""}</div>
+    <div class="tbl-wrap"><table><thead><tr><th>${T2("الفريق","Team")}</th><th>${T2("المدرب","Coach")}</th>
+      <th class="hide-sm">${T2("المواليد","Born")}</th><th class="num">${T2("اللاعبون","Players")}</th><th class="num">${T2("الحضور","Attendance")}</th></tr></thead>
+      <tbody>${GROUPS.slice(0,5).map(g => {
+        const l = STUDENTS.filter(s => s.groupId === g.id);
+        const avg = l.length ? Math.round(l.reduce((a,s)=>a+attPct(s),0)/l.length) : 0;
+        return `<tr><td class="strong">${esc(gname(g))}</td><td>${esc(gteacher(g))}</td>
+          <td class="hide-sm">${g.birthYear || "—"}</td><td class="num">${l.length}</td><td class="num">${attPill(avg)}</td></tr>`;
+      }).join("")}</tbody></table></div>
+  </div>` : `
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><div><div class="card-t">${T2("الامتحانات والتقييمات","Exams and assessments")}</div>
+      <div class="card-s">${T2("آخر تقييم شهري لكل طالب","Latest monthly assessment for each student")}</div></div>
+      <div class="card-a"><span class="pill ${avgAssess >= 75 ? "p-green" : "p-amber"}"><i></i>${T2("متوسط","avg")} ${avgAssess}/100</span></div></div>
+    ${weak.length ? `<div class="tbl-wrap"><table><thead><tr><th>${T2("الطالب","Student")}</th><th class="hide-sm">${T2("المجموعة","Group")}</th>
+      <th class="num">${T2("التقييم","Score")}</th><th class="num hide-sm">${T2("الحضور","Attendance")}</th></tr></thead>
+      <tbody>${weak.map(s => `<tr><td class="strong">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</td>
+        <td class="hide-sm">${esc(gname(grp(s.groupId)))}</td>
+        <td class="num"><span class="strong" style="color:${s.assess>=75?"#136B48":s.assess>=65?"#8A5E0E":"#97352F"}">${s.assess}</span><span class="t-sub"> /100</span></td>
+        <td class="num hide-sm">${attPct(s)}%</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="card-b"><div class="hint">${T2("لا توجد تقييمات مسجلة بعد","No assessments recorded yet")}</div></div>`}
+  </div>`;
+
+  const collectionCard = showFees ? `
+    <div class="card">
+      <div class="card-h"><div><div class="card-t">${D.dash.collection}</div><div class="card-s">${D.dash.collectionSub}</div></div></div>
+      <div class="card-b">
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg width="104" height="104" viewBox="0 0 104 104">
+              <circle cx="52" cy="52" r="42" fill="none" stroke="#EDF1EE" stroke-width="11"/>
+              <circle cx="52" cy="52" r="42" fill="none" stroke="#0E6B57" stroke-width="11" stroke-linecap="round"
+                stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - collPct/100)}"/>
+            </svg>
+            <div class="donut-c"><div class="v">${collPct}%</div><div class="l">${T2("محصّل","collected")}</div></div>
+          </div>
+          <div class="legend">
+            <div class="legend-i"><i style="background:#0E6B57"></i>${D.fees.kPaid}<b>${money(t.paid)}</b></div>
+            <div class="legend-i"><i style="background:#D8A648"></i>${D.fees.kDue}<b>${money(t.remaining)}</b></div>
+            <div class="legend-i"><i style="background:#EDF1EE"></i>${D.fees.kTotal}<b>${money(t.due)}</b></div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--line-2);margin-top:14px;padding-top:13px">
+          <div class="att-sum">
+            <div class="it"><div class="v" style="color:#136B48">${at.p}</div><div class="k">${D.att.sumP}</div></div>
+            <div class="it"><div class="v" style="color:#8A5E0E">${at.l}</div><div class="k">${D.att.sumL}</div></div>
+            <div class="it"><div class="v" style="color:#97352F">${at.a}</div><div class="k">${D.att.sumA}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>` : "";
+
+  const payCard = showFees ? `
+    <div class="card">
+      <div class="card-h"><div><div class="card-t">${D.dash.recentPay}</div><div class="card-s">${D.dash.recentPaySub}</div></div>
+        <div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('fees')">${D.common.viewAll}</button></div></div>
+      <div class="feed">${payRows || `<div class="empty">${D.prof.noHistory}</div>`}</div>
+    </div>` : "";
+
+  $("#s-dash").innerHTML = `
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">${D.dash.hello}</div>
+      <div class="sec-sub">${fmtDate(TODAY,true)} · ${D.dash.sub}</div>
+    </div>
+    <div class="sec-actions">
+      ${showFees ? `<button class="btn btn-g" onclick="App.go('fees')">${IC.fees}${D.dash.openFees}</button>` : ""}
+      ${canScreen("att") ? `<button class="btn btn-p" onclick="App.go('att')">${IC.att}${D.dash.openAtt}</button>` : ""}
+    </div>
+  </div>
+
+  <div class="kpis">${kpiBlock}</div>
+  ${modeCard}
+
+  <div class="dash">
+    <div class="card">
+      <div class="card-h">
+        <div><div class="card-t">${isSport ? T2("تدريبات اليوم","Today's trainings") : D.dash.sessions}</div>
+        <div class="card-s">${todays.length} ${isSport ? T2("تدريبات","trainings") : T2("حصص","sessions")} · ${venues} ${isSport ? T2("ملاعب","pitches") : T2("قاعات","rooms")}</div></div>
+        ${canScreen("att") ? `<div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('att')">${D.common.viewAll}</button></div>` : ""}
+      </div>
+      ${sessionRows || `<div class="card-b"><div class="hint">${isSport ? T2("لا توجد تدريبات مجدولة اليوم","No trainings scheduled today") : T2("لا توجد حصص مجدولة اليوم","No sessions scheduled today")}</div></div>`}
+    </div>
+    ${collectionCard}
+  </div>
+
+  <div class="dash-3">
+    <div class="card">
+      <div class="card-h"><div><div class="card-t">${D.dash.attendanceWeek}</div><div class="card-s">${D.dash.attendanceWeekSub}</div></div>
+        <div class="card-a"><span class="pill ${avgWeek == null ? "p-grey" : "p-green"}"><i></i>${T2("متوسط","avg")} ${avgWeek == null ? "—" : avgWeek + "%"}</span></div></div>
+      <div class="card-b"><div class="bars">${bars}</div></div>
+    </div>
+    ${payCard}
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-h"><div><div class="card-t">${D.dash.followUp}</div><div class="card-s">${D.dash.followUpSub}</div></div></div>
+    ${followRows || `<div class="empty">${T2("لا أحد يحتاج متابعة","Nobody needs follow-up")}</div>`}
+  </div>`;
+};
+
+/* ---------- students ---------- */
+R.students = function(){
+  const D = I18n.d, q = App.studentQuery.trim().toLowerCase();
+  const showFees = can("fees.view");
+  let list = STUDENTS.filter(s => {
+    if (!q) return true;
+    return (s.nameAr + " " + s.nameEn + " " + s.phone + " " + s.parentAr + " " + s.id).toLowerCase().includes(q);
+  });
+  if (App.studentFilter === "active") list = list.filter(s => attPct(s) >= 85);
+  if (App.studentFilter === "owing") list = list.filter(s => balance(s) > 0);
+  if (App.studentFilter === "top") list = list.filter(s => attPct(s) >= 92);
+
+  const filters = [
+    ["all", D.students.fAll, STUDENTS.length],
+    ["active", D.students.fActive, STUDENTS.filter(s=>attPct(s)>=85).length],
+    ["owing", D.students.fOwing, STUDENTS.filter(s=>balance(s)>0).length],
+    ["top", D.students.fTop, STUDENTS.filter(s=>attPct(s)>=92).length]
+  ].filter(f => showFees || f[0] !== "owing");
+
+  const rows = list.map(s => {
+    const g = grp(s.groupId);
+    return `<tr>
+      <td><div class="who">${ava(s)}
+        <div><div class="who-n">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
+        <div class="who-m">${s.id} · ${T2("مسجل","joined")} ${fmtDate(s.joined)}</div></div></div></td>
+      <td class="hide-sm"><div class="strong">${esc(gname(g))}</div><div class="t-sub">${esc(gteacher(g))}</div></td>
+      <td class="hide-sm">${esc(sgrade(s))}</td>
+      <td class="hide-sm"><div>${esc(I18n.lang==="ar"?s.parentAr:s.parentEn)}</div><div class="t-sub mono" dir="ltr">${s.phone}</div></td>
+      <td>${attPill(attPct(s))}</td>
+      ${showFees ? `<td class="num"><div class="strong" style="color:${balance(s)>0?"#97352F":"var(--ink-3)"}">${balance(s)>0?money(balance(s)):"—"}</div>
+        <div class="t-sub">${balance(s)>0?T2("من","of")+" "+money(s.fee):T2("مدفوع بالكامل","fully paid")}</div></td>
+      <td class="hide-sm">${statusPill(s)}</td>` : ""}
+      <td class="num"><button class="icon-btn" style="width:30px;height:30px" onclick="UI.profile('${s.id}')" title="${D.prof.title}">${IC.dots}</button></td>
+    </tr>`;
+  }).join("");
+
+  const cols = showFees ? 8 : 6;
+
+  if (!STUDENTS.length){
+    $("#s-students").innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${D.students.title}</div></div></div>
+      ${emptyState(T2("لا يوجد طلاب بعد","No students yet"),
+        T2("أضف أول طالب ليبدأ السجل، أو حمّل بيانات تجريبية من الإعدادات لترى النظام ممتلئاً.",
+           "Add your first student to start the register, or load sample data from Settings to see the system populated."),
+        can("students.add") ? D.students.addStudent : "", "UI.newStudent()", IC.students)}`;
+    return;
+  }
+
+  $("#s-students").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${D.students.title}</div>
+      <div class="sec-sub">${STUDENTS.length} ${D.common.students} · ${GROUPS.length} ${T2("مجموعات","groups")}</div></div>
+    <div class="sec-actions">
+      ${can("students.add") ? `<button class="btn btn-p" onclick="UI.newStudent()">${IC.plus}${D.students.addStudent}</button>` : ""}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" style="gap:10px;flex-wrap:wrap">
+      <div class="chips">
+        ${filters.map(f => `<button class="chip ${App.studentFilter===f[0]?"on":""}" onclick="App.setStudentFilter('${f[0]}')">${f[1]} <b>${f[2]}</b></button>`).join("")}
+      </div>
+      <div class="card-a card-a-full">
+        <div class="search" style="width:230px">
+          ${IC.search}<input value="${esc(App.studentQuery)}" placeholder="${D.students.searchPh}" oninput="App.studentQuery=this.value;R.students()">
+        </div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>${D.students.cName}</th><th class="hide-sm">${D.students.cGroup}</th>
+          <th class="hide-sm">${D.students.cGrade}</th><th class="hide-sm">${D.students.cParent}</th>
+          <th>${D.students.cAtt}</th>
+          ${showFees ? `<th class="num">${D.students.cBalance}</th><th class="hide-sm">${D.students.cStatus}</th>` : ""}
+          <th class="hide-sm"></th>
+        </tr></thead>
+        <tbody>${rows || `<tr><td colspan="${cols}"><div class="empty"><b>${D.students.empty}</b>${D.students.emptySub}</div></td></tr>`}</tbody>
+      </table>
+    </div>
+    <div class="card-b" style="border-top:1px solid var(--line-2);display:flex;align-items:center;gap:10px">
+      <div class="hint">${D.common.showing} <b class="num">${list.length}</b> ${D.common.of} <b class="num">${STUDENTS.length}</b></div>
+      ${can("export") ? `<div class="card-a"><button class="btn btn-g btn-sm" onclick="App.exportCsv('students')">${D.common.export}</button></div>` : ""}
+    </div>
+  </div>`;
+};
+
+App.setStudentFilter = function(f){ App.studentFilter = f; R.students(); };
+
+/* =========================================================
+   Screen renderers — groups, attendance, fees, parent message
+   ========================================================= */
+R.groups = function(){
+  const D = I18n.d;
+  const rows = GROUPS.map(g => {
+    const list = STUDENTS.filter(s => s.groupId === g.id);
+    const avg = list.length ? Math.round(list.reduce((a,s) => a + attPct(s), 0) / list.length) : 0;
+    const days = g.days.map(d => I18n.d.days[d]).join(T2(" و "," & "));
+    const full = list.length >= g.capacity - 1;
+    return `<tr>
+      <td><div class="strong">${esc(gname(g))}</div><div class="t-sub">${g.id}</div></td>
+      <td class="hide-sm"><div class="who">${`<div class="ava" style="background:var(--brand-50);color:var(--brand-700)">${(I18n.lang==="ar"?gteacher(g):gteacher(g)).split(" ").slice(-1)[0][0]}</div>`}
+        <div><div class="who-n" style="font-size:13px">${esc(gteacher(g))}</div><div class="who-m">${esc(gsubject(g))} · ${esc(gvenue(g))}</div></div></div></td>
+      <td class="hide-sm">${App.type === "sport"
+        ? `<div class="strong" style="font-size:12.5px">${g.birthYear || "—"}</div><div class="t-sub">${fmtTime(g.time)}</div>`
+        : `<div>${esc(days)}</div><div class="t-sub">${fmtTime(g.time)}</div>`}</td>
+      <td class="num"><div class="strong"><span dir="ltr">${list.length} / ${g.capacity}</span></div>
+</td>
+      ${can("fees.view") ? `<td class="num strong hide-sm">${money(g.fee)}</td>` : ""}
+      <td>${attPill(avg)}</td>
+      <td class="num">${canScreen("att") ? `<button class="btn btn-g btn-sm" onclick="App.attGroup='${g.id}';App.attDate=iso(TODAY);App.go('att')">${IC.att}<span class="hide-sm">${T2("الحضور","Register")}</span></button>` : ""}</td>
+    </tr>`;
+  }).join("");
+
+  if (!GROUPS.length){
+    $("#s-groups").innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${D.groups.title}</div></div></div>
+      ${emptyState(T2("لا توجد مجموعات بعد","No groups yet"),
+        T2("أنشئ أول مجموعة وحدد لها المعلم والموعد والاشتراك، ثم أضف الطلاب إليها.",
+           "Create your first group with its teacher, schedule and fee, then add students to it."),
+        can("groups.add") ? D.groups.addGroup : "", "UI.newGroup()", IC.groups)}`;
+    return;
+  }
+
+  $("#s-groups").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${D.groups.title}</div><div class="sec-sub">${D.groups.sub}</div></div>
+    <div class="sec-actions">${can("groups.add") ? `<button class="btn btn-p" onclick="UI.newGroup()">${IC.plus}${D.groups.addGroup}</button>` : ""}</div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>${D.groups.cGroup}</th><th class="hide-sm">${D.groups.cTeacher}</th>
+        <th class="hide-sm">${App.type === "sport" ? T2("المواليد","Born") : D.groups.cDays}</th><th class="num">${D.groups.cCount}</th>
+        ${can("fees.view") ? `<th class="num hide-sm">${D.groups.cFee}</th>` : ""}<th>${D.groups.cAtt}</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+  </div>`;
+};
+
+/* ---------- attendance ---------- */
+R.att = function(){
+  const D = I18n.d;
+  if (!GROUPS.length){
+    $("#s-att").innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${D.att.title}</div></div></div>
+      ${emptyState(T2("لا توجد مجموعات لتحضيرها","No groups to register"),
+        T2("أضف مجموعة أولاً، ثم ستجد هنا قائمة طلابها لتسجيل الحضور لكل حصة.",
+           "Add a group first; its students will then appear here so you can mark attendance for each session."),
+        can("groups.add") ? D.groups.addGroup : "", "UI.newGroup()", IC.att)}`;
+    return;
+  }
+  let gid = App.attGroup;
+  if (!grp(gid)){ gid = GROUPS[0].id; App.attGroup = gid; }
+  const g = grp(gid);
+  const list = STUDENTS.filter(s => s.groupId === gid);
+  const reg = regFor(gid, App.attDate);
+  const marks = reg.marks;
+  const hasSession = Object.values(marks).some(v => !!v);
+  const canEdit = can("att.edit");
+  const opts = GROUPS.map(x => `<option value="${x.id}" ${x.id===gid?"selected":""}>${esc(gname(x))} · ${fmtTime(x.time)}</option>`).join("");
+
+  const rows = list.map(s => {
+    const v = marks[s.id];
+    return `<div class="att-row" data-row="${s.id}">
+      ${ava(s)}
+      <div class="who">
+        <div style="min-width:0">
+          <div class="who-n">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
+          <div class="who-m">${s.id} · ${esc(I18n.lang==="ar"?s.parentAr:s.parentEn)} · <span dir="ltr">${s.phone}</span></div>
+        </div>
+      </div>
+      ${canEdit ? `<div class="mark">
+        <button data-v="p" class="${v==="p"?"on":""}" onclick="App.mark('${s.id}','p')">${D.att.sumP}</button>
+        <button data-v="l" class="${v==="l"?"on":""}" onclick="App.mark('${s.id}','l')">${D.att.sumL}</button>
+        <button data-v="a" class="${v==="a"?"on":""}" onclick="App.mark('${s.id}','a')">${D.att.sumA}</button>
+      </div>` : `<div class="mark ro"><span class="pill ${v==="a"?"p-red":v==="l"?"p-amber":"p-green"}"><i></i>${v==="a"?D.att.sumA:v==="l"?D.att.sumL:v==="p"?D.att.sumP:D.prof.none}</span></div>`}
+    </div>`;
+  }).join("");
+
+  $("#s-att").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${D.att.title}</div>
+      <div class="sec-sub">${esc(gname(g))} · ${esc(gteacher(g))} · ${esc(gvenue(g))}</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="att-toolbar" style="padding:14px 18px;margin:0">
+      <div class="field" style="min-width:250px">
+        <label>${D.att.pickGroup}</label>
+        <select class="inp" onchange="App.attGroup=this.value;R.att()">${opts}</select>
+      </div>
+      <div class="field" style="min-width:150px">
+        <label>${D.att.pickDate}</label>
+        <input class="inp" type="date" value="${App.attDate}" max="${iso(TODAY)}" onchange="App.setAttDate(this.value)">
+      </div>
+      <div class="sp"></div>
+      ${canEdit ? `<button class="btn btn-g" onclick="App.markAll('p')">${IC.check}${D.att.markAll}</button>
+      <button class="btn btn-p" onclick="App.saveAtt()">${D.att.save}</button>` : `<div class="ro-note">${IC.alert}${I18n.d.readOnly}</div>`}
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-b" style="display:flex;align-items:center;gap:26px;flex-wrap:wrap">
+      <div id="attSum" style="flex:1">${attSummary(gid, App.attDate)}</div>
+      ${hasSession ? "" : `<div class="hint">${T2("لا توجد حصة لهذه المجموعة في هذا اليوم — ابدأ التحضير لإنشاء سجل جديد","This group has no session on this date — start marking to create a register")}</div>`}
+      <div class="hint" id="attSaved">${reg.saved ? D.att.savedAt + " " + (reg.savedAt || fmtTime(nowHHMM())) : D.att.notSaved}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div><div class="card-t">${esc(gname(g))}</div>
+      <div class="card-s">${list.length} ${D.att.rows}</div></div>
+      <div class="card-a"><span class="pill p-grey"><i></i>${fmtDate(App.attDate,true)}</span></div></div>
+    ${rows}
+    <div class="card-b" style="border-top:1px solid var(--line-2);display:flex;gap:10px;align-items:center">
+      <div class="hint">${D.att.note}</div>
+      <div class="card-a">
+        ${canEdit ? `<button class="btn btn-g btn-sm" onclick="App.resetAtt()">${D.att.reset}</button>
+        <button class="btn btn-p btn-sm" onclick="App.saveAtt()">${D.att.save}</button>` : `<span class="hint">${T2("للقراءة فقط","Read only")}</span>`}
+      </div>
+    </div>
+  </div>`;
+};
+
+function nowHHMM(){ const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); }
+
+function attSummary(gid, date){
+  const D = I18n.d, marks = regFor(gid, date).marks;
+  let p = 0, a = 0, l = 0;
+  Object.values(marks).forEach(v => { if (v==="p") p++; else if (v==="a") a++; else if (v==="l") l++; });
+  const total = p + a + l;
+  const rate = total ? Math.round((p + l) / total * 100) : 0;
+  return `<div class="att-sum">
+    <div class="it"><div class="v" style="color:#136B48">${p}</div><div class="k">${D.att.sumP}</div></div>
+    <div class="it"><div class="v" style="color:#8A5E0E">${l}</div><div class="k">${D.att.sumL}</div></div>
+    <div class="it"><div class="v" style="color:#97352F">${a}</div><div class="k">${D.att.sumA}</div></div>
+    <div class="it"><div class="v">${rate}%</div><div class="k">${D.att.sumRate}</div></div>
+  </div>`;
+}
+
+/* ---------- fees ---------- */
+R.fees = function(){
+  const D = I18n.d;
+  if (!STUDENTS.length){
+    $("#s-fees").innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${D.fees.title}</div></div></div>
+      ${emptyState(T2("لا توجد اشتراكات بعد","No subscriptions yet"),
+        T2("تظهر الاشتراكات تلقائياً بمجرد إضافة أول طالب وتحديد مجموعته واشتراكه الشهري.",
+           "Subscriptions appear as soon as you add your first student with a group and a monthly fee."),
+        can("students.add") ? D.students.addStudent : "", "UI.newStudent()", IC.fees)}`;
+    return;
+  }
+  const t = totals();
+  let list = STUDENTS.slice();
+  if (App.feeFilter === "paid") list = list.filter(s => feeState(s) === "paid");
+  if (App.feeFilter === "partial") list = list.filter(s => feeState(s) === "partial");
+  if (App.feeFilter === "unpaid") list = list.filter(s => feeState(s) === "unpaid");
+  list.sort((a,b) => balance(b) - balance(a));
+
+  const dueDate = new Date(TODAY.getFullYear(), TODAY.getMonth(), 5);
+  const filters = [
+    ["all", D.fees.fAll, STUDENTS.length],
+    ["paid", D.fees.fPaid, STUDENTS.filter(s=>feeState(s)==="paid").length],
+    ["partial", D.fees.fPartial, STUDENTS.filter(s=>feeState(s)==="partial").length],
+    ["unpaid", D.fees.fUnpaid, STUDENTS.filter(s=>feeState(s)==="unpaid").length]
+  ];
+
+  const rows = list.map(s => {
+    const g = grp(s.groupId);
+    const pct = Math.round(s.paid / s.fee * 100);
+    const cls = pct >= 100 ? "" : pct >= 40 ? "warn" : "bad";
+    const late = balance(s) > 0 && TODAY > dueDate;
+    return `<tr>
+      <td><div class="who">${ava(s)}<div><div class="who-n">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
+        <div class="who-m">${s.id} · <span dir="ltr">${s.phone}</span></div></div></div></td>
+      <td class="hide-sm"><div class="strong" style="font-size:13px">${esc(gname(g))}</div><div class="t-sub">${esc(gteacher(g))}</div></td>
+      <td class="num hide-sm">${money(s.fee)}</td>
+      <td class="num hide-sm"><span style="color:#136B48;font-weight:650">${money(s.paid)}</span></td>
+      <td class="balance-cell" style="min-width:110px">
+        <div class="amt" style="color:${balance(s)>0?"#97352F":"var(--ink-3)"}">${balance(s)>0?money(balance(s)):D.fees.paidUp}</div>
+        <div class="prog ${cls}"><i style="width:${Math.min(100,pct)}%"></i></div>
+      </td>
+      <td class="hide-sm"><div class="${late?"":"hint"}">${fmtDate(dueDate)}</div></td>
+      <td class="hide-sm">${statusPill(s)}</td>
+      <td class="num">${can("fees.edit") ? `<button class="btn btn-g btn-sm" onclick="UI.payModal('${s.id}')">${IC.cash}<span class="hide-sm">${D.fees.pay}</span></button>` : ""}</td>
+    </tr>`;
+  }).join("");
+
+  $("#s-fees").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${D.fees.title}</div><div class="sec-sub">${D.fees.sub}</div></div>
+    <div class="sec-actions">${can("export") ? `<button class="btn btn-g" onclick="App.exportCsv('fees')">${D.common.export}</button>` : ""}
+      ${(can("fees.edit") && list.length) ? `<button class="btn btn-p" onclick="UI.payModal('${list[0].id}')">${IC.cash}${D.fees.recordPay}</button>` : ""}</div>
+  </div>
+
+  <div class="fee-kpis">
+    ${kpi(IC.fees, D.fees.kTotal, moneyShort(t.due), D.common.egp, `${STUDENTS.length} ${D.common.students}`)}
+    ${kpi(IC.check, D.fees.kPaid, moneyShort(t.paid), D.common.egp, `<b style="color:#136B48;font-weight:700">${Math.round(t.paid/t.due*100)}%</b> ${T2("نسبة التحصيل","collection rate")}`)}
+    ${kpi(IC.clock, D.fees.kDue, moneyShort(t.remaining), D.common.egp, `${STUDENTS.filter(s=>balance(s)>0).length} ${T2("طالب","students")}`)}
+    ${kpi(IC.alert, D.fees.kOwing, STUDENTS.filter(s=>balance(s)>0).length, D.common.students, `<span class="delta down">${T2("متأخر عن 5 ديسمبر","overdue since 5 Dec")}</span>`)}
+  </div>
+
+  <div class="card">
+    <div class="card-h" style="flex-wrap:wrap">
+      <div class="chips">${filters.map(f=>`<button class="chip ${App.feeFilter===f[0]?"on":""}" onclick="App.feeFilter='${f[0]}';R.fees()">${f[1]} <b>${f[2]}</b></button>`).join("")}</div>
+      <div class="card-a"><div class="hint">${D.common.month}</div></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>${D.fees.cStudent}</th><th class="hide-sm">${D.fees.cGroup}</th>
+        <th class="num hide-sm">${D.fees.cFee}</th><th class="num hide-sm">${D.fees.cPaid}</th><th class="num">${D.fees.cBal}</th>
+        <th class="hide-sm">${D.fees.cDue}</th><th class="hide-sm">${D.fees.cStatus}</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+  </div>`;
+};
+
+/* =========================================================
+   Parent message screen
+   ========================================================= */
+function waPhone(p){ const d = p.replace(/\D/g,""); return "20" + d.replace(/^0/,""); }
+
+function buildMsg(s, tmpl){
+  const g = grp(s.groupId);
+  const pct = attPct(s);
+  const total = s.att.p + s.att.a + s.att.l;
+  const attended = s.att.p + s.att.l;
+  const score = 62 + (s.hue % 34);
+  const due = new Date(TODAY.getFullYear(), TODAY.getMonth(), 5);
+  const ar = I18n.lang === "ar";
+  const stu = s.female ? (ar ? "الطالبة" : "") : (ar ? "الطالب" : "");
+
+  if (tmpl === "fees"){
+    if (balance(s) === 0){
+      if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nنشكركم على سداد اشتراك شهر ${I18n.d.months[TODAY.getMonth()]} ${TODAY.getFullYear()} ${s.female?"للطالبة":"للطالب"} ${s.nameAr}\n${V("group")}: ${gname(g)}\nالمبلغ المسدد: ${money(s.paid)} من ${money(s.fee)}\n\nشاكرين تعاونكم،\nأكاديمية النخبة`;
+      return `Dear ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nThank you for settling the ${I18n.d.months[TODAY.getMonth()]} subscription for ${s.nameEn}\n${V("group")}: ${gname(g)}\nAmount paid: ${money(s.paid)} of ${money(s.fee)}\n\nElite Academy`;
+    }
+    if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nتذكير بخصوص اشتراك شهر ${I18n.d.months[TODAY.getMonth()]} ${TODAY.getFullYear()} ${s.female?"للطالبة":"للطالب"} ${s.nameAr}\n${V("group")}: ${gname(g)}\nالمبلغ المستحق: ${money(balance(s))}\nتاريخ الاستحقاق: ${fmtDate(due)}\n\nشاكرين تعاونكم،\nأكاديمية النخبة`;
+    return `Good evening Mr. ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nA reminder about the ${I18n.d.months[TODAY.getMonth()]} subscription for ${s.nameEn}\n${V("group")}: ${gname(g)}\nOutstanding amount: ${money(balance(s))}\nDue date: ${fmtDate(due)}\n\nThank you for your cooperation,\nElite Academy`;
+  }
+  if (tmpl === "att"){
+    if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nنود إبلاغكم بغياب ${s.female?"الطالبة":"الطالب"} ${s.nameAr} عن ${V("session")} ${gname(g)} يوم ${fmtDate(TODAY,true)}.\nنسبة الحضور هذا الشهر: ${pct}% (${attended} من ${total} حصص)\n\nيسعدنا استقباله في ${V("session")} تعويضية يوم الأربعاء الساعة ${fmtTime("18:00")}.\n\nأكاديمية النخبة`;
+    return `Dear ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nWe would like to let you know that ${s.nameEn} was absent from the ${gname(g)} ${V("session")} on ${fmtDate(TODAY,true)}.\nAttendance this month: ${pct}% (${attended} of ${total} sessions)\n\nWe would be glad to see him in the make-up session on Wednesday at ${fmtTime("18:00")}.\n\nElite Academy`;
+  }
+  if (ar) return `تقرير مستوى ${s.female?"الطالبة":"الطالب"} ${s.nameAr}\n\n${V("group")}: ${gname(g)}\n${V("teacher")}: ${gteacher(g)}\nنسبة الحضور: ${pct}%\nتقييم الشهر: ${score} / 100\n\nملاحظة المعلم: أداء جيد في المسائل التطبيقية، ويحتاج مزيداً من التدريب على الأسئلة المقالية قبل الامتحان.\n\nأكاديمية النخبة`;
+  return `Progress report — ${s.nameEn}\n\n${V("group")}: ${gname(g)}\n${V("teacher")}: ${gteacher(g)}\nAttendance: ${pct}%\nMonthly assessment: ${score} / 100\n\nTeacher note: solid work on applied problems; more practice on written answers is needed before the exam.\n\nElite Academy`;
+}
+
+R.msg = function(){
+  const D = I18n.d;
+  if (!STUDENTS.length){
+    $("#s-msg").innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${D.msg.title}</div></div></div>
+      ${emptyState(T2("لا يوجد طلاب لإرسال رسالة لهم","No students to message yet"),
+        T2("أضف طالباً أولاً، وستُبنى الرسالة تلقائياً من سجله: الاشتراك والحضور والتقييم.",
+           "Add a student first; the message is generated from their record: fees, attendance and assessment."),
+        can("students.add") ? D.students.addStudent : "", "UI.newStudent()", IC.msg)}`;
+    return;
+  }
+  if (!studentById(App.msgStudent)) App.msgStudent = STUDENTS[0].id;
+  const s = studentById(App.msgStudent) || STUDENTS[0];
+  if (!App.msgText) App.msgText = vocabText(buildMsg(s, App.msgTemplate));
+  const g = grp(s.groupId);
+
+  const picks = STUDENTS.map(x => `
+    <div class="pick ${x.id===s.id?"on":""}" onclick="App.pickStudent('${x.id}')">
+      ${ava(x)}<div class="who"><div class="who-n" style="font-size:13.2px">${esc(I18n.lang==="ar"?x.nameAr:x.nameEn)}</div>
+      <div class="who-m">${esc(gname(grp(x.groupId)))}</div></div>
+      ${balance(x) > 0 ? `<span class="pill p-red" style="font-size:10.5px">${moneyShort(balance(x))}</span>` : ""}
+    </div>`).join("");
+
+  const tmpls = [["fees",D.msg.tFees],["att",D.msg.tAtt],["progress",D.msg.tProgress]];
+
+  $("#s-msg").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${D.msg.title}</div><div class="sec-sub">${D.msg.sub}</div></div>
+  </div>
+  <div class="msg-grid">
+    <div class="card">
+      <div class="card-h"><div><div class="card-t">${D.msg.pickStudent}</div>
+        <div class="card-s">${STUDENTS.length} ${D.common.students}</div></div></div>
+      <div style="padding:10px 12px 4px"><div class="search" style="width:100%">
+        ${IC.search}<input id="msgSearch" placeholder="${D.students.searchPh}" oninput="App.filterPicks(this.value)">
+      </div></div>
+      <div class="picklist" id="pickList">${picks}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div><div class="card-t">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
+          <div class="card-s">${esc(gname(g))} · ${esc(I18n.lang==="ar"?s.parentAr:s.parentEn)} · <span dir="ltr">${s.phone}</span></div></div>
+        <div class="card-a">${statusPill(s)}</div>
+      </div>
+      <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+        <div class="chips">${tmpls.map(t=>`<button class="chip ${App.msgTemplate===t[0]?"on":""}" onclick="App.setTemplate('${t[0]}')">${t[1]}</button>`).join("")}</div>
+
+        <div class="wa-phone">
+          <div class="wa">
+            <div class="wa-in">
+              <div class="wa-h"><div class="ava" style="width:24px;height:24px;font-size:10px;background:#DCF8C6;color:#3C6B2F">${esc(initials(s))}</div>
+                <div class="n">${esc(I18n.lang==="ar"?s.parentAr:s.parentEn)}</div><div class="t">${T2("واتساب","WhatsApp")}</div></div>
+              <div class="wa-body" id="waBody">${esc(App.msgText)}</div>
+              <div class="wa-foot">${fmtTime(nowHHMM())}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2 12 5 5L18 6"/><path d="m11 15 2 2L21 8"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>${D.msg.edit}</label>
+          <textarea class="inp" id="msgEdit" rows="9" oninput="App.msgText=this.value;document.getElementById('waBody').textContent=this.value">${esc(App.msgText)}</textarea>
+        </div>
+
+        <div class="msg-tools">
+          <button class="btn btn-p" onclick="App.sendMsg()">${IC.send}${D.msg.send}</button>
+          <button class="btn btn-g" onclick="App.copyMsg()">${IC.copy}${D.msg.copy}</button>
+          <button class="btn btn-g" onclick="App.copyLink()">${D.msg.copyLink}</button>
+          <button class="btn btn-g" onclick="App.regen()">${D.msg.regen}</button>
+        </div>
+        <div class="hint">${D.msg.placeholders}</div>
+      </div>
+    </div>
+  </div>`;
+};
+
+App.pickStudent = function(id){ App.msgStudent = id; App.msgText = ""; R.msg(); };
+App.setTemplate = function(t){ App.msgTemplate = t; App.msgText = ""; R.msg(); };
+App.regen = function(){ App.msgText = ""; R.msg(); App.toast(T2("تم تحديث الرسالة","Message regenerated")); };
+App.filterPicks = function(q){
+  q = q.trim().toLowerCase();
+  const list = STUDENTS.filter(s => (s.nameAr + " " + s.nameEn + " " + s.phone).toLowerCase().includes(q));
+  $("#pickList").innerHTML = list.map(x => `
+    <div class="pick ${x.id===App.msgStudent?"on":""}" onclick="App.pickStudent('${x.id}')">
+      ${ava(x)}<div class="who"><div class="who-n" style="font-size:13.2px">${esc(I18n.lang==="ar"?x.nameAr:x.nameEn)}</div>
+      <div class="who-m">${esc(gname(grp(x.groupId)))}</div></div>
+      ${balance(x) > 0 ? `<span class="pill p-red" style="font-size:10.5px">${moneyShort(balance(x))}</span>` : ""}
+    </div>`).join("") || `<div class="empty">${I18n.d.students.empty}</div>`;
+};
+
+/* =========================================================
+   Users & permissions screen (admin only)
+   ========================================================= */
+R.users = function(){
+  const D = I18n.d, ar = I18n.lang === "ar";
+  const rows = USERS.map(u => {
+    const me = Session.user && Session.user.id === u.id;
+    return `<tr>
+      <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((ar ? u.nameAr : u.nameEn).replace(/^(م\.|أ\.|د\.)\s*/,"").split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join(""))}</div>
+        <div><div class="who-n">${esc(ar ? u.nameAr : u.nameEn)} ${me ? `<span class="pill p-green" style="font-size:10px"><i></i>${D.usr.you}</span>` : ""}</div>
+        <div class="who-m" dir="ltr">${esc(u.username)}</div></div></div></td>
+      <td><span class="pill ${u.role === "admin" ? "p-green" : u.role === "accountant" ? "p-gold" : "p-grey"}"><i></i>${roleName(u.role)}</span></td>
+      <td class="hide-sm">${(ROLES[u.role] ? ROLES[u.role].screens : []).map(s => D.nav[s] || s).join(" · ")}</td>
+      <td class="hide-sm">${fmtDate(u.created)}</td>
+      <td class="num">${(can("users.manage") && !me) ? `<button class="icon-btn" style="width:30px;height:30px" onclick="App.delUser('${u.id}')" title="${D.usr.del}">${IC.alert}</button>` : ""}</td>
+    </tr>`;
+  }).join("");
+
+  $("#s-users").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${D.usr.title}</div><div class="sec-sub">${D.usr.sub}</div></div>
+    <div class="sec-actions">${can("users.manage") ? `<button class="btn btn-p" onclick="UI.newUser()">${IC.plus}${D.usr.add}</button>` : ""}</div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><div><div class="card-t">${D.usr.permsTitle}</div><div class="card-s">${D.usr.roleHint}</div></div></div>
+    <div class="card-b role-grid">
+      ${Object.keys(ROLES).map(r => `<div class="role-card">
+        <div class="role-h">${roleName(r)}</div>
+        <div class="role-s">${ROLES[r].screens.map(s => D.nav[s] || s).join(" · ")}</div>
+      </div>`).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>${D.usr.cName}</th><th>${D.usr.cRole}</th><th class="hide-sm">${D.usr.canSee}</th>
+        <th class="hide-sm">${D.usr.cCreated}</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+  </div>`;
+};
+
+/* =========================================================
+   Settings — academy type (admin only)
+   ========================================================= */
+R.settings = function(){
+  const D = I18n.d, ar = I18n.lang === "ar";
+  const keys = [["group","group"],["teacher","teacher"],["subject","subject"],["session","session"],["student","student"],["room","room"]];
+  const rows = [["group","مجموعة","Group"],["teacher","مدرّس","Teacher"],["subject","مادة","Subject"],
+    ["session","حصة دراسية","Session"],["student","طالب","Student"],["room","قاعة","Room"]]
+    .map(k => `<tr><td class="strong">${k[1]} / ${k[2]}</td>
+      <td>${VOC.sport.ar[k[0]] ? VOC.sport.ar[k[0]] : ""}</td>
+      <td>${VOC.sport.en[k[0]] || ""}</td></tr>`).join("");
+
+  $("#s-settings").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${D.set.title}</div><div class="sec-sub">${D.set.sub}</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><div><div class="card-t">${D.set.type}</div><div class="card-s">${D.set.typeSub}</div></div></div>
+    <div class="card-b"><div class="type-grid" data-novoc>
+      <button class="type-card ${App.type === "edu" ? "on" : ""}" onclick="App.setType('edu')">
+        <div class="type-t">${T2("سنتر تعليمي","Education centre")}</div>
+        <div class="type-s">${T2("مجموعة · مدرّس · مادة · حصة دراسية","Group · Teacher · Subject · Session")}</div></button>
+      <button class="type-card ${App.type === "sport" ? "on" : ""}" onclick="App.setType('sport')">
+        <div class="type-t">${T2("أكاديمية رياضية","Sports academy")}</div>
+        <div class="type-s">${T2("فريق · مدرب · رياضة · حصة تدريب","Team · Coach · Sport · Training session")}</div></button>
+    </div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><div><div class="card-t">${D.set.data}</div><div class="card-s">${D.set.dataSub}</div></div>
+      <div class="card-a"><span class="pill ${Demo.isEmpty() ? "p-grey" : "p-green"}"><i></i>${Demo.isEmpty() ? D.set.emptyNow : D.set.hasData}</span></div></div>
+    <div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-p" onclick="App.loadDemo()">${IC.plus}${D.set.loadDemo}</button>
+      <button class="btn btn-g" onclick="App.clearData()">${D.set.clearData}</button>
+      <div class="hint" style="margin-inline-start:auto">${STUDENTS.length} ${T2("طالب","students")} · ${GROUPS.length} ${T2("مجموعة","groups")} · ${PAYMENTS.length} ${T2("دفعة","payments")}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div><div class="card-t">${D.set.vocab}</div><div class="card-s">${D.set.vocabSub}</div></div>
+      <div class="card-a"><span class="pill p-green"><i></i>${App.type === "sport" ? T2("رياضي","Sports") : T2("تعليمي","Education")}</span></div></div>
+    <div class="tbl-wrap" data-novoc><table>
+      <thead><tr><th>${T2("المصطلح","Term")}</th><th>${T2("رياضي","Sports")}</th><th>${T2("تعليمي","Education")}</th></tr></thead>
+      <tbody>${[["group","مجموعة","Group"],["teacher","مدرّس","Teacher"],["subject","مادة","Subject"],
+        ["session","حصة","Session"],["student","طالب","Student"],["room","قاعة","Room"]].map(k=>`<tr>
+        <td class="strong">${ar ? k[1] : k[2]}</td>
+        <td>${VOC.sport[ar ? "ar" : "en"][k[0]]}</td>
+        <td>${VOC.edu[ar ? "ar" : "en"][k[0]]}</td></tr>`).join("")}</tbody></table></div>
+  </div>`;
+};
+
+/* =========================================================
+   Interactions
+   ========================================================= */
+const UI = {
+  openNav(){ $("#side").classList.add("open"); $("#scrim").classList.add("on"); },
+  closeNav(){ $("#side").classList.remove("open"); $("#scrim").classList.remove("on"); },
+  openModal(html){ $("#modal").innerHTML = html; $("#overlay").classList.add("on"); applyVocab($("#modal")); },
+  setupType(){
+    UI.openModal(`
+      <div class="modal-h"><div class="modal-t">${T2("نوع الأكاديمية","Academy type")}</div>
+        <div class="modal-s">${T2("يحدد هذا الاختيار المفردات في كل الشاشات. يمكن تغييره لاحقاً من الإعدادات.","This choice sets the wording across every screen. You can change it later in settings.")}</div></div>
+      <div class="modal-b"><div class="type-grid" data-novoc>
+        <button class="type-card" onclick="UI.closeModal();App.setType('edu')">
+          <div class="type-t">${T2("سنتر تعليمي","Education centre")}</div>
+          <div class="type-s">${T2("مجموعة · مدرّس · مادة · حصة دراسية","Group · Teacher · Subject · Session")}</div></button>
+        <button class="type-card" onclick="UI.closeModal();App.setType('sport')">
+          <div class="type-t">${T2("أكاديمية رياضية","Sports academy")}</div>
+          <div class="type-s">${T2("فريق · مدرب · رياضة · حصة تدريب","Team · Coach · Sport · Training session")}</div></button>
+      </div></div>`);
+  },
+  closeModal(){ $("#overlay").classList.remove("on"); },
+  bell(e){
+    if (e && e.stopPropagation) e.stopPropagation();
+    const pop = $("#bellPop");
+    if (!pop) return;
+    pop.innerHTML = UI.bellHtml();
+    pop.classList.toggle("on");
+  },
+  bellHtml(){
+    const D = I18n.d;
+    const unsaved = attBadge();
+    const owing = STUDENTS.filter(s => balance(s) > 0).length;
+    const low = GROUPS.filter(g => {
+      const list = STUDENTS.filter(s => s.groupId === g.id);
+      if (!list.length) return false;
+      return Math.round(list.reduce((a,s)=>a+attPct(s),0)/list.length) < 85;
+    }).length;
+    const items = [];
+    if (unsaved && canScreen("att")) items.push(["att", IC.att, D.bell.unsaved + " (" + unsaved + ")", D.bell.unsavedSub]);
+    if (owing && can("fees.view")) items.push(["fees", IC.fees, D.bell.owing + " (" + owing + ")", D.bell.owingSub]);
+    if (low && canScreen("groups")) items.push(["groups", IC.groups, D.bell.lowAtt + " (" + low + ")", D.bell.lowAttSub]);
+    const head = `<div class="bell-h">${D.bell.title}</div>`;
+    if (!items.length) return head + `<div class="bell-empty">${D.bell.empty}</div>`;
+    return head + items.map(i => `<div class="bell-i" onclick="UI.closeBell();App.go('${i[0]}')">
+      <div class="bell-ic">${i[1]}</div>
+      <div><div class="bell-t">${i[2]}</div><div class="bell-s">${i[3]}</div></div></div>`).join("");
+  },
+  closeBell(){ const p = $("#bellPop"); if (p) p.classList.remove("on"); },
+
+  profile(id){
+    const s = studentById(id); if (!s) return;
+    const D = I18n.d, g = grp(s.groupId), ar = I18n.lang === "ar";
+    const showFees = can("fees.view");
+    const hist = PAYMENTS.map((p,i) => ({ p, i })).filter(x => x.p.studentIdx === STUDENTS.indexOf(s));
+    const mKey = { cash:"mCash", vodafone:"mVodafone", insta:"mInsta", bank:"mBank" };
+    UI.openModal(`
+      <div class="modal-h">
+        <div class="modal-t">${esc(ar ? s.nameAr : s.nameEn)}</div>
+        <div class="modal-s">${s.id} · ${esc(gname(g))} · ${esc(gteacher(g))}</div>
+      </div>
+      <div class="modal-b">
+        <div class="amount-big">
+          <div><div class="k">${D.prof.attendance}</div><div class="v">${attPct(s)}%</div></div>
+          ${showFees ? `<div style="text-align:end"><div class="k">${D.prof.balance}</div>
+            <div class="v" style="color:${balance(s)>0?"#97352F":"#136B48"}">${money(balance(s))}</div></div>` : ""}
+        </div>
+        <div class="prof-grid">
+          <div><div class="k">${D.prof.parent}</div><div class="v">${esc(ar ? s.parentAr : s.parentEn)}</div></div>
+          <div><div class="k">${D.prof.phone}</div><div class="v" dir="ltr">${s.phone}</div></div>
+          <div><div class="k">${D.prof.joined}</div><div class="v">${fmtDate(s.joined)}</div></div>
+          <div><div class="k">${D.prof.attendance}</div><div class="v">${s.att.p + s.att.l} / ${s.att.p + s.att.l + s.att.a}</div></div>
+          ${App.type === "sport"
+            ? `<div><div class="k">${T2("المواليد","Born")}</div><div class="v">${g.birthYear || "—"}</div></div>
+               <div><div class="k">${T2("الرياضة","Sport")}</div><div class="v">${esc(gsubject(g))}</div></div>`
+            : `<div><div class="k">${T2("آخر تقييم","Last assessment")}</div><div class="v">${s.assess ? s.assess + " / 100" : "—"}</div></div>
+               <div><div class="k">${T2("المادة","Subject")}</div><div class="v">${esc(gsubject(g))}</div></div>`}
+        </div>
+        ${showFees ? `<div>
+          <div class="k" style="font-size:12px;color:var(--ink-3);margin-bottom:6px">${D.prof.history}</div>
+          ${hist.length ? hist.map(x => `<div class="feed-i" style="padding:7px 0">
+            <div class="feed-b" style="flex:1"><div class="feed-t"><b>${money(x.p.amount)}</b></div>
+              <div class="feed-m">${D.fees[mKey[x.p.method]] || ""} · ${fmtDate(x.p.when)}</div></div></div>`).join("")
+            : `<div class="hint">${D.prof.noHistory}</div>`}
+        </div>` : ""}
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-g" onclick="UI.closeModal()">${D.prof.close}</button>
+        <button class="btn btn-g" onclick="UI.closeModal();App.msgStudent='${s.id}';App.msgText='';App.go('msg')">${IC.msg}${D.prof.message}</button>
+        ${can("fees.edit") ? `<button class="btn btn-p" onclick="UI.payModal('${s.id}')">${IC.cash}${D.prof.pay}</button>` : ""}
+      </div>`);
+  },
+
+  newStudent(){
+    if (!can("students.add")) return;
+    const D = I18n.d;
+    const opts = GROUPS.map(g => `<option value="${g.id}">${esc(gname(g))} · ${money(g.fee)}</option>`).join("");
+    UI.openModal(`
+      <div class="modal-h"><div class="modal-t">${D.addStu.title}</div>
+        <div class="modal-s">${T2("سيُضاف إلى قائمة الطلاب ويُحفظ على هذا الجهاز","Added to the student list and saved on this device")}</div></div>
+      <div class="modal-b">
+        <div class="field"><label>${D.addStu.nameAr}</label><input class="inp" id="nsNameAr"></div>
+        <div class="field"><label>${D.addStu.nameEn}</label><input class="inp" id="nsNameEn" dir="ltr"></div>
+        <div class="field"><label>${D.addStu.parent}</label><input class="inp" id="nsParent"></div>
+        <div class="field"><label>${D.addStu.phone}</label><input class="inp" id="nsPhone" dir="ltr" placeholder="01xxxxxxxxx"></div>
+        <div class="row-2">
+          <div class="field"><label>${D.addStu.group}</label><select class="inp" id="nsGroup" onchange="UI.syncFee()">${opts}</select></div>
+          <div class="field"><label>${D.addStu.fee}</label><input class="inp num" id="nsFee" type="number" value="${GROUPS[0] ? GROUPS[0].fee : 0}"></div>
+        </div>
+        <div class="field"><label>${D.addStu.gender}</label>
+          <select class="inp" id="nsGender"><option value="m">${D.addStu.male}</option><option value="f">${D.addStu.female}</option></select></div>
+        <div class="auth-err" id="nsErr"></div>
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-g" onclick="UI.closeModal()">${D.common.cancel}</button>
+        <button class="btn btn-p" onclick="App.addStudent()">${IC.plus}${D.addStu.save}</button>
+      </div>`);
+  },
+  syncFee(){
+    const gid = $("#nsGroup").value, g = grp(gid);
+    if (g && $("#nsFee")) $("#nsFee").value = g.fee;
+  },
+
+  newGroup(){
+    if (!can("groups.add")) return;
+    const D = I18n.d;
+    const days = I18n.d.days.map((d,i) => `<label class="day-chip"><input type="checkbox" id="ngDay${i}"><span>${d}</span></label>`).join("");
+    UI.openModal(`
+      <div class="modal-h"><div class="modal-t">${D.addGrp.title}</div>
+        <div class="modal-s">${T2("تظهر فوراً في الجدول والحضور","Appears immediately in the schedule and attendance")}</div></div>
+      <div class="modal-b">
+        <div class="field"><label>${D.addGrp.nameAr}</label><input class="inp" id="ngNameAr"></div>
+        <div class="field"><label>${D.addGrp.nameEn}</label><input class="inp" id="ngNameEn" dir="ltr"></div>
+        <div class="row-2">
+          <div class="field"><label>${V("subject")}</label><input class="inp" id="ngSubject" placeholder="${App.type === "sport" ? T2("مثال: كرة قدم","e.g. Football") : T2("مثال: رياضيات","e.g. Mathematics")}"></div>
+          ${App.type === "sport" ? `<div class="field"><label>${T2("سنة الميلاد","Birth year")}</label><input class="inp num" id="ngBirth" type="number" value="2010"></div>` : ""}
+        </div>
+        <div class="row-2">
+          <div class="field"><label>${D.addGrp.teacher}</label><input class="inp" id="ngTeacher"></div>
+          <div class="field"><label>${D.addGrp.room}</label><input class="inp" id="ngRoom" value="${T2("قاعة 1","Room 1")}"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>${D.addGrp.fee}</label><input class="inp num" id="ngFee" type="number" value="800"></div>
+          <div class="field"><label>${D.addGrp.capacity}</label><input class="inp num" id="ngCap" type="number" value="16"></div>
+        </div>
+        <div class="field"><label>${D.addGrp.time}</label><input class="inp" id="ngTime" type="time" value="17:00"></div>
+        <div class="field"><label>${D.addGrp.days}</label><div class="day-chips">${days}</div></div>
+        <div class="auth-err" id="ngErr"></div>
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-g" onclick="UI.closeModal()">${D.common.cancel}</button>
+        <button class="btn btn-p" onclick="App.addGroup()">${IC.plus}${D.addGrp.save}</button>
+      </div>`);
+  },
+
+  newUser(){
+    if (!can("users.manage")) return;
+    const D = I18n.d;
+    const roles = Object.keys(ROLES).map(r => `<option value="${r}">${roleName(r)}</option>`).join("");
+    UI.openModal(`
+      <div class="modal-h"><div class="modal-t">${D.usr.newUser}</div>
+        <div class="modal-s">${D.usr.roleHint}</div></div>
+      <div class="modal-b">
+        <div class="field"><label>${D.usr.nameAr}</label><input class="inp" id="nuNameAr"></div>
+        <div class="field"><label>${D.usr.nameEn}</label><input class="inp" id="nuNameEn" dir="ltr"></div>
+        <div class="row-2">
+          <div class="field"><label>${D.usr.username}</label><input class="inp" id="nuUser" dir="ltr"></div>
+          <div class="field"><label>${D.usr.password}</label><input class="inp" id="nuPass" dir="ltr"></div>
+        </div>
+        <div class="field"><label>${D.usr.role}</label><select class="inp" id="nuRole">${roles}</select></div>
+        <div class="auth-err" id="nuErr"></div>
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-g" onclick="UI.closeModal()">${D.common.cancel}</button>
+        <button class="btn btn-p" onclick="App.addUser()">${IC.plus}${D.usr.create}</button>
+      </div>`);
+  },
+
+  payModal(id){
+    if (!can("fees.edit")) return;
+    App.payingId = id;
+    const s = studentById(id);
+    const bal = balance(s);
+    const opts = [["cash","mCash"],["vodafone","mVodafone"],["insta","mInsta"],["bank","mBank"]]
+      .map(o => `<option value="${o[0]}">${I18n.d.fees[o[1]]}</option>`).join("");
+    UI.openModal(`
+      <div class="modal-h">
+        <div class="modal-t">${I18n.d.fees.recordPay}</div>
+        <div class="modal-s">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)} · ${esc(gname(grp(s.groupId)))}</div>
+      </div>
+      <div class="modal-b">
+        <div class="amount-big">
+          <div><div class="k">${I18n.d.fees.cFee}</div><div class="v">${money(s.fee)}</div></div>
+          <div style="text-align:end"><div class="k">${I18n.d.fees.cBal}</div>
+            <div class="v" style="color:${bal>0?"#97352F":"#136B48"}">${money(bal)}</div></div>
+        </div>
+        <div class="field">
+          <label>${I18n.d.fees.amount}</label>
+          <input class="inp num" id="payAmount" type="number" inputmode="numeric" min="0" max="${bal}" value="${bal}" oninput="UI.payPreview()">
+          <div style="display:flex;gap:6px;margin-top:2px">
+            <button class="chip" onclick="document.getElementById('payAmount').value=${bal};UI.payPreview()">${I18n.d.fees.full}</button>
+            <button class="chip" onclick="document.getElementById('payAmount').value=${Math.round(bal/2)};UI.payPreview()">${Math.round(bal/2)}</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>${I18n.d.fees.method}</label>
+          <select class="inp" id="payMethod">${opts}</select>
+        </div>
+        <div class="field">
+          <label>${I18n.d.fees.note}</label>
+          <input class="inp" id="payNote" placeholder="${I18n.d.fees.notePh}">
+        </div>
+        <div class="amount-big" id="payAfter">
+          <div class="k">${I18n.d.fees.balanceAfter}</div>
+          <div class="v" id="payAfterV">${money(0)}</div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-g" onclick="UI.closeModal()">${I18n.d.common.cancel}</button>
+        <button class="btn btn-p" onclick="App.confirmPay('${s.id}')">${IC.check}${I18n.d.fees.confirm}</button>
+      </div>`);
+    UI.payPreview();
+  },
+  payPreview(){
+    const s = studentById(App.payingId); if (!s) return;
+    const el = $("#payAmount");
+    const v = Math.max(0, Math.min(balance(s), Number((el && el.value) || 0)));
+    const out = $("#payAfterV"); if (out) out.textContent = money(balance(s) - v);
+  }
+};
+
+/* --- payments --- */
+App.payingId = null;
+
+App.confirmPay = function(id){
+  if (!can("fees.edit")) return;
+  const s = studentById(id);
+  const amt = Math.max(0, Math.min(balance(s), Number($("#payAmount").value || 0)));
+  const method = $("#payMethod").value;
+  const note = ($("#payNote").value || "").trim();
+  if (amt <= 0){ App.toast(T2("أدخل مبلغاً صحيحاً","Enter a valid amount")); return; }
+  s.paid = Math.min(s.fee, s.paid + amt);
+  PAYMENTS.unshift({ studentIdx: STUDENTS.indexOf(s), amount: amt, method, when: new Date(),
+    noteAr: note || "دفعة", noteEn: note || "Payment" });
+  UI.closeModal();
+  Store.save();
+  App.toast(I18n.d.fees.paidOk);
+  R.fees(); R.dash();
+  if (App.route === "students") R.students();
+  if (App.route === "users") R.users();
+};
+
+/* --- attendance --- */
+App.setAttDate = function(d){
+  App.attDate = d || iso(TODAY);
+  Store.save();
+  R.att();
+};
+
+App.mark = function(sid, v){
+  if (!can("att.edit")) return;
+  const gid = App.attGroup;
+  const r = regFor(gid, App.attDate);
+  r.marks[sid] = v;
+  r.saved = false;
+  const row = document.querySelector(`.att-row[data-row="${sid}"]`);
+  if (row) $$(".mark button", row).forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#attSum").innerHTML = attSummary(gid, App.attDate);
+  const sv = $("#attSaved"); if (sv) sv.textContent = I18n.d.att.notSaved;
+  Store.save();
+};
+
+App.markAll = function(v){
+  if (!can("att.edit")) return;
+  const gid = App.attGroup;
+  const r = regFor(gid, App.attDate);
+  STUDENTS.filter(s => s.groupId === gid).forEach(s => { r.marks[s.id] = v; });
+  r.saved = false;
+  Store.save();
+  R.att();
+  App.toast(T2("تم تحضير كل الطلاب","All students marked"));
+};
+
+App.resetAtt = function(){
+  if (!can("att.edit")) return;
+  const gid = App.attGroup;
+  const r = regFor(gid, App.attDate);
+  STUDENTS.filter(s => s.groupId === gid).forEach(s => { r.marks[s.id] = ""; });
+  r.saved = false;
+  Store.save();
+  R.att();
+};
+
+App.saveAtt = function(){
+  if (!can("att.edit")) return;
+  const gid = App.attGroup;
+  const r = regFor(gid, App.attDate);
+  r.saved = true;
+  r.savedAt = fmtTime(nowHHMM());
+  const sv = $("#attSaved");
+  if (sv) sv.textContent = I18n.d.att.savedAt + " " + r.savedAt;
+  Store.save();
+  App.toast(I18n.d.att.saved);
+  R.dash();
+  App.renderShell();
+};
+
+/* --- new student / group / user --- */
+App.addStudent = function(){
+  if (!can("students.add")) return;
+  const D = I18n.d, err = $("#nsErr");
+  const nameAr = ($("#nsNameAr").value || "").trim();
+  const nameEn = ($("#nsNameEn").value || "").trim();
+  const parent = ($("#nsParent").value || "").trim();
+  const phone = ($("#nsPhone").value || "").trim();
+  const gid = $("#nsGroup").value;
+  const fee = Number($("#nsFee").value || 0);
+  const female = $("#nsGender").value === "f";
+  if (!nameAr){ err.textContent = D.addStu.errName; return; }
+  if (!gid || !grp(gid)){ err.textContent = D.addStu.errGroup; return; }
+  if (!fee || fee <= 0){ err.textContent = D.addStu.errFee; return; }
+  if (phone && STUDENTS.some(s => s.phone.replace(/\D/g,"") === phone.replace(/\D/g,""))){ err.textContent = D.addStu.dupPhone; return; }
+  const nums = STUDENTS.map(s => Number(String(s.id).replace(/\D/g,"")) || 0);
+  const nextId = "ST" + (Math.max.apply(null, nums.concat([100])) + 1);
+  const g = grp(gid);
+  STUDENTS.push({
+    id: nextId, nameAr, nameEn: nameEn || nameAr, parentAr: parent || "—", parentEn: parent || "—",
+    phone: phone || "—", groupId: gid,
+    gradeAr: (g.nameAr.split("—")[1] || "").trim() || "—",
+    gradeEn: (g.nameEn.split("—")[1] || "").trim() || "—",
+    joined: iso(TODAY), fee, paid: 0, att: { p:0, a:0, l:0 },
+    hue: (STUDENTS.length * 47 + 168) % 360, female, lastVisit: TODAY, note: ""
+  });
+  Store.save();
+  UI.closeModal();
+  App.toast(D.addStu.ok);
+  R.students(); R.dash(); R.groups(); R.fees();
+  App.renderShell();
+};
+
+App.addGroup = function(){
+  if (!can("groups.add")) return;
+  const D = I18n.d, err = $("#ngErr");
+  const nameAr = ($("#ngNameAr").value || "").trim();
+  const nameEn = ($("#ngNameEn").value || "").trim();
+  const teacher = ($("#ngTeacher").value || "").trim();
+  const room = ($("#ngRoom").value || "").trim();
+  const fee = Number($("#ngFee").value || 0);
+  const cap = Number($("#ngCap").value || 0);
+  const time = $("#ngTime").value || "17:00";
+  const subject = ($("#ngSubject").value || "").trim();
+  const birth = $("#ngBirth") ? ($("#ngBirth").value || "").trim() : "";
+  const days = [];
+  for (let i = 0; i < 7; i++){ const c = $("#ngDay" + i); if (c && c.checked) days.push(i); }
+  if (!nameAr){ err.textContent = D.addGrp.errName; return; }
+  if (!fee || fee <= 0){ err.textContent = D.addGrp.errFee; return; }
+  if (!days.length){ err.textContent = D.addGrp.errDays; return; }
+  const nums = GROUPS.map(g => Number(String(g.id).replace(/\D/g,"")) || 0);
+  const gid = "G" + (Math.max.apply(null, nums.concat([0])) + 1);
+  GROUPS.push({
+    id: gid, nameAr, nameEn: nameEn || nameAr,
+    subjectAr: subject || nameAr.split("—")[0].trim(), subjectEn: subject || (nameEn || nameAr).split("—")[0].trim(),
+    sportAr: subject || nameAr.split("—")[0].trim(), sportEn: subject || (nameEn || nameAr).split("—")[0].trim(),
+    birthYear: birth || "—",
+    teacherAr: teacher || "—", teacherEn: teacher || "—", days, time, roomAr: room || "—", roomEn: room || "—",
+    fee, capacity: cap || 15, attAvg: 0
+  });
+  const day = iso(TODAY);
+  if (!REG[day]) REG[day] = {};
+  Store.save();
+  UI.closeModal();
+  App.toast(D.addGrp.ok);
+  R.groups(); R.dash(); R.att();
+  App.renderShell();
+};
+
+App.addUser = function(){
+  if (!can("users.manage")) return;
+  const D = I18n.d, err = $("#nuErr");
+  const nameAr = ($("#nuNameAr").value || "").trim();
+  const nameEn = ($("#nuNameEn").value || "").trim();
+  const username = ($("#nuUser").value || "").trim().toLowerCase();
+  const password = ($("#nuPass").value || "");
+  const role = $("#nuRole").value;
+  if (!nameAr && !nameEn){ err.textContent = D.usr.errName; return; }
+  if (!/^[a-z0-9._-]{3,}$/.test(username) || USERS.some(u => u.username.toLowerCase() === username)){
+    err.textContent = D.usr.errUser; return;
+  }
+  if (password.length < 4){ err.textContent = D.usr.errPass; return; }
+  const nums = USERS.map(u => Number(String(u.id).replace(/\D/g,"")) || 0);
+  USERS.push({ id: "u" + (Math.max.apply(null, nums.concat([0])) + 1), nameAr: nameAr || nameEn, nameEn: nameEn || nameAr,
+    username, password, role, created: iso(TODAY) });
+  Store.save();
+  UI.closeModal();
+  App.toast(D.usr.okAdd);
+  R.users();
+};
+
+App.delUser = function(id){
+  if (!can("users.manage")) return;
+  if (Session.user && Session.user.id === id) return;
+  const u = USERS.find(x => x.id === id);
+  if (!u) return;
+  if (u.role === "admin" && USERS.filter(x => x.role === "admin").length < 2) return;
+  if (!confirm(I18n.d.usr.delConfirm)) return;
+  USERS = USERS.filter(x => x.id !== id);
+  Store.save();
+  App.toast(I18n.d.usr.okDel);
+  R.users();
+};
+
+/* --- sample data --- */
+App.loadDemo = function(){
+  if (!can("users.manage")) return;
+  if (!confirm(T2("سيتم استبدال كل البيانات الحالية ببيانات تجريبية جاهزة. متابعة؟",
+                  "This replaces all current data with prepared sample data. Continue?"))) return;
+  Demo.load();
+  App.renderAll();
+  App.go(canScreen(App.route) ? App.route : firstAllowed());
+  App.toast(T2("تم تحميل البيانات التجريبية","Sample data loaded"));
+};
+App.clearData = function(){
+  if (!can("users.manage")) return;
+  if (!confirm(T2("سيتم مسح كل الطلاب والمجموعات والمدفوعات وسجلات الحضور. متابعة؟",
+                  "This clears every student, group, payment and attendance register. Continue?"))) return;
+  Demo.clear();
+  App.renderAll();
+  App.go(canScreen(App.route) ? App.route : firstAllowed());
+  App.toast(T2("تم مسح كل البيانات","All data cleared"));
+};
+
+/* --- export --- */
+App.exportCsv = function(kind){
+  if (!can("export")) return;
+  const ar = I18n.lang === "ar";
+  const D = I18n.d;
+  let rows = [], name = "darb";
+  if (kind === "students"){
+    rows.push([D.students.cName, D.students.cGroup, D.students.cGrade, D.students.cParent, D.prof.phone, D.students.cAtt, D.students.cBalance]);
+    STUDENTS.forEach(s => rows.push([ar ? s.nameAr : s.nameEn, gname(grp(s.groupId)), ar ? s.gradeAr : s.gradeEn,
+      ar ? s.parentAr : s.parentEn, s.phone, attPct(s) + "%", balance(s)]));
+    name = "darb-students-" + iso(TODAY);
+  } else {
+    rows.push([D.fees.cStudent, D.fees.cGroup, D.fees.cFee, D.fees.cPaid, D.fees.cBal, D.fees.cStatus]);
+    STUDENTS.forEach(s => rows.push([ar ? s.nameAr : s.nameEn, gname(grp(s.groupId)), s.fee, s.paid, balance(s), D.fees[feeState(s) === "paid" ? "paidUp" : feeState(s) === "partial" ? "partial" : "unpaid"]]));
+    name = "darb-fees-" + iso(TODAY);
+  }
+  if (rows.length < 2){ App.toast(D.exp.empty); return; }
+  const csv = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  App.toast(D.exp.ok);
+};
+
+/* --- message flow --- */
+App.copyMsg = function(){
+  const txt = App.msgText;
+  const done = () => App.toast(I18n.d.msg.copiedOk);
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+};
+function fallbackCopy(txt, done){
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  ta.remove(); done();
+}
+App.copyLink = function(){
+  const s = studentById(App.msgStudent);
+  const link = "https://wa.me/" + waPhone(s.phone) + "?text=" + encodeURIComponent(App.msgText);
+  fallbackCopy(link, () => App.toast(I18n.d.msg.linkOk));
+};
+App.sendMsg = function(){
+  const s = studentById(App.msgStudent);
+  const link = "https://wa.me/" + waPhone(s.phone) + "?text=" + encodeURIComponent(App.msgText);
+  App.toast(I18n.d.msg.sent);
+  window.open(link, "_blank");
+};
+
+/* --- boot --- */
+document.addEventListener("keydown", e => { if (e.key === "Escape") UI.closeModal(); });
+window.addEventListener("DOMContentLoaded", () => {
+  Store.init();
+  const h = location.hash.replace("#", "");
+  if (h){
+    const [a, b] = h.split("/");
+    if (a === "en" || a === "ar"){ I18n.lang = a; App.route = (b && NAV.find(n=>n.id===b)) ? b : "dash"; }
+    else if (NAV.find(n => n.id === a)) App.route = a;
+  }
+  if (Session.user){
+    Auth.hide();
+    App.renderAll();
+    App.go(canScreen(App.route) ? App.route : firstAllowed());
+  } else {
+    Auth.render();
+    Auth.show();
+  }
+  document.addEventListener("click", e => {
+    const fill = e.target.closest ? e.target.closest("[data-fill]") : null;
+    if (fill){ e.preventDefault(); Auth.fill(fill.dataset.fill); return; }
+    const pop = $("#bellPop");
+    if (pop && pop.classList.contains("on") && !e.target.closest(".bell-wrap")) pop.classList.remove("on");
+  });
+});
+</script>
+</body>
+</html>
