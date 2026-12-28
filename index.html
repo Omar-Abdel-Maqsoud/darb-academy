@@ -865,6 +865,18 @@ html[data-theme="dark"] .paused-ic{background:#3A2E14;color:#E4C27A}
 .paused-t{font-size:19px;font-weight:800;margin-bottom:10px}
 .paused-s{font-size:13.6px;line-height:1.85;color:var(--ink-3);margin-bottom:10px}
 .paused-who{font-size:12.4px;color:var(--ink-3);margin:14px 0 18px;padding-top:14px;border-top:1px solid var(--line)}
+
+/* ===== read-only subscription banner ===== */
+.ro-banner{display:flex;align-items:center;gap:10px;padding:11px 18px;font-size:13px;line-height:1.6;
+  background:#FBF1DF;color:#7A4E0E;border-bottom:1px solid #EFDFC2}
+html[data-theme="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-bottom-color:#4A3A18}
+.ro-banner.hide{display:none}
+.ro-banner svg{width:17px;height:17px;flex:none}
+@media (max-width:700px){.ro-banner{padding:10px 14px;font-size:12.2px}}
+
+/* ===== switch row ===== */
+.switch-row{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.6;color:var(--ink-2);cursor:pointer}
+.switch-row input{width:16px;height:16px;accent-color:var(--brand);flex:none;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1025,6 +1037,10 @@ html[data-theme="dark"] .paused-ic{background:#3A2E14;color:#E4C27A}
         <div class="av-me" id="meAv" data-novoc>—</div>
       </div>
     </header>
+    <div class="ro-banner hide" id="roBanner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      <span id="roText"></span>
+    </div>
     <main class="content">
       <section class="screen on" id="s-dash"></section>
       <section class="screen" id="s-students"></section>
@@ -1469,7 +1485,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "2.2";
+const VERSION = "2.3";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1477,6 +1493,15 @@ let sbStaff = null;   // throwaway client used only to create staff accounts
 /* the operator master account has no academy. Every academy-scoped query must
    refuse to run without one, or Postgres gets `= 'null'` and rejects the uuid. */
 function AID(){ return (S.profile && S.profile.academy_id) || null; }
+/* read-only: the subscription has run out, or the operator set it by hand.
+   the server refuses every write in this state; this only explains it. */
+function isReadOnly(){ return !!S.readOnly; }
+function roBlock(){
+  if (!isReadOnly()) return false;
+  toast(T2("الاشتراك منتهي — الحساب للعرض فقط. البيانات ظاهرة لكن مفيش إضافة أو تعديل. كلّم مشغّل النظام للتجديد.",
+           "The subscription has ended — this account is read-only. You can see everything but cannot add or edit. Contact the operator to renew."), "err");
+  return true;
+}
 function NO_ACADEMY(){ const e = new Error("no-academy"); e.code = "no-academy"; return e; }
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -1623,7 +1648,7 @@ const S = {
   att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false },
   fees: { period: null, groupId: "all", rows: [], all: [], loading: false },
   msg: { kind: "fees", groupId: "all", text: {}, balances: {}, selected: {}, sends: [], loading: false },
-  paused: false
+  paused: false, readOnly: false, subUntil: null
 };
 
 const NAV = [
@@ -1868,6 +1893,20 @@ const DB = {
   },
   async operatorDeletions(){
     const { data, error } = await sb.rpc("operator_deletions");
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+  async operatorPlan(){
+    const { data, error } = await sb.rpc("operator_plan");
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+  async operatorSetPlan(academyId, { days, until, readOnly }){
+    const args = { p_academy: academyId };
+    args.p_days = days == null ? null : days;
+    args.p_until = until || null;
+    args.p_read_only = readOnly == null ? null : readOnly;
+    const { data, error } = await sb.rpc("operator_plan", args);
     if (error) throw error;
     return Array.isArray(data) ? data : [];
   },
@@ -2390,8 +2429,8 @@ const App = {
     Theme.init();
     if (data.academy_id){
       let acRes = await sb.from("academies")
-        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms").eq("id", data.academy_id).maybeSingle();
-      if (acRes.error && /terms/i.test(acRes.error.message || "")){
+        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_until,read_only").eq("id", data.academy_id).maybeSingle();
+      if (acRes.error && /terms|subscription_until|read_only/i.test(acRes.error.message || "")){
         /* the wording SQL has not been run yet: load everything else */
         acRes = await sb.from("academies")
           .select("id,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", data.academy_id).maybeSingle();
@@ -2408,6 +2447,9 @@ const App = {
       }
       S.paused = false;
       S.academy = acRes.data;
+      const sub = acRes.data.subscription_until;
+      S.subUntil = sub ? String(sub).slice(0,10) : null;
+      S.readOnly = !!(acRes.data.read_only || (S.subUntil && S.subUntil < todayISO()));
       await DB.loadAll();
     } else {
       S.academy = null;
@@ -2474,6 +2516,20 @@ const App = {
     $("#sideVer").textContent = T2("الإصدار ", "Version ") + VERSION + " · " +
       (opNoAc ? T2("مشغّل النظام", "Operator") : App.academyName());
     $$("#langSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
+
+    const banner = $("#roBanner");
+    if (banner){
+      const on = isReadOnly() && !opNoAc;
+      banner.classList.toggle("hide", !on);
+      if (on){
+        const t = $("#roText");
+        if (t) t.innerHTML = S.subUntil
+          ? T2("الاشتراك انتهى في " + fmtDate(S.subUntil) + " — الحساب للعرض فقط، مفيش إضافة أو تعديل. كلّم مشغّل النظام للتجديد.",
+               "The subscription ended on " + fmtDate(S.subUntil) + " — this account is read-only. Contact the operator to renew.")
+          : T2("الحساب للعرض فقط — مفيش إضافة أو تعديل. كلّم مشغّل النظام للتجديد.",
+               "This account is read-only — no adding or editing. Contact the operator to renew.");
+      }
+    }
 
     const visible = NAV.filter(n => !n.hidden && canScreen(n.id));
     $("#nav").innerHTML =
@@ -3013,6 +3069,7 @@ App.msgTplValue = function(){
 };
 
 App.msgSaveTpl = async function(){
+  if (roBlock()) return;
   const btn = $("#msgSave");
   const body = App.msgTplValue().trim();
   if (!body) { toast(T2("النص فاضي", "The text is empty"), "err"); return; }
@@ -3056,6 +3113,7 @@ App.msgCopyAll = async function(){
 };
 
 App.msgMark = async function(studentId, channel){
+  if (roBlock()) return;
   const st = S.students.find(x => x.id === studentId);
   if (!st) return;
   const body = msgFill(App.msgTplValue() || msgDefault(S.msg.kind), st);
@@ -3259,6 +3317,7 @@ App.feesGroup = function(v){
 };
 
 App.feesGen = async function(){
+  if (roBlock()) return;
   const F = S.fees, btn = $("#feeGen");
   const period = F.period || monthStart();
   const pool = (F.groupId === "all" ? S.students : studentsIn(F.groupId));
@@ -3320,6 +3379,7 @@ App.feePay = function(studentId){
 };
 
 App.feeSave = async function(studentId, cap){
+  if (roBlock()) return;
   const btn = $("#paySave"), err = $("#payErr");
   if (err) err.textContent = "";
   const amount = Number(String($("#payAmt").value || "").replace(/[^\d.]/g, ""));
@@ -3481,6 +3541,7 @@ App.attAll = function(){
 };
 
 App.attSave = async function(){
+  if (roBlock()) return;
   const A = S.att, btn = $("#attSave");
   const kids = studentsIn(A.groupId);
   if (!kids.length) return;
@@ -3688,6 +3749,7 @@ App.termReset = function(k){
 };
 
 App.saveTerms = async function(){
+  if (roBlock()) return;
   const btn = $("#termsSave"), err = $("#termsErr");
   if (err) err.textContent = "";
   const lang = I18n.lang;
@@ -3716,6 +3778,7 @@ App.saveTerms = async function(){
 
 /* ---------- logo ---------- */
 App.pickLogo = async function(input){
+  if (roBlock()) return;
   const err = $("#logoErr"), btn = $("#logoBtn");
   err.textContent = "";
   const f = input && input.files && input.files[0];
@@ -3922,6 +3985,22 @@ R.operator = function(){
   App.loadOperator();
 };
 
+App.setPlan = async function(academyId, days, until, readOnly){
+  const btn = $("#planSave"), err = $("#planErr");
+  if (err) err.textContent = "";
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
+  try {
+    await DB.operatorSetPlan(academyId, { days: days, until: until, readOnly: readOnly });
+    UI.closeModal();
+    toast(T2("تم تحديث الاشتراك", "Subscription updated"));
+    await App.loadOperator();
+  } catch (e){
+    if (err) err.textContent = errText(e); else toast(errText(e), "err");
+  } finally {
+    busy(btn, false);
+  }
+};
+
 App.setPause = async function(academyId, untilISO){
   const btn = $("#pauseSave");
   busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
@@ -3943,9 +4022,16 @@ App.loadOperator = async function(){
   let rows = [], err = null, del = [], pauses = [];
   try { const got = await DB.operatorAcademies(); rows = Array.isArray(got) ? got : []; } catch (e) { err = errText(e); }
   if (!err){ try { del = await DB.operatorDeletions(); } catch (e) { del = []; } }
-  if (!err){ try { pauses = await DB.operatorPause(); } catch (e) { pauses = []; } }
-  const pauseMap = {};
-  pauses.forEach(p => { if (p && p.id) pauseMap[p.id] = p.paused_until; });
+  if (!err){
+    try { pauses = await DB.operatorPlan(); }
+    catch (e) { try { pauses = await DB.operatorPause(); } catch (e2) { pauses = []; } }
+  }
+  const pauseMap = {}, planMap = {};
+  pauses.forEach(p => {
+    if (!p || !p.id) return;
+    if (p.paused_until !== undefined) pauseMap[p.id] = p.paused_until;
+    planMap[p.id] = p;
+  });
   S.opDeletions = del;
   if (!host()) return;
   if (err){
@@ -3965,12 +4051,36 @@ App.loadOperator = async function(){
 
   const now = Date.now();
   const pausedRows = rows.filter(r => pauseMap[r.id] && new Date(pauseMap[r.id]).getTime() > now);
+  const soonRows = rows.filter(r => {
+    const p = planMap[r.id] || {};
+    if (!p.subscription_until || p.read_only) return false;
+    if (pauseMap[r.id] && new Date(pauseMap[r.id]).getTime() > now) return false;
+    const d = Math.ceil((new Date(String(p.subscription_until).slice(0,10) + "T00:00:00").getTime() - new Date(todayISO() + "T00:00:00").getTime()) / 86400000);
+    return d >= 0 && d <= 7;
+  });
   const tableRows = rows.map(r => {
     const ageDays = (Date.now() - new Date(r.created_at || 0).getTime()) / 86400000;
     const fresh = ageDays >= 0 && ageDays < 7;
     const until = pauseMap[r.id];
     const paused = !!(until && new Date(until).getTime() > now);
     const untilTxt = paused ? fmtDate(localDay(until)) : "";
+    const plan = planMap[r.id] || {};
+    const subUntil = plan.subscription_until ? String(plan.subscription_until).slice(0,10) : null;
+    const daysLeft = subUntil ? Math.ceil((new Date(subUntil + "T00:00:00").getTime() - new Date(todayISO() + "T00:00:00").getTime()) / 86400000) : null;
+    const expired = daysLeft != null && daysLeft < 0;
+    const soon = daysLeft != null && daysLeft >= 0 && daysLeft <= 7;
+    const roManual = !!plan.read_only;
+    const subPill = paused
+      ? `<span class="pill p-gold"><i></i>${T2("موقوفة حتى ", "Paused until ") + esc(untilTxt)}</span>`
+      : roManual
+        ? `<span class="pill p-gold"><i></i>${T2("قراءة فقط", "Read-only")}</span>`
+        : subUntil == null
+          ? `<span class="pill p-grey"><i></i>${T2("بدون اشتراك", "No subscription")}</span>`
+          : expired
+            ? `<span class="pill p-red"><i></i>${T2("منتهي", "Expired")} · ${esc(fmtDate(subUntil))}</span>`
+            : soon
+              ? `<span class="pill p-gold"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`
+              : `<span class="pill p-green"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`;
     const nm = I18n.lang === "ar" ? (r.name_ar || r.name_en) : (r.name_en || r.name_ar);
     return `<tr>
       <td><div class="who"><div class="ava ava-sm">${logoMarkup(r.id, esc(nm).slice(0,2))}</div>
@@ -3983,7 +4093,8 @@ App.loadOperator = async function(){
         ${r.support_active ? `<button class="linkish" onclick="App.openSupport('${r.id}')">${T2("عرض", "Open")}</button>` : ""}</td>
       <td class="hide-sm">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
       <td><div class="rowline" style="gap:8px;flex-wrap:nowrap">
-          <span class="pill ${paused ? "p-gold" : (fresh ? "p-grey" : "p-green")}"><i></i>${paused ? T2("موقوفة حتى ", "Paused until ") + esc(untilTxt) : (fresh ? T2("جديدة", "New") : T2("نشطة", "Active"))}</span>
+          ${subPill}
+          <button class="icon-sm" title="${T2("تجديد الاشتراك", "Renew the subscription")}" onclick="UI.planAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${subUntil || ""}',${roManual ? "true" : "false"})">${IC.edit}</button>
           <button class="icon-sm" title="${paused ? T2("تشغيل الآن", "Resume now") : T2("إيقاف مؤقت", "Pause")}" onclick="UI.pauseAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${until ? esc(String(until)) : ""}')">${paused ? IC.check : IC.clock}</button>
           <button class="icon-sm danger" title="${T2("حذف الأكاديمية", "Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
         </div>
@@ -4000,7 +4111,10 @@ App.loadOperator = async function(){
     <div class="card">
       <div class="card-h"><div><div class="card-t">${T2("الأكاديميات", "Academies")}</div>
         <div class="card-s">${T2("أرسل رابط كل أكاديمية لصاحبها — يفتح صفحة دخول أكاديميته وحدها", "Send each academy's link to its owner — it opens that academy's sign-in page only")}</div></div>
-        ${pausedRows.length ? `<div class="card-a"><span class="pill p-gold"><i></i>${arNum(pausedRows.length)} ${T2("موقوفة", "paused")}</span></div>` : ""}</div>
+        ${(pausedRows.length || soonRows.length) ? `<div class="card-a" style="display:flex;gap:6px">
+          ${soonRows.length ? `<span class="pill p-gold"><i></i>${arNum(soonRows.length)} ${T2("تنتهي قريباً", "expiring soon")}</span>` : ""}
+          ${pausedRows.length ? `<span class="pill p-grey"><i></i>${arNum(pausedRows.length)} ${T2("موقوفة", "paused")}</span>` : ""}
+        </div>` : ""}</div>
       ${rows.length ? `<div class="tbl-wrap"><table>
         <thead><tr><th>${T2("الأكاديمية", "Academy")}</th><th class="hide-sm">${T2("الرابط", "Link")}</th>
           <th class="num">${T2("الحسابات", "Staff")}</th><th class="num">${T2("ال{students}", "{Students}")}</th>
@@ -4084,6 +4198,7 @@ function fallbackCopy(txt, done){
 }
 
 UI.studentModal = function(id){
+  if (roBlock()) return;
   if (!can("students.add")) return;
   const s = id ? S.students.find(x => x.id === id) : null;
   const gOpts = [`<option value="">${T2("بدون {group}", "No {group}")}</option>`]
@@ -4113,6 +4228,7 @@ UI.studentModal = function(id){
 };
 
 App.saveStudent = async function(id){
+  if (roBlock()) return;
   const btn = $("#stSave"), err = $("#stErr");
   const nameAr = ($("#stNameAr").value || "").trim();
   if (!nameAr){ err.textContent = T2("أدخل اسم ال{student}", "Enter the {student} name"); return; }
@@ -4139,6 +4255,7 @@ App.saveStudent = async function(id){
 };
 
 App.confirmDelete = async function(id){
+  if (roBlock()) return;
   if (!can("students.add")) return;
   const s = S.students.find(x => x.id === id); if (!s) return;
   const nm = I18n.lang === "ar" ? s.name_ar : (s.name_en || s.name_ar);
@@ -4151,6 +4268,7 @@ App.confirmDelete = async function(id){
 };
 
 UI.staffModal = function(){
+  if (roBlock()) return;
   if (!can("users.manage")) return;
   const roles = Object.keys(ROLES).map(r => `<option value="${r}">${roleName(r)}</option>`).join("");
   UI.openModal(`
@@ -4174,6 +4292,7 @@ UI.staffModal = function(){
 };
 
 App.saveStaff = async function(){
+  if (roBlock()) return;
   const btn = $("#sfSave"), err = $("#sfErr");
   const name = ($("#sfName").value || "").trim();
   const username = ($("#sfUser").value || "").trim().toLowerCase();
@@ -4485,6 +4604,71 @@ UI.pauseValue = function(){
   return isNaN(d) ? null : d.toISOString();
 };
 
+/* ---------- subscription ---------- */
+UI.planAcademy = function(id, name, subUntil, readOnly){
+  const pad = n => String(n).padStart(2,"0");
+  const base = subUntil && subUntil > todayISO() ? subUntil : todayISO();
+  S.planBase = base;
+  const endDefault = (() => {
+    const d = new Date(base + "T00:00:00");
+    d.setDate(d.getDate() + 30);
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  })();
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("الاشتراك", "Subscription")}</div>
+      <div class="modal-s">${esc(name || "")}${subUntil ? ` · ${T2("ينتهي في ", "ends ")}${esc(fmtDate(subUntil))}` : ""}</div>
+    </div>
+    <div class="modal-b">
+      <div class="row-2">
+        <div class="field"><label>${T2("مدّة التجديد بالأيام", "Renew for (days)")}</label>
+          <input class="inp num" id="planDays" inputmode="numeric" value="30" oninput="UI.planPreview()"></div>
+        <div class="field"><label>${T2("أو تاريخ نهاية مباشر", "Or an exact end date")}</label>
+          <input class="inp" type="date" id="planUntil" value="${endDefault}" onchange="UI.planPreview()"></div>
+      </div>
+      <div class="hint" id="planPreview"></div>
+      <label class="switch-row" style="margin-top:12px">
+        <input type="checkbox" id="planRO" ${readOnly ? "checked" : ""}>
+        <span>${T2("قراءة فقط — يشوف بياناته وميقدرش يضيف أو يعدّل", "Read-only — can see the data but cannot add or edit")}</span>
+      </label>
+      <div class="auth-err" id="planErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="planSave" onclick="UI.planSave('${id}')">${T2("حفظ", "Save")}</button>
+    </div>`);
+  UI.planPreview();
+};
+
+UI.planPreview = function(){
+  const el = $("#planPreview");
+  if (!el) return;
+  const cur = UI.planCurrent();
+  el.innerHTML = cur
+    ? T2("هيخلص في ", "Ends on ") + "<b>" + esc(fmtDate(cur)) + "</b>"
+    : "";
+};
+
+UI.planCurrent = function(){
+  const days = Number($("#planDays").value || 0);
+  const exact = $("#planUntil") && $("#planUntil").value;
+  if (days > 0){
+    const base = (S.planBase && S.planBase > todayISO()) ? S.planBase : todayISO();
+    const d = new Date(base + "T00:00:00");
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0,10);
+  }
+  return exact || null;
+};
+
+UI.planSave = function(id){
+  const days = Number($("#planDays").value || 0);
+  const exact = $("#planUntil") && $("#planUntil").value;
+  const ro = $("#planRO") && $("#planRO").checked;
+  /* an explicit date wins only when the days box is empty */
+  App.setPlan(id, days > 0 ? days : null, days > 0 ? null : (exact || null), ro);
+};
+
 /* =========================================================
    Reports — shared export / import module
    Every live section registers itself here; attendance, fees
@@ -4668,6 +4852,7 @@ const RPT = {
   },
 
   async commit(kind, rows){
+    if (roBlock()) return;
     const c = this.cfg(kind), btn = $("#impGo"), err = $("#impErr");
     busy(btn, true, T2("جارٍ الإضافة…", "Adding…"));
     try {
