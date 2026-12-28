@@ -783,6 +783,22 @@ html[data-theme="dark"] .btn-danger:hover{background:#A33A3A}
 html[data-theme="dark"] .warn-box{background:#2A1616;border-color:#4A2626}
 html[data-theme="dark"] .warn-t{color:#E79A9A}
 html[data-theme="dark"] .warn-list{color:#D8AFAD}
+
+/* ======================= attendance ======================= */
+.att-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.att-btns{display:flex;gap:8px;flex-wrap:wrap}
+.seg-att{gap:2px;display:inline-flex;width:auto}
+.seg-att button{padding:5px 11px;font-size:12.2px;border-radius:7px;color:var(--ink-3);white-space:nowrap}
+.seg-att button.on{color:#fff}
+.seg-att button.on-p{background:#136B48;color:#fff}
+.seg-att button.on-a{background:#A93B3B;color:#fff}
+.seg-att button.on-l{background:#9A6B12;color:#fff}
+.seg-att button.on-e{background:#2B5B9B;color:#fff}
+html[data-theme="dark"] .seg-att button.on-p{background:#1E7A57;color:#EAF7F1}
+html[data-theme="dark"] .seg-att button.on-a{background:#8F3030;color:#FFE9E9}
+html[data-theme="dark"] .seg-att button.on-l{background:#7A5410;color:#FFF1D6}
+html[data-theme="dark"] .seg-att button.on-e{background:#2B5B9B;color:#EAF1FB}
+@media (max-width:760px){.att-controls{grid-template-columns:1fr}.att-btns{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1369,7 +1385,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "1.7";
+const VERSION = "1.8";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1444,14 +1460,15 @@ const S = {
   students: [], groups: [], staff: [],
   route: "dash", query: "", groupFilter: "all", academies: [],
   busy: false, online: true,
-  support: null, supportState: null, spTimer: null, setupOpen: null, email: null, naType: "academy"
+  support: null, supportState: null, spTimer: null, setupOpen: null, email: null, naType: "academy",
+  att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false }
 };
 
 const NAV = [
   { id:"dash",     icon:IC.dash,     soon:false },
   { id:"students", icon:IC.students, soon:false },
   { id:"groups",   icon:IC.groups,   soon:false },
-  { id:"att",      icon:IC.att,      soon:true },
+  { id:"att",      icon:IC.att,      soon:false },
   { id:"fees",     icon:IC.fees,     soon:true },
   { id:"msg",      icon:IC.msg,      soon:true },
   { id:"users",    icon:IC.users,    soon:false },
@@ -1520,6 +1537,47 @@ const DB = {
     if (up.error) throw up.error;
     Logo.bump(id);
     return Logo.url(id);
+  },
+  /* ---------- attendance ---------- */
+  async loadAttendance(groupId, date){
+    const aid = S.profile.academy_id;
+    const ses = await sb.from("attendance_sessions").select("id,saved,saved_at")
+      .eq("academy_id", aid).eq("group_id", groupId).eq("session_date", date).maybeSingle();
+    if (ses.error) throw ses.error;
+    if (!ses.data) return { session: null, marks: {} };
+    const mk = await sb.from("attendance_marks").select("student_id,status").eq("session_id", ses.data.id);
+    if (mk.error) throw mk.error;
+    const marks = {};
+    (mk.data || []).forEach(m => { marks[m.student_id] = m.status; });
+    return { session: ses.data, marks };
+  },
+  async saveAttendance(groupId, date, marks){
+    const aid = S.profile.academy_id;
+    const up = await sb.from("attendance_sessions").upsert({
+      academy_id: aid, group_id: groupId, session_date: date, saved: true,
+      saved_at: new Date().toTimeString().slice(0, 8), created_by: S.profile.id
+    }, { onConflict: "group_id,session_date" }).select("id").single();
+    if (up.error) throw up.error;
+    const rows = Object.keys(marks).map(sid => ({
+      session_id: up.data.id, student_id: sid, academy_id: aid, status: marks[sid], marked_by: S.profile.id
+    }));
+    if (rows.length){
+      const ins = await sb.from("attendance_marks").upsert(rows, { onConflict: "session_id,student_id" });
+      if (ins.error) throw ins.error;
+    }
+    return up.data.id;
+  },
+  async attendanceHistory(groupId){
+    const aid = S.profile.academy_id;
+    const ses = await sb.from("attendance_sessions").select("id,session_date")
+      .eq("academy_id", aid).eq("group_id", groupId)
+      .order("session_date", { ascending: false }).limit(120);
+    if (ses.error) throw ses.error;
+    const ids = (ses.data || []).map(x => x.id);
+    if (!ids.length) return { sessions: [], marks: [] };
+    const mk = await sb.from("attendance_marks").select("session_id,student_id,status").in("session_id", ids);
+    if (mk.error) throw mk.error;
+    return { sessions: ses.data || [], marks: mk.data || [] };
   },
   async supportGrant(){
     const { data, error } = await sb.rpc("support_grant");
@@ -2147,6 +2205,7 @@ const App = {
     else if (id === "groups") R.groups();
     else if (id === "users") R.users();
     else if (id === "operator") R.operator();
+    else if (id === "att"){ R.att(); App.attLoad(); }
     else if (id === "settings") R.settings();
     else if (id === "support") R.support();
     else R.soon(id);
@@ -2296,9 +2355,7 @@ R.dash = function(){
     </div>
   </div>
 
-  ${soonCard(T2("الحضور والاشتراكات في المرحلة القادمة","Attendance and fees come next"),
-    T2("هاتان الشاشتان تعملان الآن على البيانات المحلية فقط في النسخة السابقة، وستُربطان بقاعدة البيانات في المرحلة الثانية. لا تُعرض أرقام غير حقيقية هنا.",
-       "Those two screens are not connected yet; they arrive in the next stage. Nothing on this page is invented."))}`;
+  ${R.dashToday()}`;
 };
 
 /* ---------- students ---------- */
@@ -2465,6 +2522,170 @@ R.soon = function(id){
     </div></div>`;
 };
 
+
+
+/* ======================= attendance ======================= */
+const ATT_STATES = ["p", "a", "l", "e"];
+function attLabel(k){
+  return k === "p" ? T2("حاضر", "Present")
+       : k === "a" ? T2("غائب", "Absent")
+       : k === "l" ? T2("متأخر", "Late")
+       : T2("بعذر", "Excused");
+}
+function attPill(k){
+  const cls = k === "p" ? "p-green" : k === "a" ? "p-red" : k === "l" ? "p-gold" : "p-blue";
+  return `<span class="pill ${cls}"><i></i>${attLabel(k)}</span>`;
+}
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+R.dashToday = function(){
+  return "";
+};
+
+R.att = function(){
+  const host = () => $("#s-att");
+  if (!host()) return;
+  if (!S.groups.length){
+    host().innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${T2("الحضور والغياب","Attendance")}</div>
+        <div class="sec-sub">${T2("سجّل حضور كل حصة — محفوظ في قاعدة البيانات","Mark each session — stored in the database")}</div></div></div>
+      ${emptyState(T2("لا توجد مجموعات بعد","No groups yet"),
+        T2("الحضور بيتسجل لكل مجموعة. اعمل مجموعة أولاً وضيف فيها طلاب.","Attendance is recorded per group. Create a group first and add students to it."),
+        T2("المجموعات","Groups"), "App.go('groups')", IC.groups)}`;
+    return;
+  }
+  const A = S.att;
+  if (!A.groupId || !S.groups.some(g => g.id === A.groupId)) A.groupId = S.groups[0].id;
+  if (!A.date) A.date = todayISO();
+
+  const group = S.groups.find(g => g.id === A.groupId) || S.groups[0];
+  const kids = studentsIn(A.groupId);
+  const opts = S.groups.map(g => `<option value="${g.id}" ${g.id === A.groupId ? "selected" : ""}>${esc(groupName(g))}</option>`).join("");
+
+  const rows = kids.map(s => {
+    const cur = A.marks[s.id] || "";
+    return `<tr>
+      <td><div class="who" style="cursor:pointer" onclick="UI.attStudent('${s.id}')">
+        <div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((s.name_ar || s.name_en || "?").slice(0,2))}</div>
+        <div><div class="who-n">${esc(I18n.lang === "ar" ? (s.name_ar || s.name_en) : (s.name_en || s.name_ar))}</div>
+          <div class="who-m">${esc(s.grade_ar || "")} · ${T2("السجل","history")}</div></div></div></td>
+      <td><div class="seg seg-att">
+        ${ATT_STATES.map(k => `<button class="${cur === k ? "on on-" + k : ""}" onclick="App.attMark('${s.id}','${k}')">${attLabel(k)}</button>`).join("")}
+      </div></td>
+    </tr>`;
+  }).join("");
+
+  const h = A.hist || { marks: [] };
+  const counts = { p: 0, a: 0, l: 0, e: 0 };
+  h.marks.forEach(m => { if (counts[m.status] != null) counts[m.status]++; });
+  const total = counts.p + counts.a + counts.l + counts.e;
+  const rate = total ? Math.round((counts.p + counts.l) / total * 100) : 0;
+
+  host().innerHTML = `
+    <div class="sec-head">
+      <div><div class="sec-title">${T2("الحضور والغياب","Attendance")}</div>
+        <div class="sec-sub">${T2("سجّل الحضور لكل حصة، والمجموعة كلها بضغطة واحدة","Mark a whole group in one tap, then adjust")}</div></div>
+      <div class="sec-actions">${reportBar("att")}</div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-b">
+        <div class="att-controls">
+          <div class="field"><label>${T2("المجموعة","Group")}</label>
+            <select class="inp" onchange="App.attPick(this.value)">${opts}</select></div>
+          <div class="field"><label>${T2("تاريخ الحصة","Session date")}</label>
+            <input class="inp" type="date" value="${A.date}" max="${todayISO()}" onchange="App.attDate(this.value)"></div>
+          <div class="att-btns">
+            <button class="btn btn-g" onclick="App.attAll()">${IC.check}${T2("الكل حاضر","All present")}</button>
+            <button class="btn btn-p" id="attSave" onclick="App.attSave()">${T2("حفظ الحضور","Save attendance")}</button>
+          </div>
+        </div>
+        ${A.session && A.session.saved ? `<div class="hint" style="margin-top:8px">${T2("الحصة دي محفوظة بالفعل — أي تعديل هيتحفظ من جديد","This session is already saved — any change is saved again")}</div>` : ""}
+      </div>
+    </div>
+
+    <div class="kpis" style="margin-bottom:14px">
+      ${kpi(IC.check, T2("نسبة الحضور","Attendance rate"), arNum(rate) + "%", "", `${arNum(total)} ${T2("تسجيل في","records in")} ${esc(groupName(group))}`)}
+      ${kpi(IC.att, T2("حاضر / متأخر","Present / late"), arNum(counts.p) + " / " + arNum(counts.l), "", T2("على مدار آخر الحصص","across the recent sessions"))}
+      ${kpi(IC.alert, T2("غائب / بعذر","Absent / excused"), arNum(counts.a) + " / " + arNum(counts.e), "", T2("في نفس الفترة","in the same period"))}
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div><div class="card-t">${esc(groupName(group))}</div>
+        <div class="card-s">${arNum(kids.length)} ${T2("طالب","students")} · ${esc(A.date)}</div></div>
+        <div class="card-a"><span class="pill ${Object.keys(A.marks).length ? "p-green" : "p-grey"}"><i></i>${arNum(Object.keys(A.marks).length)} ${T2("مُسجَّل","marked")}</span></div></div>
+      ${kids.length ? `<div class="tbl-wrap"><table>
+        <thead><tr><th>${T2("الطالب","Student")}</th><th>${T2("الحالة","Status")}</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`
+      : `<div class="card-b">${emptyState(T2("لا يوجد طلاب في هذه المجموعة","No students in this group"),
+          T2("ضيف طلاب للمجموعة من شاشة الطلاب.","Add students to this group from the students screen."),
+          T2("الطلاب","Students"), "App.go('students')", IC.students)}</div>`}
+    </div>`;
+};
+
+App.attPick = function(groupId){
+  S.att.groupId = groupId;
+  S.att.marks = {}; S.att.session = null; S.att.hist = null;
+  R.att();
+  App.attLoad();
+};
+
+App.attDate = function(date){
+  S.att.date = date;
+  S.att.marks = {}; S.att.session = null;
+  R.att();
+  App.attLoad();
+};
+
+App.attLoad = async function(){
+  const A = S.att;
+  try {
+    const [cur, hist] = await Promise.all([
+      DB.loadAttendance(A.groupId, A.date),
+      DB.attendanceHistory(A.groupId)
+    ]);
+    A.session = cur.session;
+    A.marks = cur.marks;
+    A.hist = hist;
+    if (S.route === "att") R.att();
+  } catch (e){
+    toast(errText(e), "err");
+  }
+};
+
+App.attMark = function(studentId, status){
+  S.att.marks[studentId] = status;
+  R.att();
+};
+
+App.attAll = function(){
+  studentsIn(S.att.groupId).forEach(s => { S.att.marks[s.id] = "p"; });
+  R.att();
+  toast(T2("تم تعليم الكل حاضر — عدّل اللي تحب","Everyone marked present — adjust as needed"));
+};
+
+App.attSave = async function(){
+  const A = S.att, btn = $("#attSave");
+  const kids = studentsIn(A.groupId);
+  if (!kids.length) return;
+  if (!Object.keys(A.marks).length){
+    toast(T2("سجّل حالة طالب واحد على الأقل","Mark at least one student"), "err");
+    return;
+  }
+  busy(btn, true, T2("جارٍ الحفظ…","Saving…"));
+  try {
+    await DB.saveAttendance(A.groupId, A.date, A.marks);
+    toast(T2("تم حفظ الحضور","Attendance saved"));
+    await App.attLoad();
+  } catch (e){
+    toast(errText(e), "err");
+  } finally {
+    busy(btn, false);
+  }
+};
 
 /* ---------- settings: client-controlled support access ---------- */
 const AR_D = "٠١٢٣٤٥٦٧٨٩";
@@ -3236,6 +3457,40 @@ App.deleteAcademy = async function(id, slug){
   }
 };
 
+/* ---------- attendance: one student's history ---------- */
+UI.attStudent = function(studentId){
+  const h = (S.att && S.att.hist) || { sessions: [], marks: [] };
+  const st = S.students.find(x => x.id === studentId);
+  if (!st) return;
+  const when = {};
+  h.sessions.forEach(x => { when[x.id] = x.session_date; });
+  const mine = h.marks.filter(m => m.student_id === studentId)
+    .sort((a, b) => String(when[b.session_id] || "").localeCompare(String(when[a.session_id] || "")));
+  const counts = { p: 0, a: 0, l: 0, e: 0 };
+  mine.forEach(m => { if (counts[m.status] != null) counts[m.status]++; });
+  const total = mine.length;
+  const rate = total ? Math.round((counts.p + counts.l) / total * 100) : 0;
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${esc(I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar))}</div>
+      <div class="modal-s">${T2("سجل الحضور","Attendance history")} · ${arNum(total)} ${T2("تسجيل","records")}</div>
+    </div>
+    <div class="modal-b">
+      ${total ? `
+      <div class="kpis" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px">
+        ${kpi(IC.check, T2("النسبة","Rate"), arNum(rate) + "%", "", T2("حاضر + متأخر","present + late"))}
+        ${kpi(IC.att, T2("حاضر","Present"), arNum(counts.p), "", T2("من","of") + " " + arNum(total))}
+        ${kpi(IC.alert, T2("غائب","Absent"), arNum(counts.a), "", T2("بعذر","excused") + ": " + arNum(counts.e))}
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th>${T2("التاريخ","Date")}</th><th>${T2("الحالة","Status")}</th></tr></thead>
+        <tbody>${mine.slice(0, 40).map(m => `<tr><td class="num">${esc(when[m.session_id] || "—")}</td><td>${attPill(m.status)}</td></tr>`).join("")}</tbody>
+      </table></div>
+      ${mine.length > 40 ? `<div class="hint" style="margin-top:8px">${T2("يتم عرض آخر ٤٠ تسجيلاً","Showing the latest 40 records")}</div>` : ""}`
+      : `<div class="hint">${T2("لا يوجد سجل حضور لهذا الطالب بعد.","No attendance recorded for this student yet.")}</div>`}
+    </div>
+    <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق","Close")}</button></div>`);
+};
+
 /* =========================================================
    Reports — shared export / import module
    Every live section registers itself here; attendance, fees
@@ -3518,6 +3773,30 @@ RPT.register("groups", {
     (I18n.lang === "ar" ? (g.coach_ar || "") : (g.coach_en || g.coach_ar || "")) || "",
     Number(g.fee || 0), Number(g.capacity || 0), studentsIn(g.id).length
   ])
+});
+
+/* ---------- attendance ---------- */
+RPT.register("att", {
+  sheetName: () => T2("الحضور","Attendance"),
+  headers: () => [T2("التاريخ","Date"), T2("المجموعة","Group"), T2("الطالب","Student"), T2("الحالة","Status")],
+  rows: () => {
+    const h = (S.att && S.att.hist) || { sessions: [], marks: [] };
+    const when = {};
+    h.sessions.forEach(x => { when[x.id] = x.session_date; });
+    const g = S.groups.find(x => x.id === (S.att && S.att.groupId));
+    return h.marks
+      .slice()
+      .sort((a, b) => String(when[b.session_id] || "").localeCompare(String(when[a.session_id] || "")))
+      .map(m => {
+        const st = S.students.find(x => x.id === m.student_id);
+        return [
+          when[m.session_id] || "",
+          g ? groupName(g) : "",
+          st ? (I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar)) : "",
+          attLabel(m.status)
+        ];
+      });
+  }
 });
 
 /* ---------- shared action bars ---------- */
