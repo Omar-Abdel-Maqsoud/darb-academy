@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>درب — نظام إدارة الأكاديميات | Darb Academy Suite</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 /* ===== Design tokens ===== */
 :root{
@@ -591,11 +593,53 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
 
 /* ===== academy identity ===== */
 .auth-org{font-size:12.4px;color:var(--brand-700);font-weight:600;margin:-10px 0 14px}
+
+/* ===== v1.3 additions ===== */
+.auth-card.hide{display:none}
+.linkish{background:none;border:0;padding:0;font:inherit;font-size:12.4px;color:var(--brand);
+  cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkish:hover{color:var(--brand-700)}
+.nav-item .soon{margin-inline-start:auto;font-size:9.5px;font-weight:700;letter-spacing:.02em;
+  background:rgba(255,255,255,.14);color:#CFE4DA;padding:2px 6px;border-radius:6px}
+.soon-card{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
+.soon-ic{width:40px;height:40px;border-radius:12px;background:var(--brand-50);color:var(--brand-700);
+  display:grid;place-items:center;flex:none}
+.soon-ic svg{width:20px;height:20px}
+.soon-t{font-size:14.5px;font-weight:700}
+.soon-s{font-size:12.8px;color:var(--ink-3);margin-top:3px;line-height:1.6}
+.ro{opacity:.92}
+.tbl-wrap table td .row-actions{display:flex;gap:6px;justify-content:flex-end}
+.icon-sm{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
+.icon-sm:hover{border-color:#CFD9D2;color:var(--ink)}
+.icon-sm svg{width:15px;height:15px}
+.icon-sm.danger:hover{border-color:#E8C9C9;color:#97352F;background:#FDF4F4}
+.conn{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#136B48;background:#EAF4EF;
+  border:1px solid #D5E7DE;border-radius:999px;padding:3px 9px}
+.conn i{width:6px;height:6px;border-radius:50%;background:#136B48;display:inline-block}
+.conn.off{color:#97352F;background:#FBEEEE;border-color:#F0D6D6}
+.conn.off i{background:#97352F}
+
+.hide{display:none !important}
+
+.link-box{font-family:ui-monospace,Menlo,monospace;font-size:12.2px;color:var(--ink-2);
+  background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;
+  padding:10px 12px;word-break:break-all;text-align:left}
+
+/* ===== reports ===== */
+.rep-bar{display:flex;gap:6px;flex-wrap:wrap}
+.imp-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px;
+  background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px}
+.imp-sum .it{text-align:center}
+.imp-sum .v{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.imp-sum .k{font-size:11.4px;color:var(--ink-3);margin-top:1px}
+@media (max-width:700px){.imp-sum{grid-template-columns:1fr 1fr 1fr;gap:6px;padding:10px}}
 </style>
 </head>
 <body>
 <div class="auth" id="auth">
-  <div class="auth-card">
+  <div class="auth-card" id="loginCard">
     <div class="auth-brand">
       <div class="auth-mark">د</div>
       <div style="min-width:0">
@@ -603,41 +647,83 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
         <div class="auth-tag" id="authTag">نظام إدارة الأكاديميات</div>
       </div>
       <div class="auth-switch" id="authSwitch">
-        <button data-lang="ar" class="on" onclick="Auth.setLang('ar')">ع</button>
-        <button data-lang="en" onclick="Auth.setLang('en')">EN</button>
+        <button type="button" data-lang="ar" class="on" onclick="App.setLang('ar')">ع</button>
+        <button type="button" data-lang="en" onclick="App.setLang('en')">EN</button>
       </div>
     </div>
-    <div class="auth-title" id="authTitle">تسجيل الدخول</div>
-    <div class="auth-sub" id="authSub">ادخل ببيانات حسابك للمتابعة</div>
-    <div class="auth-org" id="authCentre" data-novoc>إدارة الأكاديمية</div>
-    <form onsubmit="Auth.submit(event)" autocomplete="off">
-      <div class="field"><label id="authUserLbl">اسم المستخدم</label>
-        <input class="inp" id="authUser" autocomplete="username" spellcheck="false"></div>
-      <div class="field"><label id="authPassLbl">كلمة المرور</label>
-        <input class="inp" id="authPass" type="password" autocomplete="current-password"></div>
-      <div class="auth-err" id="authErr"></div>
-      <button class="btn btn-p auth-btn" type="submit" id="authBtn">دخول</button>
+    <div class="auth-org hide" id="lockedAcademy" data-novoc></div>
+    <div class="auth-title" id="loginTitle">تسجيل الدخول</div>
+    <div class="auth-sub" id="loginSub">ادخل باسم المستخدم وكلمة المرور</div>
+    <form id="loginForm" onsubmit="Auth.submitLogin(event)" autocomplete="off">
+      <div class="field"><label id="lblAcademy">الأكاديمية / السنتر</label>
+        <select class="inp" id="loginAcademy"></select>
+        <input class="inp hide" id="loginSlug" dir="ltr" placeholder="academy-slug" spellcheck="false"></div>
+      <div class="field"><label id="lblUser">اسم المستخدم</label>
+        <input class="inp" id="loginUser" autocomplete="username" spellcheck="false"></div>
+      <div class="field"><label id="lblPass">كلمة المرور</label>
+        <input class="inp" id="loginPass" type="password" autocomplete="current-password"></div>
+      <div class="auth-err" id="loginErr"></div>
+      <button class="btn btn-p auth-btn" type="submit" id="loginBtn">دخول</button>
     </form>
     <div class="auth-hint">
-      <div class="auth-hint-t" id="authHintT">حسابات للتجربة</div>
-      <div class="auth-acc">
-        <button type="button" class="chip" data-fill="admin">admin · admin123</button>
-        <button type="button" class="chip" data-fill="accountant">accountant · acc123</button>
-        <button type="button" class="chip" data-fill="teacher">teacher · teach123</button>
+      <button type="button" class="linkish" id="toSetup" onclick="Auth.showSetup()">أول مرة؟ إعداد الأكاديمية</button>
+    </div>
+    <div class="auth-foot"><span id="authFoot">الإصدار 1.3 · متصل بقاعدة البيانات</span></div>
+  </div>
+
+  <div class="auth-card hide" id="setupCard">
+    <div class="auth-brand">
+      <div class="auth-mark">د</div>
+      <div style="min-width:0">
+        <div class="auth-name" id="setupBrand">درب</div>
+        <div class="auth-tag" id="setupTag">إعداد الأكاديمية</div>
+      </div>
+      <div class="auth-switch" id="setupSwitch">
+        <button type="button" data-lang="ar" class="on" onclick="App.setLang('ar')">ع</button>
+        <button type="button" data-lang="en" onclick="App.setLang('en')">EN</button>
       </div>
     </div>
-    <div class="auth-foot"><span id="authAcademy" data-novoc>أكاديمية النخبة</span><span id="authFoot">الإصدار 1.0</span></div>
+    <div class="auth-title" id="setupTitle">إعداد الأكاديمية</div>
+    <div class="auth-sub" id="setupSub">اسم الأكاديمية وحساب المدير — خطوة واحدة فقط</div>
+    <form id="setupForm" onsubmit="Auth.submitSetup(event)" autocomplete="off">
+      <div class="field"><label id="lblAcAr">اسم الأكاديمية بالعربية</label>
+        <input class="inp" id="setAcAr" placeholder="أكاديمية النخبة"></div>
+      <div class="field"><label id="lblAcEn">الاسم بالإنجليزية</label>
+        <input class="inp" id="setAcEn" dir="ltr" placeholder="Elite Academy" oninput="Auth.suggestSlug()"></div>
+      <div class="field"><label id="lblSlug">الرابط المختصر للأكاديمية</label>
+        <input class="inp" id="setSlug" dir="ltr" placeholder="elite-academy" spellcheck="false" oninput="Auth.slugTouched=true">
+        <div class="hint" id="slugHint">يُستخدم في تسجيل الدخول ولا يتغير بعد الإنشاء</div></div>
+      <div class="field"><label id="lblType">نوع الأكاديمية</label>
+        <div class="type-grid" data-novoc>
+          <button type="button" class="type-card on" data-type="edu" onclick="Auth.pickType('edu')">
+            <div class="type-t">سنتر تعليمي</div><div class="type-s">مجموعة · مدرّس · مادة · حصة دراسية</div></button>
+          <button type="button" class="type-card" data-type="sport" onclick="Auth.pickType('sport')">
+            <div class="type-t">أكاديمية رياضية</div><div class="type-s">فريق · مدرب · رياضة · حصة تدريب</div></button>
+        </div>
+      </div>
+      <div class="field"><label id="lblOwner">اسمك</label>
+        <input class="inp" id="setOwner" placeholder="م. عمر عبد المقصود"></div>
+      <div class="field"><label id="lblUser2">اسم المستخدم للمدير</label>
+        <input class="inp" id="setUser" dir="ltr" placeholder="omar" spellcheck="false"></div>
+      <div class="field"><label id="lblPass2">كلمة المرور</label>
+        <input class="inp" id="setPass" type="password" placeholder="٦ أحرف على الأقل"></div>
+      <div class="auth-err" id="setupErr"></div>
+      <button class="btn btn-p auth-btn" type="submit" id="setupBtn">إنشاء الأكاديمية</button>
+    </form>
+    <div class="auth-hint">
+      <button type="button" class="linkish" onclick="Auth.showLogin()">لديك حساب؟ تسجيل الدخول</button>
+    </div>
+    <div class="auth-foot"><span id="setupFoot">الإصدار 1.3</span></div>
   </div>
 </div>
 
-<div class="app">
-  <!-- Sidebar -->
+<div class="app" id="app" style="display:none">
   <aside class="side" id="side">
     <a class="brand" href="#" onclick="return false">
       <div class="brand-mark">د</div>
       <div>
-        <div class="brand-name" data-brand="name">درب</div>
-        <div class="brand-sub" data-brand="tag" data-novoc>إدارة الأكاديمية</div>
+        <div class="brand-name">درب</div>
+        <div class="brand-sub" id="brandSub" data-novoc>إدارة الأكاديمية</div>
       </div>
     </a>
     <div class="nav" id="nav"></div>
@@ -645,29 +731,28 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
       <div class="org">
         <div class="org-av" id="orgAv">ن</div>
         <div style="min-width:0">
-          <div class="org-name" id="orgName" data-novoc>أكاديمية النخبة</div>
-          <div class="org-meta" id="orgMeta">الخطة الشهرية</div>
+          <div class="org-name" id="orgName" data-novoc>—</div>
+          <div class="org-meta" id="orgMeta">—</div>
         </div>
       </div>
       <div class="side-user">
-        <div class="su-av" id="suAv">ع.م</div>
+        <div class="su-av" id="suAv">—</div>
         <div class="su-b">
-          <div class="su-n" id="suName">م. عمر عبد المقصود</div>
-          <div class="su-r" id="suRole">مدير</div>
+          <div class="su-n" id="suName" data-novoc>—</div>
+          <div class="su-r" id="suRole">—</div>
         </div>
         <button class="su-out" id="suOut" onclick="Auth.logout()" aria-label="sign out" title="sign out">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12H4"/><path d="m8 8-4 4 4 4"/><path d="M11 4.5h6a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-6"/></svg>
         </button>
       </div>
-      <div class="side-ver" id="sideVer">الإصدار 1.0</div>
+      <div class="side-ver" id="sideVer" data-novoc>الإصدار 1.3</div>
     </div>
   </aside>
   <div class="scrim" id="scrim" onclick="UI.closeNav()"></div>
 
-  <!-- Main -->
   <div class="main">
     <header class="topbar">
-      <button class="hamb" id="hamb" onclick="UI.openNav()" aria-label="menu">
+      <button class="hamb" onclick="UI.openNav()" aria-label="menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="page-titles">
@@ -675,25 +760,13 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
         <div class="page-sub" id="pageSub"></div>
       </div>
       <div class="top-right">
-        <div class="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="globalSearch" placeholder="ابحث عن طالب…" oninput="App.globalSearch(this.value)">
-        </div>
         <div class="lang" id="langSwitch">
-          <button data-lang="ar" class="on" onclick="I18n.set('ar')">ع</button>
-          <button data-lang="en" onclick="I18n.set('en')">EN</button>
+          <button data-lang="ar" class="on" onclick="App.setLang('ar')">ع</button>
+          <button data-lang="en" onclick="App.setLang('en')">EN</button>
         </div>
-        <div class="bell-wrap">
-          <button class="icon-btn" id="bellBtn" onclick="UI.bell(event)" aria-label="notifications">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-            <span class="dot" id="bellDot"></span>
-          </button>
-          <div class="bell-pop" id="bellPop"></div>
-        </div>
-        <div class="av-me" id="meAv">م.ع</div>
+        <div class="av-me" id="meAv" data-novoc>—</div>
       </div>
     </header>
-
     <main class="content">
       <section class="screen on" id="s-dash"></section>
       <section class="screen" id="s-students"></section>
@@ -1106,631 +1179,38 @@ const I18n = {
   set(lang) {
     if (lang === this.lang) return;
     this.lang = lang;
-    App.msgText = "";
     App.renderAll();
-    Store.save();
   }
 };
 
 /* =========================================================
-   Demo data — realistic Egyptian academy records
+   Darb 1.3 — Supabase client, auth, data layer
    ========================================================= */
-const TODAY = new Date();
-TODAY.setHours(0,0,0,0);
+const SB_URL = "https://fywwvnkcceqircjsmbso.supabase.co";
+const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
+const DOMAIN = "@darb.local";
+const VERSION = "1.3";
 
-function daysAgo(n){ const d = new Date(TODAY); d.setDate(d.getDate()-n); return d; }
-function iso(d){ const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+let sb = null;        // main client, persists the session
+let sbStaff = null;   // throwaway client used only to create staff accounts
 
-const SEED_GROUPS = [
-  { id:"G1", nameAr:"فيزياء — ثالثة ثانوي", nameEn:"Physics — Grade 12", subjectAr:"فيزياء", subjectEn:"Physics",
-    teacherAr:"أ. محمد الشريف", teacherEn:"M. El-Sherif", days:[0,2], time:"16:00", roomAr:"قاعة 1", roomEn:"Room 1",
-    fee:750, capacity:18, attAvg:92 },
-  { id:"G2", nameAr:"رياضيات — ثالثة ثانوي", nameEn:"Math — Grade 12", subjectAr:"رياضيات", subjectEn:"Mathematics",
-    teacherAr:"أ. هالة منصور", teacherEn:"H. Mansour", days:[6,1], time:"18:00", roomAr:"قاعة 2", roomEn:"Room 2",
-    fee:800, capacity:20, attAvg:88 },
-  { id:"G3", nameAr:"كيمياء — ثانية ثانوي", nameEn:"Chemistry — Grade 11", subjectAr:"كيمياء", subjectEn:"Chemistry",
-    teacherAr:"أ. محمد الشريف", teacherEn:"M. El-Sherif", days:[0,3], time:"18:30", roomAr:"قاعة 1", roomEn:"Room 1",
-    fee:700, capacity:16, attAvg:85 },
-  { id:"G4", nameAr:"إنجليزي — IGCSE Year 11", nameEn:"English — IGCSE Year 11", subjectAr:"لغة إنجليزية", subjectEn:"English",
-    teacherAr:"أ. نهى صبري", teacherEn:"N. Sabry", days:[1,3], time:"17:00", roomAr:"قاعة 3", roomEn:"Room 3",
-    fee:950, capacity:14, attAvg:90 },
-  { id:"G5", nameAr:"رياضيات — ثالثة إعدادي", nameEn:"Math — Grade 9", subjectAr:"رياضيات", subjectEn:"Mathematics",
-    teacherAr:"أ. هالة منصور", teacherEn:"H. Mansour", days:[6,2], time:"15:00", roomAr:"قاعة 2", roomEn:"Room 2",
-    fee:600, capacity:22, attAvg:83 },
-  { id:"G6", nameAr:"أحياء — American Diploma G11", nameEn:"Biology — American Diploma G11", subjectAr:"أحياء", subjectEn:"Biology",
-    teacherAr:"أ. نهى صبري", teacherEn:"N. Sabry", days:[4], time:"16:30", roomAr:"قاعة 3", roomEn:"Room 3",
-    fee:1100, capacity:12, attAvg:95 },
-  { id:"G7", nameAr:"برمجة Python — إعدادي", nameEn:"Python — Prep stage", subjectAr:"برمجة", subjectEn:"Programming",
-    teacherAr:"م. كريم فؤاد", teacherEn:"K. Fouad", days:[5], time:"14:00", roomAr:"المعمل", roomEn:"Lab",
-    fee:900, capacity:15, attAvg:87 }
-];
-
-/* nameAr, nameEn (transliteration for EN mode), parent, phone, group, grade, joined, fee, paid, att {p,a,l} */
-let GROUPS = [];
-
-const RAW = [
-  ["يوسف أحمد شعبان","Youssef A. Shaaban","أحمد شعبان","0100 234 8817","G1","ثالثة ثانوي","2026-09-06",750,750,{p:14,a:1,l:1}],
-  ["مريم مصطفى عبد الحميد","Mariam M. Abdel Hamid","مصطفى عبد الحميد","0122 771 4430","G1","ثالثة ثانوي","2026-09-06",750,400,{p:12,a:2,l:1}],
-  ["عمر خالد السيد","Omar K. El-Sayed","خالد السيد","0111 908 2277","G1","ثالثة ثانوي","2026-09-13",750,750,{p:16,a:0,l:0}],
-  ["سلمى محمود فتحي","Salma M. Fathy","محمود فتحي","0106 552 3311","G1","ثالثة ثانوي","2026-09-20",750,0,{p:9,a:5,l:0}],
-  ["أحمد سامي عبد الله","Ahmed S. Abdallah","سامي عبد الله","0128 330 7765","G1","ثالثة ثانوي","2026-10-04",750,750,{p:11,a:2,l:1}],
-
-  ["نور الهدى إبراهيم","Nour El-Hoda Ibrahim","إبراهيم حسن","0109 887 6621","G2","ثالثة ثانوي","2026-09-06",800,800,{p:15,a:1,l:0}],
-  ["كريم هشام الديب","Karim H. El-Deeb","هشام الديب","0114 220 9988","G2","ثالثة ثانوي","2026-09-06",800,300,{p:10,a:4,l:2}],
-  ["حبيبة عمرو سليمان","Habiba A. Soliman","عمرو سليمان","0101 445 7712","G2","ثالثة ثانوي","2026-09-13",800,800,{p:14,a:0,l:2}],
-  ["محمد عبد الرحمن الشاذلي","Mohamed A. El-Shazly","عبد الرحمن الشاذلي","0127 663 1140","G2","ثالثة ثانوي","2026-10-11",800,0,{p:8,a:6,l:1}],
-  ["جنى وليد عطية","Jana W. Attia","وليد عطية","0115 909 3321","G2","ثالثة ثانوي","2026-09-27",800,800,{p:16,a:0,l:0}],
-
-  ["زياد طارق النجار","Ziad T. El-Naggar","طارق النجار","0102 771 5566","G3","ثانية ثانوي","2026-09-06",700,700,{p:13,a:1,l:1}],
-  ["ملك أيمن رشدي","Malak A. Roshdy","أيمن رشدي","0118 330 2277","G3","ثانية ثانوي","2026-09-13",700,350,{p:11,a:2,l:1}],
-  ["عبد الرحمن فتحي زكي","Abdelrahman F. Zaki","فتحي زكي","0120 118 6644","G3","ثانية ثانوي","2026-10-04",700,700,{p:12,a:0,l:2}],
-  ["لارا أشرف مينا","Lara A. Mina","أشرف مينا","0112 556 9900","G3","ثانية ثانوي","2026-10-18",700,0,{p:7,a:6,l:0}],
-
-  ["حمزة شريف أبو زيد","Hamza S. Abu Zeid","شريف أبو زيد","0103 992 4471","G4","IGCSE Y11","2026-09-06",950,950,{p:16,a:0,l:0}],
-  ["رنا عماد الدين حسين","Rana E. Hussein","عماد الدين حسين","0129 664 2203","G4","IGCSE Y11","2026-09-06",950,500,{p:13,a:2,l:1}],
-  ["سيف الدين مجدي","Seif El-Din Magdy","مجدي عبد العال","0105 441 8832","G4","IGCSE Y11","2026-09-20",950,950,{p:14,a:1,l:1}],
-  ["فرح إسلام الصاوي","Farah I. El-Sawy","إسلام الصاوي","0116 773 5590","G4","IGCSE Y11","2026-11-01",950,0,{p:6,a:3,l:1}],
-
-  ["مازن علاء الجندي","Mazen A. El-Gendy","علاء الجندي","0107 228 6614","G5","ثالثة إعدادي","2026-09-06",600,600,{p:15,a:1,l:0}],
-  ["ياسمين هاني الشرقاوي","Yasmine H. El-Sharkawy","هاني الشرقاوي","0123 884 1122","G5","ثالثة إعدادي","2026-09-13",600,300,{p:10,a:3,l:2}],
-  ["أدهم مصطفى كامل","Adham M. Kamel","مصطفى كامل","0110 447 9981","G5","ثالثة إعدادي","2026-10-04",600,600,{p:12,a:1,l:0}],
-  ["مروة صلاح الدين","Marwa S. El-Din","صلاح الدين فوزي","0121 556 3344","G5","ثالثة إعدادي","2026-11-08",600,0,{p:5,a:4,l:0}],
-
-  ["طارق أشرف عبد العزيز","Tarek A. Abdel Aziz","أشرف عبد العزيز","0104 990 2211","G6","G11","2026-09-06",1100,1100,{p:16,a:0,l:0}],
-  ["دينا شريف لطفي","Dina S. Lotfy","شريف لطفي","0125 331 7788","G6","G11","2026-09-13",1100,600,{p:14,a:1,l:1}],
-  ["علي حسن البنا","Ali H. El-Banna","حسن البنا","0117 662 4455","G6","G11","2026-10-11",1100,1100,{p:15,a:0,l:1}],
-
-  ["مينا عماد فايز","Mina E. Fayez","عماد فايز","0108 774 3321","G7","ثالثة إعدادي","2026-09-20",900,900,{p:12,a:1,l:1}],
-  ["سارة إيهاب منير","Sara E. Mounir","إيهاب منير","0124 118 9966","G7","ثانية إعدادي","2026-10-04",900,450,{p:9,a:2,l:1}],
-  ["يوسف ناصر الجمال","Youssef N. El-Gamal","ناصر الجمال","0113 889 2200","G7","ثانية إعدادي","2026-11-15",900,0,{p:4,a:3,l:0}]
-];
-
-const PARENT_EN = ["Ahmed Shaaban","Mostafa Abdel Hamid","Khaled El-Sayed","Mahmoud Fathy","Samy Abdallah",
-"Ibrahim Hassan","Hisham El-Deeb","Amr Soliman","Abdelrahman El-Shazly","Waleed Attia","Tarek El-Naggar",
-"Ayman Roshdy","Fathy Zaki","Ashraf Mina","Sherif Abu Zeid","Emad El-Din Hussein","Magdy Abdel Aal",
-"Islam El-Sawy","Alaa El-Gendy","Hany El-Sharkawy","Mostafa Kamel","Salah El-Din Fawzy","Ashraf Abdel Aziz",
-"Sherif Lotfy","Hassan El-Banna","Emad Fayez","Ehab Mounir","Nasser El-Gamal"];
-const GRADE_EN = {"ثالثة ثانوي":"Grade 12","ثانية ثانوي":"Grade 11","ثالثة إعدادي":"Grade 9","ثانية إعدادي":"Grade 8","IGCSE Y11":"IGCSE Y11","G11":"G11"};
-
-const FEMALE = new Set([1,3,5,7,9,11,13,15,17,19,21,23,26]);
-const SEED_STUDENTS = RAW.map((r, i) => {
-  const [nameAr, nameEn, parentAr, phone, groupId, gradeAr, joined, fee, paid, att] = r;
-  const hue = (i * 47 + 168) % 360;
-  return {
-    id: "ST" + String(101 + i),
-    nameAr, nameEn,
-    parentAr,
-    parentEn: PARENT_EN[i] || nameEn,
-    phone,
-    groupId,
-    gradeAr,
-    gradeEn: GRADE_EN[gradeAr] || gradeAr,
-    joined,
-    fee,
-    paid,
-    att,
-    hue,
-    female: FEMALE.has(i),
-    lastVisit: daysAgo((i % 5) + (i % 3 === 0 ? 4 : 0)),
-    assess: 58 + ((i * 13 + 7) % 40),
-    note: ""
-  };
-});
-
-let STUDENTS = [];
-
-const SEED_PAYMENTS = [
-  { studentIdx: 0, amount: 750, method: "cash", when: daysAgo(0), noteAr: "اشتراك ديسمبر", noteEn: "December fee" },
-  { studentIdx: 14, amount: 500, method: "insta", when: daysAgo(0), noteAr: "دفعة أولى", noteEn: "First instalment" },
-  { studentIdx: 5, amount: 800, method: "vodafone", when: daysAgo(1), noteAr: "اشتراك ديسمبر", noteEn: "December fee" },
-  { studentIdx: 18, amount: 600, method: "cash", when: daysAgo(1), noteAr: "اشتراك ديسمبر", noteEn: "December fee" },
-  { studentIdx: 10, amount: 700, method: "bank", when: daysAgo(2), noteAr: "تحويل بنكي", noteEn: "Bank transfer" },
-  { studentIdx: 23, amount: 600, method: "insta", when: daysAgo(2), noteAr: "دفعة جزئية", noteEn: "Part payment" }
-];
-
-let PAYMENTS = [];
-
-/* today's sessions — 8 slots */
-const SESSIONS = [
-  { groupId:"G7", time:"14:00", status:"done",    registered:true,  rate:96 },
-  { groupId:"G5", time:"15:00", status:"done",    registered:true,  rate:88 },
-  { groupId:"G1", time:"16:00", status:"live",    registered:true,  rate:92 },
-  { groupId:"G6", time:"16:30", status:"live",    registered:false, rate:0 },
-  { groupId:"G4", time:"17:00", status:"live",    registered:false, rate:0 },
-  { groupId:"G2", time:"18:00", status:"next",    registered:false, rate:0 },
-  { groupId:"G3", time:"18:30", status:"next",    registered:false, rate:0 },
-  { groupId:"G4", time:"20:00", status:"next",    registered:false, rate:0 }
-];
-
-/* today's register seed pattern */
-const PAT = ["p","p","a","p","l","p","p","p","a","p","l","p","p","p","a","p","p","l","p","p"];
-
-const WEEK = [
-  { dayAr:"السبت", dayEn:"Sat", rate:88 },
-  { dayAr:"الأحد", dayEn:"Sun", rate:93 },
-  { dayAr:"الاثنين", dayEn:"Mon", rate:86 },
-  { dayAr:"الثلاثاء", dayEn:"Tue", rate:91 },
-  { dayAr:"الأربعاء", dayEn:"Wed", rate:79 },
-  { dayAr:"الخميس", dayEn:"Thu", rate:90 },
-  { dayAr:"الجمعة", dayEn:"Fri", rate:84 }
-];
-
-/* sport-mode names for the same seven groups */
-const SPORT_DATA = [
-  ["فريق كرة قدم — مواليد 2008","Football — Born 2008","ك. أحمد سمير","Coach A. Samir","كرة قدم","Football","ملعب 1","Pitch 1"],
-  ["فريق كرة سلة — مواليد 2008","Basketball — Born 2008","ك. طارق منصور","Coach T. Mansour","كرة سلة","Basketball","ملعب 2","Court 2"],
-  ["فريق سباحة — مواليد 2009","Swimming — Born 2009","ك. هالة فهمي","Coach H. Fahmy","سباحة","Swimming","حوض 1","Pool 1"],
-  ["فريق تنس طاولة — مواليد 2008","Table tennis — Born 2008","ك. نهى صبري","Coach N. Sabry","تنس طاولة","Table tennis","صالة 3","Hall 3"],
-  ["فريق ألعاب قوى — مواليد 2010","Athletics — Born 2010","ك. هالة منصور","Coach H. Mansour","ألعاب قوى","Athletics","مضمار","Track"],
-  ["فريق جمباز — مواليد 2009","Gymnastics — Born 2009","ك. سلمى رشاد","Coach S. Rashad","جمباز","Gymnastics","صالة 2","Hall 2"],
-  ["فريق كيك بوكسينج — مواليد 2011","Kickboxing — Born 2011","ك. كريم فؤاد","Coach K. Fouad","كيك بوكسينج","Kickboxing","صالة 4","Hall 4"]
-];
-SEED_GROUPS.forEach((g, i) => {
-  const d = SPORT_DATA[i]; if (!d) return;
-  g.sportNameAr = d[0]; g.sportNameEn = d[1]; g.coachAr = d[2]; g.coachEn = d[3];
-  g.sportAr = d[4]; g.sportEn = d[5]; g.sportVenueAr = d[6]; g.sportVenueEn = d[7];
-  g.birthYear = (d[0].match(/مواليد (\d{4})/) || [])[1] || "—";
-});
-
-/* =========================================================
-   Roles, users, session, persistence
-   ========================================================= */
-const STORE_KEY = "darb.academy.v1";
-
-const ROLES = {
-  admin: {
-    ar: "مدير", en: "Administrator",
-    screens: ["dash","students","groups","att","fees","msg","users","settings"],
-    perms: ["students.add","groups.add","att.edit","fees.view","fees.edit","export","users.manage"]
-  },
-  accountant: {
-    ar: "محاسب", en: "Accountant",
-    screens: ["dash","students","fees","msg"],
-    perms: ["fees.view","fees.edit","export"]
-  },
-  teacher: {
-    ar: "مدرّس", en: "Teacher",
-    screens: ["dash","students","groups","att","msg"],
-    perms: ["att.edit"]
-  }
-};
-
-const DEFAULT_USERS = [
-  { id:"u1", nameAr:"م. عمر عبد المقصود", nameEn:"Omar Abdel Maqsoud", username:"admin",      password:"admin123", role:"admin",      created:"2026-09-01" },
-  { id:"u2", nameAr:"أ. هدى عبد العال",   nameEn:"Hoda Abdel Aal",      username:"accountant", password:"acc123",   role:"accountant", created:"2026-09-03" },
-  { id:"u3", nameAr:"أ. محمد الشريف",     nameEn:"Mohamed El-Sherif",   username:"teacher",    password:"teach123", role:"teacher",    created:"2026-09-05" }
-];
-
-let USERS = DEFAULT_USERS.map(u => ({ ...u }));
-let REG = {};
-const Session = { user: null };
-
-function roleName(role){
-  const r = ROLES[role];
-  return r ? (I18n.lang === "ar" ? r.ar : r.en) : role;
-}
-function can(perm){
-  if (!Session.user) return false;
-  const r = ROLES[Session.user.role];
-  return !!(r && r.perms.indexOf(perm) >= 0);
-}
-function canScreen(id){
-  if (!Session.user) return false;
-  const r = ROLES[Session.user.role];
-  return !!(r && r.screens.indexOf(id) >= 0);
-}
-function firstAllowed(){
-  const r = Session.user ? ROLES[Session.user.role] : null;
-  const list = r ? r.screens : ["dash"];
-  return list.indexOf("dash") >= 0 ? "dash" : list[0];
-}
-
-/* ---------- attendance registers, keyed by date ---------- */
-function regFor(gid, date){
-  const key = date || App.attDate || iso(TODAY);
-  if (!REG[key]) REG[key] = {};
-  if (!REG[key][gid]) REG[key][gid] = { marks:{}, saved:false, savedAt:"" };
-  return REG[key][gid];
-}
-function regDay(key){ return REG[key] || {}; }
-
-function seedRegisters(){
-  const out = {};
-  for (let back = 6; back >= 1; back--){
-    const d = daysAgo(back), key = iso(d), wd = d.getDay();
-    out[key] = {};
-    GROUPS.forEach(g => {
-      if (g.days.indexOf(wd) === -1) return;
-      const marks = {};
-      STUDENTS.filter(s => s.groupId === g.id).forEach((s, i) => {
-        const base = attPct(s);
-        const x = Math.sin(i * 7.31 + back * 3.17 + g.id.charCodeAt(1) * 2.7) * 10000;
-        const r = Math.abs(x - Math.floor(x)) * 100;
-        marks[s.id] = r > base + 3 ? "a" : (r > base - 7 ? "l" : "p");
-      });
-      out[key][g.id] = { marks, saved:true, savedAt:"20:15" };
-    });
-  }
-  const tk = iso(TODAY);
-  out[tk] = {};
-  GROUPS.forEach(g => {
-    const marks = {};
-    STUDENTS.filter(s => s.groupId === g.id).forEach(s => {
-      marks[s.id] = PAT[STUDENTS.indexOf(s) % PAT.length];
-    });
-    out[tk][g.id] = { marks, saved:["G7","G5","G1"].indexOf(g.id) >= 0, savedAt:"18:40" };
-  });
-  return out;
-}
-
-/* ---------- persistence ---------- */
-const Store = {
-  available: true,
-  save(){
-    try {
-      const data = {
-        v: 1,
-        lang: I18n.lang,
-        route: App.route,
-        session: Session.user ? Session.user.username : null,
-        users: USERS,
-        students: STUDENTS,
-        groups: GROUPS,
-        payments: PAYMENTS.map(p => ({ ...p, when: (p.when instanceof Date) ? p.when.toISOString() : p.when })),
-        reg: REG,
-        attGroup: App.attGroup,
-        attDate: App.attDate,
-        msgStudent: App.msgStudent,
-        msgTemplate: App.msgTemplate,
-        type: App.type,
-        brand: App.brand
-      };
-      localStorage.setItem(STORE_KEY, JSON.stringify(data));
-      Store.available = true;
-    } catch (e) {
-      Store.available = false;
-    }
-  },
-  load(){
-    let raw = null;
-    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { Store.available = false; return false; }
-    if (!raw) return false;
-    let d = null;
-    try { d = JSON.parse(raw); } catch (e) { return false; }
-    if (!d || d.v !== 1) return false;
-    if (Array.isArray(d.students) && d.students.length){ STUDENTS.length = 0; d.students.forEach(s => STUDENTS.push(s)); }
-    if (Array.isArray(d.groups) && d.groups.length){ GROUPS.length = 0; d.groups.forEach(g => GROUPS.push(g)); }
-    if (Array.isArray(d.payments)){ PAYMENTS.length = 0; d.payments.forEach(p => PAYMENTS.push({ ...p, when: new Date(p.when) })); }
-    if (d.reg && typeof d.reg === "object" && Object.keys(d.reg).length) REG = d.reg;
-    if (Array.isArray(d.users) && d.users.length) USERS = d.users;
-    if (d.lang === "ar" || d.lang === "en") I18n.lang = d.lang;
-    if (d.route) App.route = d.route;
-    if (d.attGroup) App.attGroup = d.attGroup;
-    if (d.attDate) App.attDate = d.attDate;
-    if (d.msgStudent) App.msgStudent = d.msgStudent;
-    if (d.msgTemplate) App.msgTemplate = d.msgTemplate;
-    if (d.type === "edu" || d.type === "sport") App.type = d.type;
-    if (d.brand && typeof d.brand === "object") App.brand = { nameAr:"", nameEn:"", centreAr:"", centreEn:"", ...d.brand };
-    if (d.session){
-      const u = USERS.find(x => x.username === d.session);
-      if (u) Session.user = u;
-    }
-    return true;
-  },
-  reset(){
-    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-    location.reload();
-  },
-  firstRun: false,
-  init(){
-    const had = Store.load();
-    if (!had) Store.firstRun = true;
-    return had;
-  }
-};
-
-/* ---------- demo data / empty ---------- */
-const Demo = {
-  load(){
-    STUDENTS.length = 0;
-    SEED_STUDENTS.forEach(s => STUDENTS.push({ ...s, att: { ...s.att } }));
-    GROUPS.length = 0;
-    SEED_GROUPS.forEach(g => GROUPS.push({ ...g, days: g.days.slice() }));
-    PAYMENTS.length = 0;
-    SEED_PAYMENTS.forEach(p => PAYMENTS.push({ ...p, when: new Date(p.when) }));
-    REG = seedRegisters();
-    App.attGroup = GROUPS[0] ? GROUPS[0].id : "";
-    App.attDate = iso(TODAY);
-    App.msgStudent = STUDENTS[0] ? STUDENTS[0].id : "";
-    App.msgText = "";
-    Store.save();
-  },
-  clear(){
-    STUDENTS.length = 0;
-    GROUPS.length = 0;
-    PAYMENTS.length = 0;
-    REG = {};
-    App.attGroup = "";
-    App.msgStudent = "";
-    App.msgText = "";
-    Store.save();
-  },
-  isEmpty(){ return STUDENTS.length === 0 && GROUPS.length === 0; }
-};
-
-/* ---------- sign in / out ---------- */
-const Auth = {
-  render(){
-    const ar = I18n.lang === "ar";
-    const T = (a, b) => (ar ? a : b);
-    document.documentElement.dir = ar ? "rtl" : "ltr";
-    document.documentElement.lang = I18n.lang;
-    const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
-    set("#authName", T("درب", "Darb"));
-    set("#authTag", T("نظام إدارة الأكاديميات", "Academy management"));
-    set("#authCentre", brandCentre());
-    set("#authAcademy", brandName());
-    set("#authTitle", T("تسجيل الدخول", "Sign in"));
-    set("#authSub", T("ادخل ببيانات حسابك للمتابعة", "Use your account details to continue"));
-    set("#authUserLbl", T("اسم المستخدم", "Username"));
-    set("#authPassLbl", T("كلمة المرور", "Password"));
-    $("#authUser").placeholder = T("مثال: admin", "e.g. admin");
-    $("#authPass").placeholder = T("••••••••", "••••••••");
-    set("#authBtn", T("دخول", "Sign in"));
-    set("#authFoot", T("الإصدار 1.0", "Version 1.0"));
-    set("#authHintT", T("حسابات للتجربة", "Accounts to try"));
-    $$("#authSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
-    const err = $("#authErr");
-    if (err && err.dataset.keep !== "1") err.textContent = "";
-  },
-  setLang(l){
-    I18n.lang = l;
-    Auth.render();
-    Store.save();
-  },
-  show(){
-    Auth.render();
-    $("#auth").classList.remove("hide");
-    $("#authPass").value = "";
-    if (window.innerWidth > 760) setTimeout(() => { const u = $("#authUser"); if (u) u.focus(); }, 60);
-  },
-  hide(){ $("#auth").classList.add("hide"); },
-  submit(e){
-    if (e && e.preventDefault) e.preventDefault();
-    const u = ($("#authUser").value || "").trim().toLowerCase();
-    const p = ($("#authPass").value || "");
-    const err = $("#authErr");
-    const ar = I18n.lang === "ar";
-    if (!u || !p){
-      if (err){ err.dataset.keep = "1"; err.textContent = ar ? "أدخل اسم المستخدم وكلمة المرور" : "Enter your username and password"; }
-      return;
-    }
-    const found = USERS.find(x => x.username.toLowerCase() === u && x.password === p);
-    if (!found){
-      if (err){ err.dataset.keep = "1"; err.textContent = ar ? "اسم المستخدم أو كلمة المرور غير صحيحة" : "Wrong username or password"; }
-      return;
-    }
-    if (err){ err.dataset.keep = "0"; err.textContent = ""; }
-    Session.user = found;
-    Store.save();
-    Auth.hide();
-    App.renderAll();
-    App.go(canScreen(App.route) ? App.route : firstAllowed());
-    if (Store.firstRun){ Store.firstRun = false; UI.setupType(); }
-    App.toast((ar ? "أهلاً " : "Welcome, ") + (ar ? found.nameAr : found.nameEn));
-  },
-  fill(username){
-    $("#authUser").value = username;
-    $("#authPass").value = (USERS.find(x => x.username === username) || {}).password || "";
-    const err = $("#authErr"); if (err){ err.dataset.keep = "0"; err.textContent = ""; }
-    const btn = $("#authBtn");
-    if (btn){ btn.classList.add("ready"); if (window.innerWidth > 760) btn.focus(); }
-  },
-  logout(){
-    Session.user = null;
-    Store.save();
-    $("#authUser").value = "";
-    Auth.show();
-  }
-};
-
-/* =========================================================
-   Academy type — vocabulary layer (sports / education)
-   ========================================================= */
-const TYPE_KEY = { edu: "edu", sport: "sport" };
-
-const VOC = {
-  edu: {
-    ar: { group:"مجموعة", groups:"المجموعات", teacher:"مدرّس", subject:"مادة", session:"حصة",
-          sessions:"حصص", student:"طالب", students:"طلاب", room:"قاعة", grade:"الصف", training:"حصة" },
-    en: { group:"Group", groups:"Groups", teacher:"Teacher", subject:"Subject", session:"Session",
-          sessions:"Sessions", student:"Student", students:"Students", room:"Room", grade:"Grade", training:"Session" }
-  },
-  sport: {
-    ar: { group:"فريق", groups:"الفرق", teacher:"مدرب", subject:"رياضة", session:"حصة تدريب",
-          sessions:"حصص تدريب", student:"لاعب", students:"لاعبون", room:"ملعب", grade:"الفئة", training:"تدريب" },
-    en: { group:"Team", groups:"Teams", teacher:"Coach", subject:"Sport", session:"Training session",
-          sessions:"Training sessions", student:"Player", students:"Players", room:"Court", grade:"Age group", training:"Training" }
-  }
-};
-
-function V(k){
-  const t = VOC[App.type] || VOC.edu;
-  return (t[I18n.lang] && t[I18n.lang][k]) || VOC.edu[I18n.lang][k] || k;
-}
-
-/* data-aware accessors */
-function pick(g, sportKey, baseKey){
-  if (!g) return "—";
-  if (App.type === "sport"){ const v = L(g, sportKey); if (v) return v; }
-  return L(g, baseKey) || "—";
-}
-function gname(g){ return pick(g, "sportName", "name"); }
-function gteacher(g){ return pick(g, "coach", "teacher"); }
-function gsubject(g){ return pick(g, "sport", "subject"); }
-function gvenue(g){ return pick(g, "sportVenue", "room"); }
-
-/* grade wording: school grade or birth-year band */
-const AGE_AR = { "ثالثة ثانوي":"مواليد 2008", "ثانية ثانوي":"مواليد 2009", "ثالثة إعدادي":"مواليد 2010",
-  "ثانية إعدادي":"مواليد 2011", "IGCSE Y11":"مواليد 2008", "G11":"مواليد 2009" };
-const AGE_EN = { "ثالثة ثانوي":"Born 2008", "ثانية ثانوي":"Born 2009", "ثالثة إعدادي":"Born 2010",
-  "ثانية إعدادي":"Born 2011", "IGCSE Y11":"Born 2008", "G11":"Born 2009" };
-function sgrade(s){
-  if (!s) return "—";
-  if (App.type === "sport"){
-    const k = s.gradeAr;
-    return I18n.lang === "ar" ? (AGE_AR[k] || "—") : (AGE_EN[k] || "—");
-  }
-  return I18n.lang === "ar" ? s.gradeAr : s.gradeEn;
-}
-
-/* word-level vocabulary pass for literal interface strings */
-const VOC_MAP = {
-  ar: [
-    ["عدد الطلاب","عدد اللاعبين"],["طالب عليهم متأخرات","لاعبين عليهم متأخرات"],["طلاب عليهم متأخرات","لاعبين عليهم متأخرات"],
-    ["المجموعات","الفرق"],["مجموعات","فرق"],["المجموعة","الفريق"],["مجموعة","فريق"],
-    ["المعلم","المدرب"],["معلم","مدرب"],["المدرّس","المدرب"],["مدرّس","مدرب"],["مدرسون","مدربون"],
-    ["المواد","الرياضات"],["المادة","الرياضة"],["مادة","رياضة"],
-    ["حصة دراسية","حصة تدريب"],["حصص دراسية","حصص تدريب"],["الحصص","حصص التدريب"],["حصص","حصص تدريب"],["حصة","حصة تدريب"],
-    ["القاعات","الملاعب"],["قاعات","ملاعب"],["القاعة","الملعب"],["قاعة","ملعب"],
-    ["الطلاب","اللاعبون"],["طلاب","لاعبون"],["الطالب","اللاعب"],["طالب","لاعب"],["الطالبة","اللاعبة"],
-    ["الصف الدراسي","الفئة"],["الصف","الفئة"],["دراسي","تدريبي"],["دراسية","تدريبية"]
-  ],
-  en: [
-    ["Groups","Teams"],["groups","teams"],["Group","Team"],["group","team"],
-    ["Teachers","Coaches"],["teachers","coaches"],["Teacher","Coach"],["teacher","coach"],
-    ["Subjects","Sports"],["Subjects","Sports"],["Subject","Sport"],["subject","sport"],
-    ["Students","Players"],["students","players"],["Student","Player"],["student","player"],
-    ["Sessions","Training sessions"],["sessions","training sessions"],["Session","Training session"],["session","training session"],
-    ["Rooms","Courts"],["rooms","courts"],["Room","Court"],["room","court"],
-    ["Grade","Age group"],["grade","age group"],["Class","Squad"],["class","squad"]
-  ]
-};
-
-function vocabText(t){
-  if (App.type !== "sport" || !t) return t;
-  const map = VOC_MAP[I18n.lang] || VOC_MAP.ar;
-  let out = String(t);
-  const latin = I18n.lang === "en";
-  map.forEach(pair => {
-    if (out.indexOf(pair[0]) < 0) return;
-    if (latin){
-      const re = new RegExp("\\b" + pair[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g");
-      out = out.replace(re, pair[1]);
-    } else {
-      out = out.split(pair[0]).join(pair[1]);
-    }
-  });
-  return out;
-}
-
-function applyVocab(root){
-  if (App.type !== "sport") return;
-  const host = root || document.body;
-  const skip = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, SVG:1, PATH:1 };
-  const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {
-    acceptNode(n){
-      if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-      let p = n.parentNode;
-      while (p && p !== host){
-        if (skip[p.nodeName]) return NodeFilter.FILTER_REJECT;
-        if (p.hasAttribute && p.hasAttribute("data-novoc")) return NodeFilter.FILTER_REJECT;
-        p = p.parentNode;
-      }
-      return NodeFilter.FILTER_ACCEPT;
-    }
-  });
-  const nodes = [];
-  while (walk.nextNode()) nodes.push(walk.currentNode);
-  nodes.forEach(n => {
-    if (n.__voc) return;
-    const t = vocabText(n.nodeValue);
-    if (t !== n.nodeValue) n.nodeValue = t;
-    n.__voc = 1;
-  });
-}
-
-/* =========================================================
-   Helpers + shell rendering + dashboard + students
-   ========================================================= */
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-
-function brandName(){
-  const b = App.brand || {};
-  const v = I18n.lang === "ar" ? b.nameAr : b.nameEn;
-  return (v && v.trim()) || I18n.d.academy;
-}
-function brandCentre(){
-  const b = App.brand || {};
-  const v = I18n.lang === "ar" ? b.centreAr : b.centreEn;
-  return (v && v.trim()) || I18n.d.brandTag;
-}
-function L(obj, base){ return I18n.lang === "ar" ? obj[base + "Ar"] : obj[base + "En"]; }
-function money(n){ const v = Number(n||0).toLocaleString("en-US"); return I18n.lang === "ar" ? v + " ج.م" : "EGP " + v; }
-function moneyShort(n){ return Number(n||0).toLocaleString("en-US"); }
-function fmtDate(d, withDay){
-  const dt = (d instanceof Date) ? d : new Date(d + "T00:00:00");
+const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const T2 = (ar, en) => (I18n.lang === "ar" ? ar : en);
+function L(obj, base){ return I18n.lang === "ar" ? (obj[base + "Ar"] || "") : (obj[base + "En"] || obj[base + "Ar"] || ""); }
+function money(n){ const v = Number(n || 0).toLocaleString("en-US"); return I18n.lang === "ar" ? v + " ج.م" : "EGP " + v; }
+function fmtDate(d){
+  if (!d) return "—";
+  const dt = new Date(d + "T00:00:00");
+  if (isNaN(dt)) return "—";
   const D = I18n.d;
-  if (I18n.lang === "ar") return (withDay ? D.days[dt.getDay()] + " " : "") + dt.getDate() + " " + D.months[dt.getMonth()] + " " + dt.getFullYear();
-  return (withDay ? D.daysShort[dt.getDay()] + ", " : "") + dt.getDate() + " " + D.months[dt.getMonth()].slice(0,3) + " " + dt.getFullYear();
+  return I18n.lang === "ar"
+    ? dt.getDate() + " " + D.months[dt.getMonth()] + " " + dt.getFullYear()
+    : dt.getDate() + " " + D.months[dt.getMonth()].slice(0,3) + " " + dt.getFullYear();
 }
-function fmtTime(t){
-  const [h, m] = t.split(":").map(Number);
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  const ap = h < 12 ? I18n.d.am : I18n.d.pm;
-  return h12 + ":" + String(m).padStart(2,"0") + " " + ap;
-}
-function grp(id){ return GROUPS.find(g => g.id === id); }
-function studentById(id){ return STUDENTS.find(s => s.id === id); }
-function attPct(s){ const t = s.att.p + s.att.a + s.att.l; return t ? Math.round((s.att.p + s.att.l) / t * 100) : 0; }
-function balance(s){ return Math.max(0, s.fee - s.paid); }
-function feeState(s){ const b = balance(s); return b === 0 ? "paid" : (s.paid > 0 ? "partial" : "unpaid"); }
-function initials(s){
-  const parts = (I18n.lang === "ar" ? s.nameAr : s.nameEn).split(" ").filter(Boolean);
-  return (parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : "");
-}
-function ava(s, cls){
-  return `<div class="ava ${cls||""}" style="background:hsl(${s.hue} 42% 90%);color:hsl(${s.hue} 55% 28%)">${esc(initials(s))}</div>`;
-}
-function statusPill(s){
-  const st = feeState(s), D = I18n.d.fees;
-  if (st === "paid") return `<span class="pill p-green"><i></i>${D.paidUp}</span>`;
-  if (st === "partial") return `<span class="pill p-amber"><i></i>${D.partial}</span>`;
-  return `<span class="pill p-red"><i></i>${D.unpaid}</span>`;
-}
-function attPill(p){
-  const cls = p >= 90 ? "p-green" : p >= 80 ? "p-amber" : "p-red";
-  return `<span class="pill ${cls}"><i></i>${p}%</span>`;
-}
+function todayISO(){ const d = new Date(); const p = n => String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
 
-function emptyState(title, sub, cta, action, icon){
-  return `<div class="empty-state">
-    <div class="es-ic">${icon || IC.students}</div>
-    <div class="es-t">${title}</div>
-    <div class="es-s">${sub}</div>
-    ${cta ? `<button class="btn btn-p" onclick="${action}">${IC.plus}${cta}</button>` : ""}
-  </div>`;
-}
-
-function sessionsToday(){
-  const wd = TODAY.getDay();
-  const seen = {}, out = [];
-  SESSIONS.forEach(s => {
-    const g = grp(s.groupId);
-    if (!g || seen[g.id]) return;
-    seen[g.id] = 1;
-    out.push({ groupId: g.id, time: g.time, status: s.status });
-  });
-  GROUPS.forEach(g => {
-    if (seen[g.id]) return;
-    if (g.days && g.days.indexOf(wd) >= 0) out.push({ groupId: g.id, time: g.time, status: "next" });
-  });
-  return out.sort((a, b) => String(a.time).localeCompare(String(b.time)));
-}
-
-/* ---------- icons ---------- */
 const IC = {
   dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
   students:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.2"/><path d="M22 19v-1a4 4 0 0 0-3-3.8"/><path d="M16.5 4.2a3.2 3.2 0 0 1 0 6"/></svg>',
@@ -1738,66 +1218,429 @@ const IC = {
   att:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M8 3v3M16 3v3M3 9.5h18"/><path d="m8.5 14.5 2 2 4-4.5"/></svg>',
   fees:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 14.5h3"/></svg>',
   msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8 8 0 0 1-11.6 7.2L4 20.5l1.8-4.7A8 8 0 1 1 20.5 11.5z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
-  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.5 9.8c-.5-1-1.4-1.5-2.5-1.5-1.4 0-2.3.7-2.3 1.8 0 2.6 5 1.4 5 3.9 0 1.1-1 1.9-2.6 1.9-1.3 0-2.3-.6-2.8-1.6"/></svg>',
-  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
-  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 3 19.5h18z"/><path d="M12 10v4M12 17.2v.2"/></svg>',
-  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 6.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1.5"/></svg>',
-  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4 16.5z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
-  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 3 19.5h18z"/><path d="M12 10v4M12 17.2v.2"/></svg>'
 };
 
-/* ---------- shell ---------- */
+/* ---------- roles (mirror of the database rules) ---------- */
+const ROLES = {
+  admin:      { ar:"مدير",   en:"Administrator", screens:["dash","students","groups","att","fees","msg","users","settings"],
+                perms:["students.add","groups.add","att.edit","fees.view","fees.edit","export","users.manage"] },
+  accountant: { ar:"محاسب",  en:"Accountant",    screens:["dash","students","fees","msg"],
+                perms:["fees.view","fees.edit","export"] },
+  teacher:    { ar:"مدرّس",  en:"Teacher",       screens:["dash","students","groups","att","msg"],
+                perms:["att.edit"] }
+};
+function can(p){ const r = S.profile && ROLES[S.profile.role]; return !!(r && r.perms.indexOf(p) >= 0); }
+function canScreen(id){ const r = S.profile && ROLES[S.profile.role]; return !!(r && r.screens.indexOf(id) >= 0); }
+function roleName(role){ const r = ROLES[role]; return r ? (I18n.lang === "ar" ? r.ar : r.en) : role; }
+
+/* ---------- app state ---------- */
+const S = {
+  profile: null, academy: null,
+  students: [], groups: [], staff: [],
+  route: "dash", query: "", groupFilter: "all", academies: [],
+  busy: false, online: true
+};
+
 const NAV = [
-  { id:"dash", key:"nav.dash", icon:IC.dash, screen:"s-dash" },
-  { id:"students", key:"nav.students", icon:IC.students, screen:"s-students" },
-  { id:"groups", key:"nav.groups", icon:IC.groups, screen:"s-groups" },
-  { id:"att", key:"nav.att", icon:IC.att, screen:"s-att", badge:true },
-  { id:"fees", key:"nav.fees", icon:IC.fees, screen:"s-fees" },
-  { id:"msg", key:"nav.msg", icon:IC.msg, screen:"s-msg" },
-  { id:"users", key:"nav.users", icon:IC.users, screen:"s-users" },
-  { id:"settings", key:"nav.settings", icon:IC.gear, screen:"s-settings" }
+  { id:"dash",     icon:IC.dash,     soon:false },
+  { id:"students", icon:IC.students, soon:false },
+  { id:"groups",   icon:IC.groups,   soon:false },
+  { id:"att",      icon:IC.att,      soon:true },
+  { id:"fees",     icon:IC.fees,     soon:true },
+  { id:"msg",      icon:IC.msg,      soon:true },
+  { id:"users",    icon:IC.users,    soon:false },
+  { id:"settings", icon:IC.gear,     soon:true }
 ];
 
-const App = {
-  route: "dash",
-  studentQuery: "",
-  studentFilter: "all",
-  feeFilter: "all",
-  attGroup: "",
-  msgStudent: "",
-  msgTemplate: "fees",
-  msgText: "",
-  attDate: iso(TODAY),
-  type: "edu",
-  brand: { nameAr:"", nameEn:"", centreAr:"", centreEn:"" },
+/* ---------- data layer ---------- */
+const DB = {
+  async loadAll(){
+    const aid = S.profile.academy_id;
+    const [st, gr] = await Promise.all([
+      sb.from("students").select("id,name_ar,name_en,parent_ar,parent_en,phone,grade_ar,group_id,fee,female,joined_on,created_at")
+        .eq("academy_id", aid).order("created_at", { ascending: false }),
+      sb.from("groups").select("id,code,name_ar,name_en,subject_ar,subject_en,sport_ar,sport_en,coach_ar,coach_en,fee,capacity,days,starts_at,birth_year")
+        .eq("academy_id", aid).order("name_ar", { ascending: true })
+    ]);
+    if (st.error) throw st.error;
+    if (gr.error) throw gr.error;
+    S.students = st.data || [];
+    S.groups = gr.data || [];
+    if (can("users.manage")){
+      const pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at")
+        .eq("academy_id", aid).order("created_at", { ascending: true });
+      if (pr.error) throw pr.error;
+      S.staff = pr.data || [];
+    } else {
+      S.staff = [];
+    }
+  },
+  async addStudent(row){
+    const payload = { ...row, academy_id: S.profile.academy_id };
+    const { data, error } = await sb.from("students").insert(payload).select().single();
+    if (error) throw error;
+    S.students.unshift(data);
+    return data;
+  },
+  async updateStudent(id, patch){
+    const { data, error } = await sb.from("students").update(patch)
+      .eq("id", id).eq("academy_id", S.profile.academy_id).select().single();
+    if (error) throw error;
+    const i = S.students.findIndex(s => s.id === id);
+    if (i >= 0) S.students[i] = data;
+    return data;
+  },
+  async deleteStudent(id){
+    const { error } = await sb.from("students").delete()
+      .eq("id", id).eq("academy_id", S.profile.academy_id);
+    if (error) throw error;
+    S.students = S.students.filter(s => s.id !== id);
+  },
+  async addStaff({ username, password, role, nameAr, nameEn }){
+    const email = (S.academy.slug || "academy") + "." + username + DOMAIN;
+    const { data, error } = await sbStaff.auth.signUp({ email, password });
+    if (error) throw error;
+    const uid = data && data.user && data.user.id;
+    if (!uid) throw new Error("no-user-id");
+    const { error: e2 } = await sb.from("profiles").insert({
+      id: uid, academy_id: S.profile.academy_id, username,
+      name_ar: nameAr || username, name_en: nameEn || nameAr || username, role
+    });
+    if (e2){
+      if (/duplicate key/i.test(e2.message)) throw new Error("username-taken");
+      if (/row-level security|permission denied/i.test(e2.message)) throw new Error("need-policy");
+      throw e2;
+    }
+    const pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at")
+      .eq("academy_id", S.profile.academy_id).order("created_at", { ascending: true });
+    if (!pr.error) S.staff = pr.data || [];
+  }
+};
 
-  renderShell(){
+/* ---------- helpers ---------- */
+function errText(e){
+  const m = (e && (e.message || e.error_description || e.error)) || String(e || "");
+  if (/invalid login credentials|invalid_grant/i.test(m)) return T2("اسم المستخدم أو كلمة المرور غير صحيحة","Wrong username or password");
+  if (/already registered|already been registered|user already exists/i.test(m)) return T2("اسم المستخدم مستعمل بالفعل","That username is already taken");
+  if (/password should be at least|Password should contain/i.test(m)) return T2("كلمة المرور قصيرة — ٦ أحرف على الأقل","Password too short — at least 6 characters");
+  if (/rate limit|too many/i.test(m)) return T2("محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى","Too many attempts — wait a moment and try again");
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return T2("تعذر الاتصال بالخادم — تحقق من الإنترنت","Cannot reach the server — check the internet");
+  if (/row-level security|permission denied/i.test(m)) return T2("ليس لديك صلاحية لهذا الإجراء","You do not have permission for this action");
+  if (/duplicate key/i.test(m)) return T2("هذا السجل موجود بالفعل","That record already exists");
+  if (m === "need-policy") return T2("قاعدة البيانات تحتاج سياسة إضافة موظفين (انظر التقرير)","The database still needs the staff-insert policy (see report)");
+  if (m === "username-taken") return T2("اسم المستخدم مستعمل بالفعل","That username is already taken");
+  return m || T2("حدث خطأ غير متوقع","Something went wrong");
+}
+function toast(msg, kind){
+  const t = document.createElement("div");
+  t.className = "toast" + (kind === "err" ? " toast-err" : "");
+  t.innerHTML = (kind === "err" ? IC.alert : IC.check) + `<span>${esc(msg)}</span>`;
+  $("#toasts").appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .25s"; }, 2600);
+  setTimeout(() => t.remove(), 2950);
+}
+function busy(btn, on, label){
+  if (!btn) return;
+  if (on){ btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = label || "…"; }
+  else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+}
+
+/* =========================================================
+   Auth, shell rendering, boot
+   ========================================================= */
+const UI = {
+  openNav(){ $("#side").classList.add("open"); $("#scrim").classList.add("on"); },
+  closeNav(){ $("#side").classList.remove("open"); $("#scrim").classList.remove("on"); },
+  openModal(html){ $("#modal").innerHTML = html; $("#overlay").classList.add("on"); },
+  closeModal(){ $("#overlay").classList.remove("on"); $("#modal").innerHTML = ""; }
+};
+
+const Auth = {
+  setupType: "edu",
+  lockedSlug: "",        // set when the page is opened through ?a=<slug>
+  lockedAcademy: null,
+
+  labels(){
+    const ar = I18n.lang === "ar";
+    const set = (id, txt) => { const el = $("#" + id); if (el) el.textContent = txt; };
+    set("authName", T2("درب", "Darb"));
+    set("authTag", T2("نظام إدارة الأكاديميات", "Academy management"));
+    set("loginTitle", T2("تسجيل الدخول", "Sign in"));
+    set("loginSub", this.lockedSlug
+      ? T2("ادخل باسم المستخدم وكلمة المرور الخاصة بالأكاديمية", "Sign in with your academy username and password")
+      : T2("اختر الأكاديمية ثم ادخل باسم المستخدم وكلمة المرور", "Choose your academy, then sign in with your username and password"));
+    const lockedEl = $("#lockedAcademy");
+    if (lockedEl && this.lockedAcademy){
+      lockedEl.classList.remove("hide");
+      lockedEl.textContent = (ar ? (this.lockedAcademy.name_ar || this.lockedAcademy.name_en)
+                                 : (this.lockedAcademy.name_en || this.lockedAcademy.name_ar));
+    }
+    set("lblAcademy", T2("الأكاديمية / السنتر", "Academy or centre"));
+    set("lblSlug", T2("الرابط المختصر للأكاديمية", "Academy short link"));
+    set("slugHint", T2("يُستخدم في تسجيل الدخول ولا يتغير بعد الإنشاء", "Used for sign-in; it cannot change after creation"));
+    set("lblUser", T2("اسم المستخدم", "Username"));
+    set("lblPass", T2("كلمة المرور", "Password"));
+    set("loginBtn", T2("دخول", "Sign in"));
+    set("authFoot", T2("الإصدار 1.3 · متصل بقاعدة البيانات", "Version 1.3 · connected to the database"));
+    set("toSetup", T2("أول مرة؟ إعداد الأكاديمية", "First time? Set up your academy"));
+    set("setupBrand", T2("درب", "Darb"));
+    set("setupTag", T2("إعداد الأكاديمية", "Academy setup"));
+    set("setupTitle", T2("إعداد الأكاديمية", "Set up your academy"));
+    set("setupSub", T2("اسم الأكاديمية وحساب المدير — خطوة واحدة فقط", "Academy name and the owner account — one step"));
+    set("lblAcAr", T2("اسم الأكاديمية بالعربية", "Academy name in Arabic"));
+    set("lblAcEn", T2("الاسم بالإنجليزية", "Name in English"));
+    set("lblType", T2("نوع الأكاديمية", "Academy type"));
+    set("lblOwner", T2("اسمك", "Your name"));
+    set("lblUser2", T2("اسم المستخدم للمدير", "Admin username"));
+    set("lblPass2", T2("كلمة المرور", "Password"));
+    set("setupBtn", T2("إنشاء الأكاديمية", "Create the academy"));
+    set("setupFoot", T2("الإصدار 1.3", "Version 1.3"));
+    const u = $("#loginUser"), p = $("#loginPass"), su = $("#setUser"), sp = $("#setPass");
+    if (u) u.placeholder = T2("مثال: omar", "e.g. omar");
+    if (p) p.placeholder = "••••••••";
+    if (su) su.placeholder = T2("مثال: omar", "e.g. omar");
+    if (sp) sp.placeholder = T2("٦ أحرف على الأقل", "at least 6 characters");
+    const ac = $("#setAcAr"), ae = $("#setAcEn"), ow = $("#setOwner");
+    if (ac) ac.placeholder = T2("أكاديمية النخبة", "Elite Academy");
+    if (ae) ae.placeholder = "Elite Academy";
+    if (ow) ow.placeholder = T2("م. عمر عبد المقصود", "Omar Abdel Maqsoud");
+    $$("#authSwitch button, #setupSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
+    document.documentElement.dir = ar ? "rtl" : "ltr";
+    document.documentElement.lang = I18n.lang;
+  },
+
+  slugFromUrl(){
+    try {
+      const p = new URLSearchParams(location.search);
+      const q = (p.get("a") || "").trim().toLowerCase();
+      if (q) return q;
+      const h = (location.hash || "").replace(/^#/, "");
+      const m = h.match(/^a[=/]([a-z0-9-]+)$/);
+      return m ? m[1] : "";
+    } catch (e) { return ""; }
+  },
+
+  async resolveLocked(){
+    const slug = this.slugFromUrl();
+    if (!slug) return false;
+    this.lockedSlug = slug;
+    try {
+      const { data, error } = await sb.rpc("public_academy", { p_slug: slug });
+      if (!error && Array.isArray(data) && data.length){
+        this.lockedAcademy = data[0];
+        return true;
+      }
+      if (!error) this.lockedAcademy = null;
+    } catch (e) { this.lockedAcademy = null; }
+    return false;
+  },
+
+  async loadAcademies(){
+    let list = [];
+    if (this.lockedAcademy){
+      const sel0 = $("#loginAcademy"), inp0 = $("#loginSlug"), row = $("#setupHintRow");
+      if (sel0) sel0.classList.add("hide");
+      if (inp0) inp0.classList.add("hide");
+      if (row) row.classList.add("hide");
+      const locked = $("#lockedAcademy");
+      if (locked){
+        locked.classList.remove("hide");
+        locked.textContent = (I18n.lang === "ar" ? (this.lockedAcademy.name_ar || this.lockedAcademy.name_en)
+                                                  : (this.lockedAcademy.name_en || this.lockedAcademy.name_ar)) || this.lockedSlug;
+      }
+      return list;   // never fetch the other academies for a linked visitor
+    }
+    try {
+      const { data, error } = await sb.rpc("public_academies");
+      if (!error && Array.isArray(data)) list = data;
+    } catch (e) { list = []; }
+    S.academies = list;
+    if (this.lockedAcademy){
+      const sel0 = $("#loginAcademy"), inp0 = $("#loginSlug"), row = $("#setupHintRow");
+      if (sel0) sel0.classList.add("hide");
+      if (inp0) inp0.classList.add("hide");
+      if (row) row.classList.add("hide");
+      const locked = $("#lockedAcademy");
+      if (locked){
+        locked.classList.remove("hide");
+        locked.textContent = (I18n.lang === "ar" ? (this.lockedAcademy.name_ar || this.lockedAcademy.name_en)
+                                                  : (this.lockedAcademy.name_en || this.lockedAcademy.name_ar)) || this.lockedSlug;
+      }
+      return list;
+    }
+    const sel = $("#loginAcademy"), inp = $("#loginSlug");
+    if (!sel || !inp) return list;
+    if (list.length){
+      sel.classList.remove("hide"); inp.classList.add("hide");
+      sel.innerHTML = list.map(a => `<option value="${esc(a.slug)}">${esc(I18n.lang === "ar" ? (a.name_ar || a.name_en) : (a.name_en || a.name_ar))} — ${esc(a.slug)}</option>`).join("");
+      if (list.length === 1) sel.selectedIndex = 0;
+    } else {
+      sel.classList.add("hide"); inp.classList.remove("hide");
+    }
+    return list;
+  },
+
+  suggestSlug(){
+    if (this.slugTouched) return;
+    const en = ($("#setAcEn").value || "").trim();
+    const ar = ($("#setAcAr").value || "").trim();
+    const src = en || ar;
+    const slug = src.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+    const el = $("#setSlug");
+    if (el) el.value = slug.replace(/^-+|-+$/g, "");
+  },
+
+  showLogin(){
+    this.labels();
+    $("#loginCard").classList.remove("hide");
+    $("#setupCard").classList.add("hide");
+    $("#auth").classList.remove("hide");
+    const err = $("#loginErr"); if (err) err.textContent = "";
+  },
+  showSetup(){
+    this.labels();
+    $("#loginCard").classList.add("hide");
+    $("#setupCard").classList.remove("hide");
+    $("#auth").classList.remove("hide");
+    const err = $("#setupErr"); if (err) err.textContent = "";
+  },
+  hide(){ $("#auth").classList.add("hide"); },
+  pickType(t){
+    this.setupType = t;
+    $$("#setupCard .type-card").forEach(c => c.classList.toggle("on", c.dataset.type === t));
+  },
+
+  async submitLogin(e){
+    if (e) e.preventDefault();
+    const u = ($("#loginUser").value || "").trim().toLowerCase();
+    const p = $("#loginPass").value || "";
+    const err = $("#loginErr"), btn = $("#loginBtn");
+    const sel = $("#loginAcademy"), slugInput = $("#loginSlug");
+    const slug = (this.lockedSlug || (S.academies.length ? (sel.value || "") : (slugInput.value || ""))).trim().toLowerCase();
+    err.textContent = "";
+    if (!slug){ err.textContent = T2("اختر الأكاديمية أولاً", "Choose your academy first"); return; }
+    if (!u || !p){ err.textContent = T2("أدخل اسم المستخدم وكلمة المرور", "Enter your username and password"); return; }
+    if (!/^[a-z0-9._-]{3,}$/.test(u)){ err.textContent = T2("اسم المستخدم غير صالح", "That username is not valid"); return; }
+    busy(btn, true, T2("جارٍ الدخول…", "Signing in…"));
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email: slug + "." + u + DOMAIN, password: p });
+      if (error) throw error;
+      await App.startSession(data.user.id);
+    } catch (ex) {
+      err.textContent = errText(ex);
+    } finally {
+      busy(btn, false);
+    }
+  },
+
+  async submitSetup(e){
+    if (e) e.preventDefault();
+    const acAr = ($("#setAcAr").value || "").trim();
+    const acEn = ($("#setAcEn").value || "").trim();
+    const owner = ($("#setOwner").value || "").trim();
+    const u = ($("#setUser").value || "").trim().toLowerCase();
+    const p = $("#setPass").value || "";
+    const slug = ($("#setSlug").value || "").trim().toLowerCase();
+    const err = $("#setupErr"), btn = $("#setupBtn");
+    err.textContent = "";
+    if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)){
+      err.textContent = T2("الرابط المختصر: حروف إنجليزية وأرقام وشرطات، من ٣ إلى ٤٠ حرفاً، ولا يبدأ أو ينتهي بشرطة",
+                           "Short link: lowercase letters, digits and dashes, 3–40 characters, no dash at either end");
+      return;
+    }
+    if (!acAr){ err.textContent = T2("أدخل اسم الأكاديمية", "Enter the academy name"); return; }
+    if (!/^[a-z0-9._-]{3,}$/.test(u)){ err.textContent = T2("اسم المستخدم: حروف إنجليزية وأرقام، ٣ أحرف على الأقل", "Username: letters and digits, at least 3"); return; }
+    if (p.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل", "Password must be at least 6 characters"); return; }
+    busy(btn, true, T2("جارٍ الإنشاء…", "Creating…"));
+    try {
+      const { data, error } = await sb.auth.signUp({ email: slug + "." + u + DOMAIN, password: p });
+      if (error) throw error;
+      if (!data.user) throw new Error(T2("تعذر إنشاء الحساب", "Could not create the account"));
+      const { error: e2 } = await sb.rpc("bootstrap_academy", {
+        p_name_ar: acAr, p_name_en: acEn || acAr,
+        p_centre_ar: T2("إدارة الأكاديمية", "Academy Suite"), p_centre_en: "Academy Suite",
+        p_type: this.setupType, p_slug: slug, p_username: u,
+        p_full_ar: owner || u, p_full_en: owner || u
+      });
+      if (e2) throw e2;
+      await App.startSession(data.user.id);
+      toast(T2("تم إنشاء الأكاديمية", "Academy created"));
+    } catch (ex) {
+      err.textContent = errText(ex);
+      try { await sb.auth.signOut(); } catch (e) {}
+    } finally {
+      busy(btn, false);
+    }
+  },
+
+  async logout(){
+    try { await sb.auth.signOut(); } catch (e) {}
+    S.profile = null; S.academy = null; S.students = []; S.groups = []; S.staff = [];
+    $("#app").style.display = "none";
+    this.showLogin();
+  }
+};
+
+const App = {
+  async startSession(uid){
+    const { data, error } = await sb.from("profiles")
+      .select("id,academy_id,username,name_ar,name_en,role").eq("id", uid).maybeSingle();
+    if (error) throw error;
+    if (!data){
+      throw new Error(T2("هذا الحساب غير مرتبط بأكاديمية. أكمل الإعداد أولاً.",
+                         "This account is not linked to an academy yet. Finish the setup first."));
+    }
+    S.profile = data;
+    const { data: ac, error: e2 } = await sb.from("academies")
+      .select("id,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", data.academy_id).maybeSingle();
+    if (e2) throw e2;
+    S.academy = ac || { name_ar:"—", name_en:"—", type:"edu" };
+    await DB.loadAll();
+    Auth.hide();
+    $("#app").style.display = "";
+    App.renderAll();
+    App.go(canScreen(S.route) ? S.route : "dash");
+  },
+
+  academyName(){
+    const a = S.academy || {};
+    return (I18n.lang === "ar" ? a.name_ar : a.name_en) || a.name_ar || T2("أكاديميتك", "Your academy");
+  },
+  centreName(){
+    const a = S.academy || {};
+    return (I18n.lang === "ar" ? a.centre_ar : a.centre_en) || T2("إدارة الأكاديمية", "Academy Suite");
+  },
+
+  setLang(l){
+    if (I18n.lang === l) return;
+    I18n.lang = l;
+    if (S.profile) App.renderAll(); else Auth.labels();
+  },
+
+  renderAll(){
     const D = I18n.d;
     document.documentElement.dir = D.dir;
     document.documentElement.lang = I18n.lang;
-    $("[data-brand=name]").textContent = D.brandName;
-    $("[data-brand=tag]").textContent = brandCentre();
-    $("#orgName").textContent = brandName();
-    $("#orgMeta").textContent = D.plan + " · " + STUDENTS.length + " " + D.common.students;
+    $("#brandSub").textContent = App.centreName();
+    $("#orgName").textContent = App.academyName();
+    $("#orgMeta").textContent = T2("الخطة الشهرية", "Monthly plan") + " · " + S.students.length + " " + T2("طالب","students");
     $("#orgAv").textContent = I18n.lang === "ar" ? "ن" : "EA";
-
-    const me = Session.user || { nameAr:"", nameEn:"", role:"admin" };
-    const meName = I18n.lang === "ar" ? me.nameAr : me.nameEn;
-    const bits = meName.replace(/^(م\.|أ\.|د\.)\s*/, "").split(" ").filter(Boolean);
-    const ini = ((bits[0] || "")[0] || "") + ((bits[1] || "")[0] || "");
-    if ($("#suAv")) $("#suAv").textContent = ini;
-    if ($("#suName")) $("#suName").textContent = meName;
-    if ($("#suRole")) $("#suRole").textContent = roleName(me.role);
-    if ($("#meAv")) $("#meAv").textContent = ini;
-    if ($("#suOut")) $("#suOut").title = D.signOut;
-    if ($("#sideVer")) $("#sideVer").textContent = D.version + " · " + brandName();
-
-    $("#globalSearch").placeholder = I18n.t("students.searchPh");
+    const name = I18n.lang === "ar" ? (S.profile.name_ar || S.profile.username) : (S.profile.name_en || S.profile.name_ar || S.profile.username);
+    const bits = String(name).replace(/^(م\.|أ\.|د\.)\s*/, "").split(" ").filter(Boolean);
+    const ini = ((bits[0]||"")[0]||"") + ((bits[1]||"")[0]||"");
+    $("#suAv").textContent = ini; $("#suName").textContent = name;
+    $("#suRole").textContent = roleName(S.profile.role);
+    $("#meAv").textContent = ini;
+    $("#sideVer").textContent = T2("الإصدار ","Version ") + VERSION + " · " + App.academyName();
     $$("#langSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
 
     const visible = NAV.filter(n => canScreen(n.id));
@@ -1806,92 +1649,89 @@ const App = {
       visible.slice(0,1).map(navItem).join("") +
       `<div class="nav-label">${D.navSection2}</div>` +
       visible.slice(1).map(navItem).join("");
+    NAV.forEach(n => App.renderScreen(n.id));
   },
 
   go(id){
-    if (!canScreen(id)){
-      App.toast(I18n.d.noAccess);
-      id = firstAllowed();
-    }
-    App.route = id;
+    if (!canScreen(id)){ toast(T2("لا تملك صلاحية الوصول إلى هذه الشاشة","You do not have access to this screen"), "err"); id = "dash"; }
+    S.route = id;
     const n = NAV.find(x => x.id === id);
     $$(".screen").forEach(s => s.classList.remove("on"));
-    const el = document.getElementById(n.screen);
+    const el = document.getElementById("s-" + n.id);
     if (el) el.classList.add("on");
     $$("#nav .nav-item").forEach(b => b.classList.toggle("on", b.dataset.id === id));
-    const p = I18n.d.page[id];
+    const p = I18n.d.page[id] || ["", ""];
     $("#pageTitle").textContent = p[0];
     $("#pageSub").textContent = p[1];
     UI.closeNav();
-    try { history.replaceState(null, "", "#" + (I18n.lang === "en" ? "en/" : "ar/") + id); } catch(e){}
     window.scrollTo({ top: 0, behavior: "instant" });
-    App.renderScreen(id);
-    applyVocab(document.body);
-    Store.save();
-  },
-
-  renderAll(){
-    App.renderShell();
-    if (App.type) document.documentElement.dataset.academy = App.type;
-    NAV.forEach(n => App.renderScreen(n.id));
-    App.go(App.route);
   },
 
   renderScreen(id){
-    if (!canScreen(id)) return;
     if (id === "dash") R.dash();
-    if (id === "students") R.students();
-    if (id === "groups") R.groups();
-    if (id === "att") R.att();
-    if (id === "fees") R.fees();
-    if (id === "msg") R.msg();
-    if (id === "users") R.users();
-    if (id === "settings") R.settings();
-  },
-
-  globalSearch(v){
-    if (!canScreen("students")) return;
-    App.studentQuery = v;
-    if (App.route !== "students") App.go("students");
-    else R.students();
-  },
-
-  setType(t){
-    App.type = t;
-    Store.save();
-    App.renderAll();
-    App.toast(T2("تم تغيير نوع الأكاديمية","Academy type changed"));
-  },
-
-  toast(msg){
-    const t = document.createElement("div");
-    t.className = "toast";
-    t.innerHTML = IC.check + `<span>${esc(msg)}</span>`;
-    $("#toasts").appendChild(t);
-    setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .25s"; }, 2200);
-    setTimeout(() => t.remove(), 2550);
+    else if (id === "students") R.students();
+    else if (id === "groups") R.groups();
+    else if (id === "users") R.users();
+    else R.soon(id);
   }
 };
 
-function attBadge(){
-  const k = iso(TODAY);
-  return sessionsToday().filter(s => { const r = REG[k] && REG[k][s.groupId]; return !(r && r.saved); }).length;
-}
 function navItem(n){
-  const nb = n.badge ? attBadge() : 0;
-  const badge = nb > 0 ? `<span class="nav-badge">${nb}</span>` : "";
-  return `<button class="nav-item ${App.route===n.id?"on":""}" data-id="${n.id}" onclick="App.go('${n.id}')">
-    ${n.icon}<span>${I18n.t(n.key)}</span>${badge}</button>`;
+  const D = I18n.d;
+  const label = D.nav[n.id] || n.id;
+  const soon = n.soon ? `<span class="soon">${T2("قريباً","soon")}</span>` : "";
+  return `<button class="nav-item ${S.route===n.id?"on":""}" data-id="${n.id}" onclick="App.go('${n.id}')">
+    ${n.icon}<span>${esc(label)}</span>${soon}</button>`;
 }
+
+/* ---------- boot ---------- */
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!window.supabase){
+    Auth.labels();
+    $("#loginErr").textContent = T2("تعذر تحميل مكتبة الاتصال — تحقق من الإنترنت ثم أعد تحميل الصفحة.",
+                                     "Could not load the connection library — check the internet and reload.");
+    $("#loginBtn").disabled = true;
+    return;
+  }
+  sb = window.supabase.createClient(SB_URL, SB_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "darb-sb-auth" }
+  });
+  sbStaff = window.supabase.createClient(SB_URL, SB_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+
+  Auth.labels();
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data && data.session && data.session.user){
+      try { await App.startSession(data.session.user.id); return; }
+      catch (e){ await sb.auth.signOut(); }
+    }
+    const lockedOk = await Auth.resolveLocked();
+    if (Auth.lockedSlug && !lockedOk){
+      Auth.showLogin();
+      const err = $("#loginErr");
+      if (err) err.textContent = T2("هذا الرابط لا يطابق أي أكاديمية. تحقق من الرابط أو اطلب من مدير الأكاديمية الرابط الصحيح.",
+                                    "This link does not match any academy. Check the link, or ask your admin for the right one.");
+      const b2 = $("#loginBtn"); if (b2) b2.disabled = true;
+      const u2 = $("#loginUser"); if (u2) u2.disabled = true;
+      const p2 = $("#loginPass"); if (p2) p2.disabled = true;
+      return;
+    }
+    const list = await Auth.loadAcademies();
+    if (!list.length) Auth.showSetup(); else Auth.showLogin();
+  } catch (e) {
+    Auth.showLogin();
+    const err = $("#loginErr");
+    if (err) err.textContent = errText(e);
+  }
+});
 
 /* =========================================================
-   Screen renderers — dashboard & students
+   Screens — dashboard, students, groups, staff
    ========================================================= */
-const T2 = (ar, en) => (I18n.lang === "ar" ? ar : en);
-
 const R = {};
 
-/* ---------- shared small pieces ---------- */
 function kpi(icon, label, value, unit, foot){
   return `<div class="kpi">
     <div class="kpi-top"><div class="kpi-ic">${icon}</div><div class="kpi-l">${label}</div></div>
@@ -1899,1336 +1739,686 @@ function kpi(icon, label, value, unit, foot){
     <div class="kpi-f">${foot}</div>
   </div>`;
 }
-
-function totals(){
-  const due = STUDENTS.reduce((a,s) => a + s.fee, 0);
-  const paid = STUDENTS.reduce((a,s) => a + s.paid, 0);
-  return { due, paid, remaining: due - paid, owing: STUDENTS.filter(s => balance(s) > 0).length };
+function groupName(g){
+  if (!g) return T2("بدون مجموعة", "No group");
+  const v = I18n.lang === "ar" ? (S.academy && S.academy.type === "sport" ? (g.name_ar) : g.name_ar) : (g.name_en || g.name_ar);
+  return v || T2("بدون مجموعة", "No group");
 }
-
-function todayAttendance(){
-  const c = dayCounts(iso(TODAY));
-  return { p:c.p, a:c.a, l:c.l, groupsDone:c.groups, rate:c.rate };
+function groupById(id){ return S.groups.find(g => g.id === id) || null; }
+function studentsIn(id){ return S.students.filter(s => s.group_id === id); }
+function emptyState(title, sub, cta, action, icon){
+  return `<div class="empty-state">
+    <div class="es-ic">${icon || IC.students}</div>
+    <div class="es-t">${title}</div>
+    <div class="es-s">${sub}</div>
+    ${cta ? `<button class="btn btn-p" onclick="${action}">${IC.plus}${cta}</button>` : ""}
+  </div>`;
+}
+function soonCard(title, sub){
+  return `<div class="soon-card">
+    <div class="soon-ic">${IC.clock}</div>
+    <div><div class="soon-t">${title}</div><div class="soon-s">${sub}</div></div>
+  </div>`;
 }
 
 /* ---------- dashboard ---------- */
-function dayCounts(key){
-  const day = regDay(key);
-  let p = 0, a = 0, l = 0, groups = 0;
-  Object.keys(day).forEach(gid => {
-    const r = day[gid];
-    if (!r || !r.saved) return;
-    groups++;
-    Object.values(r.marks).forEach(v => { if (v === "p") p++; else if (v === "a") a++; else if (v === "l") l++; });
-  });
-  const total = p + a + l;
-  return { p, a, l, groups, total, rate: total ? Math.round((p + l) / total * 100) : null };
-}
-
-function weekSeries(){
-  const out = [];
-  for (let back = 6; back >= 0; back--){
-    const d = daysAgo(back);
-    out.push({ d, key: iso(d), c: dayCounts(iso(d)) });
-  }
-  return out;
-}
-
 R.dash = function(){
-  const D = I18n.d, t = totals(), at = todayAttendance();
-  const showFees = can("fees.view");
-  const isSport = App.type === "sport";
-  const tk = iso(TODAY);
-
-  if (!GROUPS.length && !STUDENTS.length){
-    $("#s-dash").innerHTML = `
-      <div class="sec-head"><div><div class="sec-title">${D.dash.hello}</div>
-        <div class="sec-sub">${fmtDate(TODAY,true)}</div></div></div>
-      ${emptyState(T2("ابدأ بإعداد أكاديميتك","Set up your academy"),
-        T2("لا توجد مجموعات أو طلاب بعد. أضف أول مجموعة ثم أضف الطلاب إليها، أو حمّل بيانات تجريبية من الإعدادات لترى النظام كاملاً.",
-           "No groups or students yet. Add your first group and then its students, or load sample data from Settings to see the whole system."),
-        can("groups.add") ? T2("أضف أول مجموعة","Add your first group") : "", "UI.newGroup()", IC.groups)}`;
-    return;
-  }
-
-  const todays = sessionsToday();
-  const sessionRows = todays.map(s => {
-    const g = grp(s.groupId);
-    const r = (REG[tk] || {})[s.groupId];
-    const live = !!(r && r.saved);
-    const vals = r ? Object.values(r.marks) : [];
-    const rate = vals.length ? vals.reduce((a,v)=>a+(v==="p"||v==="l"?1:0),0) / vals.length * 100 : 0;
-    const stKey = live ? "done" : (s.status === "next" ? "upcoming" : s.status);
-    const stCls = stKey === "done" ? "p-green" : stKey === "live" ? "p-gold" : "p-grey";
-    const stTxt = D.dash[stKey];
-    return `<div class="sess">
-      <div class="sess-time"><div class="t">${fmtTime(s.time)}</div><div class="d">${g.roomEn === "Lab" ? T2("معمل","Lab") : T2("قاعة","Room")}</div></div>
-      <div class="sess-body">
-        <div class="sess-n">${esc(gname(g))}</div>
-        <div class="sess-m">${esc(gteacher(g))} · ${esc(gvenue(g))}</div>
-      </div>
-      <div class="sess-bar">
-        <div class="bar"><i style="width:${live ? Math.round(rate) : 0}%"></i></div>
-        <div class="lbl">${live ? Math.round(rate) + "%" : "—"}</div>
-      </div>
-      <span class="pill ${stCls}"><i></i>${stTxt}</span>
-    </div>`;
-  }).join("");
-
-  const payRows = PAYMENTS.slice(0, 6).map(p => {
-    const s = STUDENTS[p.studentIdx];
-    if (!s) return "";
-    const mKey = { cash:"mCash", vodafone:"mVodafone", insta:"mInsta", bank:"mBank" }[p.method];
-    return `<div class="feed-i">
-      <div class="feed-ic" style="background:hsl(${s.hue} 40% 92%);color:hsl(${s.hue} 50% 30%)">${IC.cash}</div>
-      <div class="feed-b" style="flex:1">
-        <div class="feed-t"><b>${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</b> · <span class="feed-amt">${money(p.amount)}</span></div>
-        <div class="feed-m">${D.fees[mKey]} · ${esc(gname(grp(s.groupId)))}</div>
-      </div>
-      <div class="feed-m" style="white-space:nowrap">${p.when.getDate()===TODAY.getDate()?D.common.today:fmtDate(p.when)}</div>
-    </div>`;
-  }).join("");
-
-  const follow = STUDENTS
-    .filter(s => balance(s) > 0 || attPct(s) < 80)
-    .sort((a,b) => (balance(b) - balance(a)))
-    .slice(0,4);
-  const followRows = follow.map(s => {
-    const reason = balance(s) > 0 && attPct(s) < 85
-      ? T2("متأخرات وغياب", "Fees and absence")
-      : balance(s) > 0 ? T2("متأخرات", "Late fees") : T2("غياب متكرر", "Repeated absence");
-    const right = showFees
-      ? (balance(s) > 0 ? `<div class="strong num follow-amt" style="color:#97352F;white-space:nowrap">${money(balance(s))}</div>` : `<div class="pill p-amber"><i></i>${attPct(s)}%</div>`)
-      : `<div class="pill ${attPct(s)>=85?"p-green":"p-amber"}"><i></i>${attPct(s)}%</div>`;
+  const D = I18n.d;
+  const noGroup = S.students.filter(s => !s.group_id).length;
+  const latest = S.students.slice(0, 5);
+  const rows = latest.map(s => {
+    const g = groupById(s.group_id);
     return `<div class="att-row" style="padding:9px 18px">
-      ${ava(s)}
-      <div class="who"><div><div class="who-n">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
-        <div class="who-m">${esc(gname(grp(s.groupId)))} · ${showFees ? reason : T2("متابعة الحضور","Attendance follow-up")}</div></div></div>
-      <div style="display:flex;align-items:center;gap:8px;flex:none">
-        ${right}
-        <button class="btn btn-g btn-s" onclick="UI.profile('${s.id}')">${T2("الملف","Record")}</button>
-      </div>
+      <div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((s.name_ar||s.name_en||"?").slice(0,2))}</div>
+      <div class="who"><div><div class="who-n">${esc(I18n.lang==="ar" ? s.name_ar : (s.name_en || s.name_ar))}</div>
+        <div class="who-m">${esc(groupName(g))}</div></div></div>
+      <div class="hint">${fmtDate(s.joined_on)}</div>
     </div>`;
   }).join("");
 
-  const collPct = t.due ? Math.round(t.paid / t.due * 100) : 0;
-  const circ = 2 * Math.PI * 42;
-  const wk = weekSeries();
-  const rated = wk.filter(w => w.c.rate != null);
-  const avgWeek = rated.length ? Math.round(rated.reduce((a,w)=>a+w.c.rate,0) / rated.length) : null;
-  const bars = wk.map(w => {
-    const isToday = w.key === tk;
-    const h = w.c.rate == null ? 0 : Math.round(w.c.rate * 0.72);
-    return `<div class="bar-col ${isToday?"":"dim"}">
-      <div class="p">${w.c.rate == null ? "—" : w.c.rate + "%"}</div>
-      <div class="b" style="height:${h}px"></div>
-      <div class="x">${I18n.lang==="ar"?D.days[w.d.getDay()]:D.daysShort[w.d.getDay()]}</div>
-    </div>`;
-  }).join("");
-
-  const venues = new Set(todays.map(s => gvenue(grp(s.groupId)))).size;
-
-  const kpiGroups = kpi(IC.groups, isSport ? T2("الفرق","Teams") : T2("المجموعات","Groups"), GROUPS.length,
-    isSport ? T2("فريق","teams") : T2("مجموعة","groups"),
-    `${STUDENTS.length} ${isSport ? T2("لاعب","players") : T2("طالب","students")}`);
-  const kpiToday = kpi(IC.att, isSport ? T2("تدريبات اليوم","Trainings today") : T2("حصص اليوم","Sessions today"),
-    todays.length, "", `${T2("تم تسجيل","registered")} ${at.groupsDone} ${T2("من","of")} ${todays.length}`);
-  const kpiPaid = kpi(IC.fees, isSport ? T2("اشتراكات اللاعبين","Player subscriptions") : T2("التحصيل الشهري","Monthly collection"),
-    moneyShort(t.paid), D.common.egp, `<b style="color:#136B48;font-weight:700">${collPct}%</b> ${T2("من إجمالي","of")} ${money(t.due)}`);
-  const kpiLate = kpi(IC.alert, D.dash.kLate, moneyShort(t.remaining), D.common.egp,
-    `${t.owing} ${isSport ? T2("لاعب عليهم متأخرات","players behind") : T2("طالب عليهم متأخرات","students behind")}`);
-
-  const kpiBlock = !showFees ? kpiGroups + kpiToday
-    : (isSport ? kpiGroups + kpiToday + kpiPaid + kpiLate : kpiGroups + kpiPaid + kpiToday + kpiLate);
-
-  const scored = STUDENTS.filter(s => s.assess > 0);
-  const avgAssess = scored.length ? Math.round(scored.reduce((a,s)=>a+s.assess,0)/scored.length) : 0;
-  const weak = scored.slice().sort((a,b)=>a.assess-b.assess).slice(0,4);
-
-  const modeCard = isSport ? `
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-h"><div><div class="card-t">${T2("الفرق والمدربون","Teams and coaches")}</div>
-      <div class="card-s">${T2("الفريق · المدرب · المواليد · عدد اللاعبين","Team · coach · birth year · squad size")}</div></div>
-      ${canScreen("groups") ? `<div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('groups')">${D.common.viewAll}</button></div>` : ""}</div>
-    <div class="tbl-wrap"><table><thead><tr><th>${T2("الفريق","Team")}</th><th>${T2("المدرب","Coach")}</th>
-      <th class="hide-sm">${T2("المواليد","Born")}</th><th class="num">${T2("اللاعبون","Players")}</th><th class="num">${T2("الحضور","Attendance")}</th></tr></thead>
-      <tbody>${GROUPS.slice(0,5).map(g => {
-        const l = STUDENTS.filter(s => s.groupId === g.id);
-        const avg = l.length ? Math.round(l.reduce((a,s)=>a+attPct(s),0)/l.length) : 0;
-        return `<tr><td class="strong">${esc(gname(g))}</td><td>${esc(gteacher(g))}</td>
-          <td class="hide-sm">${g.birthYear || "—"}</td><td class="num">${l.length}</td><td class="num">${attPill(avg)}</td></tr>`;
-      }).join("")}</tbody></table></div>
-  </div>` : `
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-h"><div><div class="card-t">${T2("الامتحانات والتقييمات","Exams and assessments")}</div>
-      <div class="card-s">${T2("آخر تقييم شهري لكل طالب","Latest monthly assessment for each student")}</div></div>
-      <div class="card-a"><span class="pill ${avgAssess >= 75 ? "p-green" : "p-amber"}"><i></i>${T2("متوسط","avg")} ${avgAssess}/100</span></div></div>
-    ${weak.length ? `<div class="tbl-wrap"><table><thead><tr><th>${T2("الطالب","Student")}</th><th class="hide-sm">${T2("المجموعة","Group")}</th>
-      <th class="num">${T2("التقييم","Score")}</th><th class="num hide-sm">${T2("الحضور","Attendance")}</th></tr></thead>
-      <tbody>${weak.map(s => `<tr><td class="strong">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</td>
-        <td class="hide-sm">${esc(gname(grp(s.groupId)))}</td>
-        <td class="num"><span class="strong" style="color:${s.assess>=75?"#136B48":s.assess>=65?"#8A5E0E":"#97352F"}">${s.assess}</span><span class="t-sub"> /100</span></td>
-        <td class="num hide-sm">${attPct(s)}%</td></tr>`).join("")}</tbody></table></div>`
-      : `<div class="card-b"><div class="hint">${T2("لا توجد تقييمات مسجلة بعد","No assessments recorded yet")}</div></div>`}
-  </div>`;
-
-  const collectionCard = showFees ? `
-    <div class="card">
-      <div class="card-h"><div><div class="card-t">${D.dash.collection}</div><div class="card-s">${D.dash.collectionSub}</div></div></div>
-      <div class="card-b">
-        <div class="donut-wrap">
-          <div class="donut">
-            <svg width="104" height="104" viewBox="0 0 104 104">
-              <circle cx="52" cy="52" r="42" fill="none" stroke="#EDF1EE" stroke-width="11"/>
-              <circle cx="52" cy="52" r="42" fill="none" stroke="#0E6B57" stroke-width="11" stroke-linecap="round"
-                stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - collPct/100)}"/>
-            </svg>
-            <div class="donut-c"><div class="v">${collPct}%</div><div class="l">${T2("محصّل","collected")}</div></div>
-          </div>
-          <div class="legend">
-            <div class="legend-i"><i style="background:#0E6B57"></i>${D.fees.kPaid}<b>${money(t.paid)}</b></div>
-            <div class="legend-i"><i style="background:#D8A648"></i>${D.fees.kDue}<b>${money(t.remaining)}</b></div>
-            <div class="legend-i"><i style="background:#EDF1EE"></i>${D.fees.kTotal}<b>${money(t.due)}</b></div>
-          </div>
-        </div>
-        <div style="border-top:1px solid var(--line-2);margin-top:14px;padding-top:13px">
-          <div class="att-sum">
-            <div class="it"><div class="v" style="color:#136B48">${at.p}</div><div class="k">${D.att.sumP}</div></div>
-            <div class="it"><div class="v" style="color:#8A5E0E">${at.l}</div><div class="k">${D.att.sumL}</div></div>
-            <div class="it"><div class="v" style="color:#97352F">${at.a}</div><div class="k">${D.att.sumA}</div></div>
-          </div>
-        </div>
-      </div>
-    </div>` : "";
-
-  const payCard = showFees ? `
-    <div class="card">
-      <div class="card-h"><div><div class="card-t">${D.dash.recentPay}</div><div class="card-s">${D.dash.recentPaySub}</div></div>
-        <div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('fees')">${D.common.viewAll}</button></div></div>
-      <div class="feed">${payRows || `<div class="empty">${D.prof.noHistory}</div>`}</div>
-    </div>` : "";
+  const groupRows = S.groups.slice(0, 6).map(g => `<tr>
+      <td class="strong">${esc(groupName(g))}</td>
+      <td class="num">${studentsIn(g.id).length}</td>
+      <td class="num hide-sm">${g.capacity || "—"}</td>
+    </tr>`).join("");
 
   $("#s-dash").innerHTML = `
   <div class="sec-head">
     <div>
       <div class="sec-title">${D.dash.hello}</div>
-      <div class="sec-sub">${fmtDate(TODAY,true)} · ${D.dash.sub}</div>
+      <div class="sec-sub">${esc(App.academyName())} · <span class="conn ${S.online ? "" : "off"}"><i></i>${T2("متصل بقاعدة البيانات","Connected to the database")}</span></div>
     </div>
     <div class="sec-actions">
-      ${showFees ? `<button class="btn btn-g" onclick="App.go('fees')">${IC.fees}${D.dash.openFees}</button>` : ""}
-      ${canScreen("att") ? `<button class="btn btn-p" onclick="App.go('att')">${IC.att}${D.dash.openAtt}</button>` : ""}
+      ${can("students.add") ? `<button class="btn btn-p" onclick="UI.studentModal()">${IC.plus}${D.students.addStudent}</button>` : ""}
     </div>
   </div>
 
-  <div class="kpis">${kpiBlock}</div>
-  ${modeCard}
+  <div class="kpis">
+    ${kpi(IC.students, T2("الطلاب","Students"), S.students.length, T2("طالب","students"), `${S.groups.length} ${T2("مجموعة","groups")}`)}
+    ${kpi(IC.groups, T2("المجموعات","Groups"), S.groups.length, T2("مجموعة","groups"), `${noGroup} ${T2("طالب بدون مجموعة","students without a group")}`)}
+    ${can("users.manage") ? kpi(IC.users, T2("فريق العمل","Staff"), S.staff.length, T2("حساب","accounts"), T2("مدير · محاسب · مدرّس","admin · accountant · teacher")) : ""}
+  </div>
 
-  <div class="dash">
+  <div class="dash" style="margin-bottom:14px">
     <div class="card">
-      <div class="card-h">
-        <div><div class="card-t">${isSport ? T2("تدريبات اليوم","Today's trainings") : D.dash.sessions}</div>
-        <div class="card-s">${todays.length} ${isSport ? T2("تدريبات","trainings") : T2("حصص","sessions")} · ${venues} ${isSport ? T2("ملاعب","pitches") : T2("قاعات","rooms")}</div></div>
-        ${canScreen("att") ? `<div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('att')">${D.common.viewAll}</button></div>` : ""}
-      </div>
-      ${sessionRows || `<div class="card-b"><div class="hint">${isSport ? T2("لا توجد تدريبات مجدولة اليوم","No trainings scheduled today") : T2("لا توجد حصص مجدولة اليوم","No sessions scheduled today")}</div></div>`}
+      <div class="card-h"><div><div class="card-t">${T2("أحدث الطلاب","Latest students")}</div>
+        <div class="card-s">${T2("آخر من أُضيف إلى الأكاديمية","Most recently added")}</div></div>
+        <div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('students')">${D.common.viewAll}</button></div></div>
+      ${rows || `<div class="card-b"><div class="hint">${T2("لا يوجد طلاب بعد","No students yet")}</div></div>`}
     </div>
-    ${collectionCard}
-  </div>
-
-  <div class="dash-3">
     <div class="card">
-      <div class="card-h"><div><div class="card-t">${D.dash.attendanceWeek}</div><div class="card-s">${D.dash.attendanceWeekSub}</div></div>
-        <div class="card-a"><span class="pill ${avgWeek == null ? "p-grey" : "p-green"}"><i></i>${T2("متوسط","avg")} ${avgWeek == null ? "—" : avgWeek + "%"}</span></div></div>
-      <div class="card-b"><div class="bars">${bars}</div></div>
+      <div class="card-h"><div><div class="card-t">${T2("المجموعات","Groups")}</div>
+        <div class="card-s">${T2("عدد الطلاب في كل مجموعة","Students per group")}</div></div>
+        <div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('groups')">${D.common.viewAll}</button></div></div>
+      ${groupRows ? `<div class="tbl-wrap"><table><thead><tr><th>${T2("المجموعة","Group")}</th>
+        <th class="num">${T2("الطلاب","Students")}</th><th class="num hide-sm">${T2("السعة","Capacity")}</th></tr></thead>
+        <tbody>${groupRows}</tbody></table></div>`
+      : `<div class="card-b"><div class="hint">${T2("لا توجد مجموعات بعد","No groups yet")}</div></div>`}
     </div>
-    ${payCard}
   </div>
 
-  <div class="card" style="margin-top:14px">
-    <div class="card-h"><div><div class="card-t">${D.dash.followUp}</div><div class="card-s">${D.dash.followUpSub}</div></div></div>
-    ${followRows || `<div class="empty">${T2("لا أحد يحتاج متابعة","Nobody needs follow-up")}</div>`}
-  </div>`;
+  ${soonCard(T2("الحضور والاشتراكات في المرحلة القادمة","Attendance and fees come next"),
+    T2("هاتان الشاشتان تعملان الآن على البيانات المحلية فقط في النسخة السابقة، وستُربطان بقاعدة البيانات في المرحلة الثانية. لا تُعرض أرقام غير حقيقية هنا.",
+       "Those two screens are not connected yet; they arrive in the next stage. Nothing on this page is invented."))}`;
 };
 
 /* ---------- students ---------- */
 R.students = function(){
-  const D = I18n.d, q = App.studentQuery.trim().toLowerCase();
-  const showFees = can("fees.view");
-  let list = STUDENTS.filter(s => {
+  const D = I18n.d;
+  const q = (S.query || "").trim().toLowerCase();
+  let list = S.students.filter(s => {
+    if (S.groupFilter === "none" && s.group_id) return false;
+    if (S.groupFilter !== "all" && S.groupFilter !== "none" && s.group_id !== S.groupFilter) return false;
     if (!q) return true;
-    return (s.nameAr + " " + s.nameEn + " " + s.phone + " " + s.parentAr + " " + s.id).toLowerCase().includes(q);
+    return [s.name_ar, s.name_en, s.parent_ar, s.parent_en, s.phone].join(" ").toLowerCase().includes(q);
   });
-  if (App.studentFilter === "active") list = list.filter(s => attPct(s) >= 85);
-  if (App.studentFilter === "owing") list = list.filter(s => balance(s) > 0);
-  if (App.studentFilter === "top") list = list.filter(s => attPct(s) >= 92);
 
-  const filters = [
-    ["all", D.students.fAll, STUDENTS.length],
-    ["active", D.students.fActive, STUDENTS.filter(s=>attPct(s)>=85).length],
-    ["owing", D.students.fOwing, STUDENTS.filter(s=>balance(s)>0).length],
-    ["top", D.students.fTop, STUDENTS.filter(s=>attPct(s)>=92).length]
-  ].filter(f => showFees || f[0] !== "owing");
+  const groupOpts = S.groups.map(g => `<option value="${g.id}" ${S.groupFilter===g.id?"selected":""}>${esc(groupName(g))}</option>`).join("");
 
   const rows = list.map(s => {
-    const g = grp(s.groupId);
+    const g = groupById(s.group_id);
+    const nm = I18n.lang === "ar" ? s.name_ar : (s.name_en || s.name_ar);
     return `<tr>
-      <td><div class="who">${ava(s)}
-        <div><div class="who-n">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
-        <div class="who-m">${s.id} · ${T2("مسجل","joined")} ${fmtDate(s.joined)}</div></div></div></td>
-      <td class="hide-sm"><div class="strong">${esc(gname(g))}</div><div class="t-sub">${esc(gteacher(g))}</div></td>
-      <td class="hide-sm">${esc(sgrade(s))}</td>
-      <td class="hide-sm"><div>${esc(I18n.lang==="ar"?s.parentAr:s.parentEn)}</div><div class="t-sub mono" dir="ltr">${s.phone}</div></td>
-      <td>${attPill(attPct(s))}</td>
-      ${showFees ? `<td class="num"><div class="strong" style="color:${balance(s)>0?"#97352F":"var(--ink-3)"}">${balance(s)>0?money(balance(s)):"—"}</div>
-        <div class="t-sub">${balance(s)>0?T2("من","of")+" "+money(s.fee):T2("مدفوع بالكامل","fully paid")}</div></td>
-      <td class="hide-sm">${statusPill(s)}</td>` : ""}
-      <td class="num"><button class="icon-btn" style="width:30px;height:30px" onclick="UI.profile('${s.id}')" title="${D.prof.title}">${IC.dots}</button></td>
+      <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((s.name_ar||"?").slice(0,2))}</div>
+        <div><div class="who-n">${esc(nm)}</div><div class="who-m">${esc(s.parent_ar || s.parent_en || "—")}</div></div></div></td>
+      <td class="hide-sm">${esc(groupName(g))}</td>
+      <td class="hide-sm" dir="ltr">${esc(s.phone || "—")}</td>
+      <td class="num">${money(s.fee)}</td>
+      <td class="num">${can("students.add") ? `<div class="row-actions">
+        <button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل","Edit")}">${IC.edit}</button>
+        <button class="icon-sm danger" onclick="App.confirmDelete('${s.id}')" title="${T2("حذف","Delete")}">${IC.trash}</button>
+      </div>` : ""}</td>
     </tr>`;
   }).join("");
-
-  const cols = showFees ? 8 : 6;
-
-  if (!STUDENTS.length){
-    $("#s-students").innerHTML = `
-      <div class="sec-head"><div><div class="sec-title">${D.students.title}</div></div></div>
-      ${emptyState(T2("لا يوجد طلاب بعد","No students yet"),
-        T2("أضف أول طالب ليبدأ السجل، أو حمّل بيانات تجريبية من الإعدادات لترى النظام ممتلئاً.",
-           "Add your first student to start the register, or load sample data from Settings to see the system populated."),
-        can("students.add") ? D.students.addStudent : "", "UI.newStudent()", IC.students)}`;
-    return;
-  }
 
   $("#s-students").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.students.title}</div>
-      <div class="sec-sub">${STUDENTS.length} ${D.common.students} · ${GROUPS.length} ${T2("مجموعات","groups")}</div></div>
+      <div class="sec-sub">${S.students.length} ${T2("طالب","students")} · ${S.groups.length} ${T2("مجموعة","groups")}</div></div>
     <div class="sec-actions">
-      ${can("students.add") ? `<button class="btn btn-p" onclick="UI.newStudent()">${IC.plus}${D.students.addStudent}</button>` : ""}
+      ${reportBar("students")}
+      ${can("students.add") ? `<button class="btn btn-p" onclick="UI.studentModal()">${IC.plus}${D.students.addStudent}</button>` : ""}
     </div>
   </div>
 
+  ${!S.students.length ? emptyState(T2("لا يوجد طلاب بعد","No students yet"),
+      T2("أضف أول طالب، وسيظهر فوراً على كل الأجهزة المسجّلة في الأكاديمية.",
+         "Add your first student and it appears on every device signed in to this academy."),
+      can("students.add") ? D.students.addStudent : "", "UI.studentModal()") : `
   <div class="card">
     <div class="card-h" style="gap:10px;flex-wrap:wrap">
-      <div class="chips">
-        ${filters.map(f => `<button class="chip ${App.studentFilter===f[0]?"on":""}" onclick="App.setStudentFilter('${f[0]}')">${f[1]} <b>${f[2]}</b></button>`).join("")}
-      </div>
+      <div class="search" style="width:240px">${IC.search}
+        <input id="stSearch" value="${esc(S.query)}" placeholder="${D.students.searchPh}" oninput="App.search(this.value)"></div>
       <div class="card-a card-a-full">
-        <div class="search" style="width:230px">
-          ${IC.search}<input value="${esc(App.studentQuery)}" placeholder="${D.students.searchPh}" oninput="App.studentQuery=this.value;R.students()">
-        </div>
+        <select class="inp" style="width:200px" onchange="App.filterGroup(this.value)">
+          <option value="all" ${S.groupFilter==="all"?"selected":""}>${T2("كل المجموعات","All groups")}</option>
+          <option value="none" ${S.groupFilter==="none"?"selected":""}>${T2("بدون مجموعة","No group")}</option>
+          ${groupOpts}
+        </select>
       </div>
     </div>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr>
-          <th>${D.students.cName}</th><th class="hide-sm">${D.students.cGroup}</th>
-          <th class="hide-sm">${D.students.cGrade}</th><th class="hide-sm">${D.students.cParent}</th>
-          <th>${D.students.cAtt}</th>
-          ${showFees ? `<th class="num">${D.students.cBalance}</th><th class="hide-sm">${D.students.cStatus}</th>` : ""}
-          <th class="hide-sm"></th>
-        </tr></thead>
-        <tbody>${rows || `<tr><td colspan="${cols}"><div class="empty"><b>${D.students.empty}</b>${D.students.emptySub}</div></td></tr>`}</tbody>
-      </table>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>${D.students.cName}</th><th class="hide-sm">${D.students.cGroup}</th>
+        <th class="hide-sm">${D.students.cParent}</th><th class="num">${T2("الاشتراك","Fee")}</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5"><div class="empty"><b>${D.students.empty}</b>${D.students.emptySub}</div></td></tr>`}</tbody>
+    </table></div>
+    <div class="card-b" style="border-top:1px solid var(--line-2)">
+      <div class="hint">${D.common.showing} <b class="num">${list.length}</b> ${D.common.of} <b class="num">${S.students.length}</b></div>
     </div>
-    <div class="card-b" style="border-top:1px solid var(--line-2);display:flex;align-items:center;gap:10px">
-      <div class="hint">${D.common.showing} <b class="num">${list.length}</b> ${D.common.of} <b class="num">${STUDENTS.length}</b></div>
-      ${can("export") ? `<div class="card-a"><button class="btn btn-g btn-sm" onclick="App.exportCsv('students')">${D.common.export}</button></div>` : ""}
-    </div>
-  </div>`;
+  </div>`}`;
 };
 
-App.setStudentFilter = function(f){ App.studentFilter = f; R.students(); };
+App.search = function(v){ S.query = v; R.students(); const el = $("#stSearch"); if (el){ el.focus(); el.setSelectionRange(v.length, v.length); } };
+App.filterGroup = function(v){ S.groupFilter = v; R.students(); };
 
-/* =========================================================
-   Screen renderers — groups, attendance, fees, parent message
-   ========================================================= */
+/* ---------- groups (read only in stage 1) ---------- */
 R.groups = function(){
   const D = I18n.d;
-  const rows = GROUPS.map(g => {
-    const list = STUDENTS.filter(s => s.groupId === g.id);
-    const avg = list.length ? Math.round(list.reduce((a,s) => a + attPct(s), 0) / list.length) : 0;
-    const days = g.days.map(d => I18n.d.days[d]).join(T2(" و "," & "));
-    const full = list.length >= g.capacity - 1;
+  const rows = S.groups.map(g => {
+    const subject = I18n.lang === "ar" ? (g.subject_ar || g.sport_ar) : (g.subject_en || g.sport_en || g.subject_ar);
+    const coach = I18n.lang === "ar" ? (g.coach_ar || "") : (g.coach_en || g.coach_ar || "");
     return `<tr>
-      <td><div class="strong">${esc(gname(g))}</div><div class="t-sub">${g.id}</div></td>
-      <td class="hide-sm"><div class="who">${`<div class="ava" style="background:var(--brand-50);color:var(--brand-700)">${(I18n.lang==="ar"?gteacher(g):gteacher(g)).split(" ").slice(-1)[0][0]}</div>`}
-        <div><div class="who-n" style="font-size:13px">${esc(gteacher(g))}</div><div class="who-m">${esc(gsubject(g))} · ${esc(gvenue(g))}</div></div></div></td>
-      <td class="hide-sm">${App.type === "sport"
-        ? `<div class="strong" style="font-size:12.5px">${g.birthYear || "—"}</div><div class="t-sub">${fmtTime(g.time)}</div>`
-        : `<div>${esc(days)}</div><div class="t-sub">${fmtTime(g.time)}</div>`}</td>
-      <td class="num"><div class="strong"><span dir="ltr">${list.length} / ${g.capacity}</span></div>
-</td>
-      ${can("fees.view") ? `<td class="num strong hide-sm">${money(g.fee)}</td>` : ""}
-      <td>${attPill(avg)}</td>
-      <td class="num">${canScreen("att") ? `<button class="btn btn-g btn-sm" onclick="App.attGroup='${g.id}';App.attDate=iso(TODAY);App.go('att')">${IC.att}<span class="hide-sm">${T2("الحضور","Register")}</span></button>` : ""}</td>
+      <td><div class="strong">${esc(groupName(g))}</div><div class="t-sub">${esc(g.code || "")}</div></td>
+      <td class="hide-sm">${esc(subject || "—")}</td>
+      <td class="hide-sm">${esc(coach || "—")}</td>
+      <td class="num">${studentsIn(g.id).length} / ${g.capacity || "—"}</td>
+      <td class="num hide-sm">${money(g.fee)}</td>
     </tr>`;
   }).join("");
-
-  if (!GROUPS.length){
-    $("#s-groups").innerHTML = `
-      <div class="sec-head"><div><div class="sec-title">${D.groups.title}</div></div></div>
-      ${emptyState(T2("لا توجد مجموعات بعد","No groups yet"),
-        T2("أنشئ أول مجموعة وحدد لها المعلم والموعد والاشتراك، ثم أضف الطلاب إليها.",
-           "Create your first group with its teacher, schedule and fee, then add students to it."),
-        can("groups.add") ? D.groups.addGroup : "", "UI.newGroup()", IC.groups)}`;
-    return;
-  }
 
   $("#s-groups").innerHTML = `
   <div class="sec-head">
-    <div><div class="sec-title">${D.groups.title}</div><div class="sec-sub">${D.groups.sub}</div></div>
-    <div class="sec-actions">${can("groups.add") ? `<button class="btn btn-p" onclick="UI.newGroup()">${IC.plus}${D.groups.addGroup}</button>` : ""}</div>
+    <div><div class="sec-title">${D.groups.title}</div>
+      <div class="sec-sub">${S.groups.length} ${T2("مجموعة","groups")} · ${T2("للقراءة فقط في هذه المرحلة","read-only in this stage")}</div></div>
+    <div class="sec-actions">${reportBar("groups")}</div>
   </div>
-  <div class="card">
+  ${S.groups.length ? `<div class="card">
     <div class="tbl-wrap"><table>
-      <thead><tr><th>${D.groups.cGroup}</th><th class="hide-sm">${D.groups.cTeacher}</th>
-        <th class="hide-sm">${App.type === "sport" ? T2("المواليد","Born") : D.groups.cDays}</th><th class="num">${D.groups.cCount}</th>
-        ${can("fees.view") ? `<th class="num hide-sm">${D.groups.cFee}</th>` : ""}<th>${D.groups.cAtt}</th><th></th></tr></thead>
+      <thead><tr><th>${T2("المجموعة","Group")}</th><th class="hide-sm">${T2("المادة","Subject")}</th>
+        <th class="hide-sm">${T2("المعلم","Teacher")}</th><th class="num">${T2("الطلاب","Students")}</th>
+        <th class="num hide-sm">${T2("الاشتراك","Fee")}</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-  </div>`;
+  </div>` : emptyState(T2("لا توجد مجموعات بعد","No groups yet"),
+      T2("المجموعات تُدار من قاعدة البيانات. إضافة المجموعات من التطبيق تأتي في المرحلة القادمة، ويمكن إنشاؤها الآن من لوحة Supabase.",
+         "Groups live in the database. Creating them from the app arrives in the next stage; for now they can be added from the Supabase dashboard."))}`;
 };
 
-/* ---------- attendance ---------- */
-R.att = function(){
-  const D = I18n.d;
-  if (!GROUPS.length){
-    $("#s-att").innerHTML = `
-      <div class="sec-head"><div><div class="sec-title">${D.att.title}</div></div></div>
-      ${emptyState(T2("لا توجد مجموعات لتحضيرها","No groups to register"),
-        T2("أضف مجموعة أولاً، ثم ستجد هنا قائمة طلابها لتسجيل الحضور لكل حصة.",
-           "Add a group first; its students will then appear here so you can mark attendance for each session."),
-        can("groups.add") ? D.groups.addGroup : "", "UI.newGroup()", IC.att)}`;
-    return;
-  }
-  let gid = App.attGroup;
-  if (!grp(gid)){ gid = GROUPS[0].id; App.attGroup = gid; }
-  const g = grp(gid);
-  const list = STUDENTS.filter(s => s.groupId === gid);
-  const reg = regFor(gid, App.attDate);
-  const marks = reg.marks;
-  const hasSession = Object.values(marks).some(v => !!v);
-  const canEdit = can("att.edit");
-  const opts = GROUPS.map(x => `<option value="${x.id}" ${x.id===gid?"selected":""}>${esc(gname(x))} · ${fmtTime(x.time)}</option>`).join("");
-
-  const rows = list.map(s => {
-    const v = marks[s.id];
-    return `<div class="att-row" data-row="${s.id}">
-      ${ava(s)}
-      <div class="who">
-        <div style="min-width:0">
-          <div class="who-n">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
-          <div class="who-m">${s.id} · ${esc(I18n.lang==="ar"?s.parentAr:s.parentEn)} · <span dir="ltr">${s.phone}</span></div>
-        </div>
-      </div>
-      ${canEdit ? `<div class="mark">
-        <button data-v="p" class="${v==="p"?"on":""}" onclick="App.mark('${s.id}','p')">${D.att.sumP}</button>
-        <button data-v="l" class="${v==="l"?"on":""}" onclick="App.mark('${s.id}','l')">${D.att.sumL}</button>
-        <button data-v="a" class="${v==="a"?"on":""}" onclick="App.mark('${s.id}','a')">${D.att.sumA}</button>
-      </div>` : `<div class="mark ro"><span class="pill ${v==="a"?"p-red":v==="l"?"p-amber":"p-green"}"><i></i>${v==="a"?D.att.sumA:v==="l"?D.att.sumL:v==="p"?D.att.sumP:D.prof.none}</span></div>`}
-    </div>`;
-  }).join("");
-
-  $("#s-att").innerHTML = `
-  <div class="sec-head">
-    <div><div class="sec-title">${D.att.title}</div>
-      <div class="sec-sub">${esc(gname(g))} · ${esc(gteacher(g))} · ${esc(gvenue(g))}</div></div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="att-toolbar" style="padding:14px 18px;margin:0">
-      <div class="field" style="min-width:250px">
-        <label>${D.att.pickGroup}</label>
-        <select class="inp" onchange="App.attGroup=this.value;R.att()">${opts}</select>
-      </div>
-      <div class="field" style="min-width:150px">
-        <label>${D.att.pickDate}</label>
-        <input class="inp" type="date" value="${App.attDate}" max="${iso(TODAY)}" onchange="App.setAttDate(this.value)">
-      </div>
-      <div class="sp"></div>
-      ${canEdit ? `<button class="btn btn-g" onclick="App.markAll('p')">${IC.check}${D.att.markAll}</button>
-      <button class="btn btn-p" onclick="App.saveAtt()">${D.att.save}</button>` : `<div class="ro-note">${IC.alert}${I18n.d.readOnly}</div>`}
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-b" style="display:flex;align-items:center;gap:26px;flex-wrap:wrap">
-      <div id="attSum" style="flex:1">${attSummary(gid, App.attDate)}</div>
-      ${hasSession ? "" : `<div class="hint">${T2("لا توجد حصة لهذه المجموعة في هذا اليوم — ابدأ التحضير لإنشاء سجل جديد","This group has no session on this date — start marking to create a register")}</div>`}
-      <div class="hint" id="attSaved">${reg.saved ? D.att.savedAt + " " + (reg.savedAt || fmtTime(nowHHMM())) : D.att.notSaved}</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-h"><div><div class="card-t">${esc(gname(g))}</div>
-      <div class="card-s">${list.length} ${D.att.rows}</div></div>
-      <div class="card-a"><span class="pill p-grey"><i></i>${fmtDate(App.attDate,true)}</span></div></div>
-    ${rows}
-    <div class="card-b" style="border-top:1px solid var(--line-2);display:flex;gap:10px;align-items:center">
-      <div class="hint">${D.att.note}</div>
-      <div class="card-a">
-        ${canEdit ? `<button class="btn btn-g btn-sm" onclick="App.resetAtt()">${D.att.reset}</button>
-        <button class="btn btn-p btn-sm" onclick="App.saveAtt()">${D.att.save}</button>` : `<span class="hint">${T2("للقراءة فقط","Read only")}</span>`}
-      </div>
-    </div>
-  </div>`;
-};
-
-function nowHHMM(){ const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); }
-
-function attSummary(gid, date){
-  const D = I18n.d, marks = regFor(gid, date).marks;
-  let p = 0, a = 0, l = 0;
-  Object.values(marks).forEach(v => { if (v==="p") p++; else if (v==="a") a++; else if (v==="l") l++; });
-  const total = p + a + l;
-  const rate = total ? Math.round((p + l) / total * 100) : 0;
-  return `<div class="att-sum">
-    <div class="it"><div class="v" style="color:#136B48">${p}</div><div class="k">${D.att.sumP}</div></div>
-    <div class="it"><div class="v" style="color:#8A5E0E">${l}</div><div class="k">${D.att.sumL}</div></div>
-    <div class="it"><div class="v" style="color:#97352F">${a}</div><div class="k">${D.att.sumA}</div></div>
-    <div class="it"><div class="v">${rate}%</div><div class="k">${D.att.sumRate}</div></div>
-  </div>`;
-}
-
-/* ---------- fees ---------- */
-R.fees = function(){
-  const D = I18n.d;
-  if (!STUDENTS.length){
-    $("#s-fees").innerHTML = `
-      <div class="sec-head"><div><div class="sec-title">${D.fees.title}</div></div></div>
-      ${emptyState(T2("لا توجد اشتراكات بعد","No subscriptions yet"),
-        T2("تظهر الاشتراكات تلقائياً بمجرد إضافة أول طالب وتحديد مجموعته واشتراكه الشهري.",
-           "Subscriptions appear as soon as you add your first student with a group and a monthly fee."),
-        can("students.add") ? D.students.addStudent : "", "UI.newStudent()", IC.fees)}`;
-    return;
-  }
-  const t = totals();
-  let list = STUDENTS.slice();
-  if (App.feeFilter === "paid") list = list.filter(s => feeState(s) === "paid");
-  if (App.feeFilter === "partial") list = list.filter(s => feeState(s) === "partial");
-  if (App.feeFilter === "unpaid") list = list.filter(s => feeState(s) === "unpaid");
-  list.sort((a,b) => balance(b) - balance(a));
-
-  const dueDate = new Date(TODAY.getFullYear(), TODAY.getMonth(), 5);
-  const filters = [
-    ["all", D.fees.fAll, STUDENTS.length],
-    ["paid", D.fees.fPaid, STUDENTS.filter(s=>feeState(s)==="paid").length],
-    ["partial", D.fees.fPartial, STUDENTS.filter(s=>feeState(s)==="partial").length],
-    ["unpaid", D.fees.fUnpaid, STUDENTS.filter(s=>feeState(s)==="unpaid").length]
-  ];
-
-  const rows = list.map(s => {
-    const g = grp(s.groupId);
-    const pct = Math.round(s.paid / s.fee * 100);
-    const cls = pct >= 100 ? "" : pct >= 40 ? "warn" : "bad";
-    const late = balance(s) > 0 && TODAY > dueDate;
-    return `<tr>
-      <td><div class="who">${ava(s)}<div><div class="who-n">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
-        <div class="who-m">${s.id} · <span dir="ltr">${s.phone}</span></div></div></div></td>
-      <td class="hide-sm"><div class="strong" style="font-size:13px">${esc(gname(g))}</div><div class="t-sub">${esc(gteacher(g))}</div></td>
-      <td class="num hide-sm">${money(s.fee)}</td>
-      <td class="num hide-sm"><span style="color:#136B48;font-weight:650">${money(s.paid)}</span></td>
-      <td class="balance-cell" style="min-width:110px">
-        <div class="amt" style="color:${balance(s)>0?"#97352F":"var(--ink-3)"}">${balance(s)>0?money(balance(s)):D.fees.paidUp}</div>
-        <div class="prog ${cls}"><i style="width:${Math.min(100,pct)}%"></i></div>
-      </td>
-      <td class="hide-sm"><div class="${late?"":"hint"}">${fmtDate(dueDate)}</div></td>
-      <td class="hide-sm">${statusPill(s)}</td>
-      <td class="num">${can("fees.edit") ? `<button class="btn btn-g btn-sm" onclick="UI.payModal('${s.id}')">${IC.cash}<span class="hide-sm">${D.fees.pay}</span></button>` : ""}</td>
-    </tr>`;
-  }).join("");
-
-  $("#s-fees").innerHTML = `
-  <div class="sec-head">
-    <div><div class="sec-title">${D.fees.title}</div><div class="sec-sub">${D.fees.sub}</div></div>
-    <div class="sec-actions">${can("export") ? `<button class="btn btn-g" onclick="App.exportCsv('fees')">${D.common.export}</button>` : ""}
-      ${(can("fees.edit") && list.length) ? `<button class="btn btn-p" onclick="UI.payModal('${list[0].id}')">${IC.cash}${D.fees.recordPay}</button>` : ""}</div>
-  </div>
-
-  <div class="fee-kpis">
-    ${kpi(IC.fees, D.fees.kTotal, moneyShort(t.due), D.common.egp, `${STUDENTS.length} ${D.common.students}`)}
-    ${kpi(IC.check, D.fees.kPaid, moneyShort(t.paid), D.common.egp, `<b style="color:#136B48;font-weight:700">${Math.round(t.paid/t.due*100)}%</b> ${T2("نسبة التحصيل","collection rate")}`)}
-    ${kpi(IC.clock, D.fees.kDue, moneyShort(t.remaining), D.common.egp, `${STUDENTS.filter(s=>balance(s)>0).length} ${T2("طالب","students")}`)}
-    ${kpi(IC.alert, D.fees.kOwing, STUDENTS.filter(s=>balance(s)>0).length, D.common.students, `<span class="delta down">${T2("متأخر عن 5 ديسمبر","overdue since 5 Dec")}</span>`)}
-  </div>
-
-  <div class="card">
-    <div class="card-h" style="flex-wrap:wrap">
-      <div class="chips">${filters.map(f=>`<button class="chip ${App.feeFilter===f[0]?"on":""}" onclick="App.feeFilter='${f[0]}';R.fees()">${f[1]} <b>${f[2]}</b></button>`).join("")}</div>
-      <div class="card-a"><div class="hint">${D.common.month}</div></div>
-    </div>
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>${D.fees.cStudent}</th><th class="hide-sm">${D.fees.cGroup}</th>
-        <th class="num hide-sm">${D.fees.cFee}</th><th class="num hide-sm">${D.fees.cPaid}</th><th class="num">${D.fees.cBal}</th>
-        <th class="hide-sm">${D.fees.cDue}</th><th class="hide-sm">${D.fees.cStatus}</th><th></th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
-  </div>`;
-};
-
-/* =========================================================
-   Parent message screen
-   ========================================================= */
-function waPhone(p){ const d = p.replace(/\D/g,""); return "20" + d.replace(/^0/,""); }
-
-function buildMsg(s, tmpl){
-  const g = grp(s.groupId);
-  const pct = attPct(s);
-  const total = s.att.p + s.att.a + s.att.l;
-  const attended = s.att.p + s.att.l;
-  const score = 62 + (s.hue % 34);
-  const due = new Date(TODAY.getFullYear(), TODAY.getMonth(), 5);
-  const ar = I18n.lang === "ar";
-  const stu = s.female ? (ar ? "الطالبة" : "") : (ar ? "الطالب" : "");
-
-  if (tmpl === "fees"){
-    if (balance(s) === 0){
-      if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nنشكركم على سداد اشتراك شهر ${I18n.d.months[TODAY.getMonth()]} ${TODAY.getFullYear()} ${s.female?"للطالبة":"للطالب"} ${s.nameAr}\n${V("group")}: ${gname(g)}\nالمبلغ المسدد: ${money(s.paid)} من ${money(s.fee)}\n\nشاكرين تعاونكم،\n${brandName()}`;
-      return `Dear ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nThank you for settling the ${I18n.d.months[TODAY.getMonth()]} subscription for ${s.nameEn}\n${V("group")}: ${gname(g)}\nAmount paid: ${money(s.paid)} of ${money(s.fee)}\n\n${brandName()}`;
-    }
-    if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nتذكير بخصوص اشتراك شهر ${I18n.d.months[TODAY.getMonth()]} ${TODAY.getFullYear()} ${s.female?"للطالبة":"للطالب"} ${s.nameAr}\n${V("group")}: ${gname(g)}\nالمبلغ المستحق: ${money(balance(s))}\nتاريخ الاستحقاق: ${fmtDate(due)}\n\nشاكرين تعاونكم،\n${brandName()}`;
-    return `Good evening Mr. ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nA reminder about the ${I18n.d.months[TODAY.getMonth()]} subscription for ${s.nameEn}\n${V("group")}: ${gname(g)}\nOutstanding amount: ${money(balance(s))}\nDue date: ${fmtDate(due)}\n\nThank you for your cooperation,\n${brandName()}`;
-  }
-  if (tmpl === "att"){
-    if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nنود إبلاغكم بغياب ${s.female?"الطالبة":"الطالب"} ${s.nameAr} عن ${V("session")} ${gname(g)} يوم ${fmtDate(TODAY,true)}.\nنسبة الحضور هذا الشهر: ${pct}% (${attended} من ${total} حصص)\n\nيسعدنا استقباله في ${V("session")} تعويضية يوم الأربعاء الساعة ${fmtTime("18:00")}.\n\n${brandName()}`;
-    return `Dear ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nWe would like to let you know that ${s.nameEn} was absent from the ${gname(g)} ${V("session")} on ${fmtDate(TODAY,true)}.\nAttendance this month: ${pct}% (${attended} of ${total} sessions)\n\nWe would be glad to see him in the make-up session on Wednesday at ${fmtTime("18:00")}.\n\n${brandName()}`;
-  }
-  if (ar) return `تقرير مستوى ${s.female?"الطالبة":"الطالب"} ${s.nameAr}\n\n${V("group")}: ${gname(g)}\n${V("teacher")}: ${gteacher(g)}\nنسبة الحضور: ${pct}%\nتقييم الشهر: ${score} / 100\n\nملاحظة المعلم: أداء جيد في المسائل التطبيقية، ويحتاج مزيداً من التدريب على الأسئلة المقالية قبل الامتحان.\n\n${brandName()}`;
-  return `Progress report — ${s.nameEn}\n\n${V("group")}: ${gname(g)}\n${V("teacher")}: ${gteacher(g)}\nAttendance: ${pct}%\nMonthly assessment: ${score} / 100\n\nTeacher note: solid work on applied problems; more practice on written answers is needed before the exam.\n\n${brandName()}`;
-}
-
-R.msg = function(){
-  const D = I18n.d;
-  if (!STUDENTS.length){
-    $("#s-msg").innerHTML = `
-      <div class="sec-head"><div><div class="sec-title">${D.msg.title}</div></div></div>
-      ${emptyState(T2("لا يوجد طلاب لإرسال رسالة لهم","No students to message yet"),
-        T2("أضف طالباً أولاً، وستُبنى الرسالة تلقائياً من سجله: الاشتراك والحضور والتقييم.",
-           "Add a student first; the message is generated from their record: fees, attendance and assessment."),
-        can("students.add") ? D.students.addStudent : "", "UI.newStudent()", IC.msg)}`;
-    return;
-  }
-  if (!studentById(App.msgStudent)) App.msgStudent = STUDENTS[0].id;
-  const s = studentById(App.msgStudent) || STUDENTS[0];
-  if (!App.msgText) App.msgText = vocabText(buildMsg(s, App.msgTemplate));
-  const g = grp(s.groupId);
-
-  const picks = STUDENTS.map(x => `
-    <div class="pick ${x.id===s.id?"on":""}" onclick="App.pickStudent('${x.id}')">
-      ${ava(x)}<div class="who"><div class="who-n" style="font-size:13.2px">${esc(I18n.lang==="ar"?x.nameAr:x.nameEn)}</div>
-      <div class="who-m">${esc(gname(grp(x.groupId)))}</div></div>
-      ${balance(x) > 0 ? `<span class="pill p-red" style="font-size:10.5px">${moneyShort(balance(x))}</span>` : ""}
-    </div>`).join("");
-
-  const tmpls = [["fees",D.msg.tFees],["att",D.msg.tAtt],["progress",D.msg.tProgress]];
-
-  $("#s-msg").innerHTML = `
-  <div class="sec-head">
-    <div><div class="sec-title">${D.msg.title}</div><div class="sec-sub">${D.msg.sub}</div></div>
-  </div>
-  <div class="msg-grid">
-    <div class="card">
-      <div class="card-h"><div><div class="card-t">${D.msg.pickStudent}</div>
-        <div class="card-s">${STUDENTS.length} ${D.common.students}</div></div></div>
-      <div style="padding:10px 12px 4px"><div class="search" style="width:100%">
-        ${IC.search}<input id="msgSearch" placeholder="${D.students.searchPh}" oninput="App.filterPicks(this.value)">
-      </div></div>
-      <div class="picklist" id="pickList">${picks}</div>
-    </div>
-
-    <div class="card">
-      <div class="card-h">
-        <div><div class="card-t">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)}</div>
-          <div class="card-s">${esc(gname(g))} · ${esc(I18n.lang==="ar"?s.parentAr:s.parentEn)} · <span dir="ltr">${s.phone}</span></div></div>
-        <div class="card-a">${statusPill(s)}</div>
-      </div>
-      <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
-        <div class="chips">${tmpls.map(t=>`<button class="chip ${App.msgTemplate===t[0]?"on":""}" onclick="App.setTemplate('${t[0]}')">${t[1]}</button>`).join("")}</div>
-
-        <div class="wa-phone">
-          <div class="wa">
-            <div class="wa-in">
-              <div class="wa-h"><div class="ava" style="width:24px;height:24px;font-size:10px;background:#DCF8C6;color:#3C6B2F">${esc(initials(s))}</div>
-                <div class="n">${esc(I18n.lang==="ar"?s.parentAr:s.parentEn)}</div><div class="t">${T2("واتساب","WhatsApp")}</div></div>
-              <div class="wa-body" id="waBody">${esc(App.msgText)}</div>
-              <div class="wa-foot">${fmtTime(nowHHMM())}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2 12 5 5L18 6"/><path d="m11 15 2 2L21 8"/></svg></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>${D.msg.edit}</label>
-          <textarea class="inp" id="msgEdit" rows="9" oninput="App.msgText=this.value;document.getElementById('waBody').textContent=this.value">${esc(App.msgText)}</textarea>
-        </div>
-
-        <div class="msg-tools">
-          <button class="btn btn-p" onclick="App.sendMsg()">${IC.send}${D.msg.send}</button>
-          <button class="btn btn-g" onclick="App.copyMsg()">${IC.copy}${D.msg.copy}</button>
-          <button class="btn btn-g" onclick="App.copyLink()">${D.msg.copyLink}</button>
-          <button class="btn btn-g" onclick="App.regen()">${D.msg.regen}</button>
-        </div>
-        <div class="hint">${D.msg.placeholders}</div>
-      </div>
-    </div>
-  </div>`;
-};
-
-App.pickStudent = function(id){ App.msgStudent = id; App.msgText = ""; R.msg(); };
-App.setTemplate = function(t){ App.msgTemplate = t; App.msgText = ""; R.msg(); };
-App.regen = function(){ App.msgText = ""; R.msg(); App.toast(T2("تم تحديث الرسالة","Message regenerated")); };
-App.filterPicks = function(q){
-  q = q.trim().toLowerCase();
-  const list = STUDENTS.filter(s => (s.nameAr + " " + s.nameEn + " " + s.phone).toLowerCase().includes(q));
-  $("#pickList").innerHTML = list.map(x => `
-    <div class="pick ${x.id===App.msgStudent?"on":""}" onclick="App.pickStudent('${x.id}')">
-      ${ava(x)}<div class="who"><div class="who-n" style="font-size:13.2px">${esc(I18n.lang==="ar"?x.nameAr:x.nameEn)}</div>
-      <div class="who-m">${esc(gname(grp(x.groupId)))}</div></div>
-      ${balance(x) > 0 ? `<span class="pill p-red" style="font-size:10.5px">${moneyShort(balance(x))}</span>` : ""}
-    </div>`).join("") || `<div class="empty">${I18n.d.students.empty}</div>`;
-};
-
-/* =========================================================
-   Users & permissions screen (admin only)
-   ========================================================= */
+/* ---------- staff (admin) ---------- */
 R.users = function(){
-  const D = I18n.d, ar = I18n.lang === "ar";
-  const rows = USERS.map(u => {
-    const me = Session.user && Session.user.id === u.id;
+  const D = I18n.d;
+  const rows = S.staff.map(u => {
+    const me = S.profile && u.id === S.profile.id;
     return `<tr>
-      <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((ar ? u.nameAr : u.nameEn).replace(/^(م\.|أ\.|د\.)\s*/,"").split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join(""))}</div>
-        <div><div class="who-n">${esc(ar ? u.nameAr : u.nameEn)} ${me ? `<span class="pill p-green" style="font-size:10px"><i></i>${D.usr.you}</span>` : ""}</div>
+      <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((u.name_ar||u.username||"?").slice(0,2))}</div>
+        <div><div class="who-n">${esc(I18n.lang==="ar" ? (u.name_ar||u.username) : (u.name_en||u.name_ar||u.username))}
+          ${me ? `<span class="pill p-green" style="font-size:10px"><i></i>${T2("أنت","you")}</span>` : ""}</div>
         <div class="who-m" dir="ltr">${esc(u.username)}</div></div></div></td>
-      <td><span class="pill ${u.role === "admin" ? "p-green" : u.role === "accountant" ? "p-gold" : "p-grey"}"><i></i>${roleName(u.role)}</span></td>
-      <td class="hide-sm">${(ROLES[u.role] ? ROLES[u.role].screens : []).map(s => D.nav[s] || s).join(" · ")}</td>
-      <td class="hide-sm">${fmtDate(u.created)}</td>
-      <td class="num">${(can("users.manage") && !me) ? `<button class="icon-btn" style="width:30px;height:30px" onclick="App.delUser('${u.id}')" title="${D.usr.del}">${IC.alert}</button>` : ""}</td>
+      <td><span class="pill ${u.role==="admin"?"p-green":u.role==="accountant"?"p-gold":"p-grey"}"><i></i>${roleName(u.role)}</span></td>
+      <td class="hide-sm">${fmtDate((u.created_at||"").slice(0,10))}</td>
     </tr>`;
   }).join("");
 
   $("#s-users").innerHTML = `
   <div class="sec-head">
-    <div><div class="sec-title">${D.usr.title}</div><div class="sec-sub">${D.usr.sub}</div></div>
-    <div class="sec-actions">${can("users.manage") ? `<button class="btn btn-p" onclick="UI.newUser()">${IC.plus}${D.usr.add}</button>` : ""}</div>
+    <div><div class="sec-title">${D.usr.title}</div><div class="sec-sub">${T2("كل من يستطيع الدخول إلى أكاديميتك","Everyone who can sign in to your academy")}</div></div>
+    <div class="sec-actions">${can("users.manage") ? `<button class="btn btn-p" onclick="UI.staffModal()">${IC.plus}${D.usr.add}</button>` : ""}</div>
   </div>
-
   <div class="card" style="margin-bottom:14px">
-    <div class="card-h"><div><div class="card-t">${D.usr.permsTitle}</div><div class="card-s">${D.usr.roleHint}</div></div></div>
-    <div class="card-b role-grid">
-      ${Object.keys(ROLES).map(r => `<div class="role-card">
-        <div class="role-h">${roleName(r)}</div>
-        <div class="role-s">${ROLES[r].screens.map(s => D.nav[s] || s).join(" · ")}</div>
-      </div>`).join("")}
+    <div class="card-h">
+      <div><div class="card-t">${T2("رابط الأكاديمية","Your academy link")}</div>
+        <div class="card-s">${T2("شارك هذا الرابط مع فريقك: يفتح صفحة دخول أكاديميتك وحدها دون قائمة الأكاديميات",
+                                "Share this with your staff: it opens your academy's sign-in page without the academy list")}</div></div>
+      <div class="card-a"><button class="btn btn-p btn-sm" onclick="App.copyAcademyLink()">${T2("نسخ الرابط","Copy link")}</button></div>
     </div>
+    <div class="card-b"><div class="link-box" id="acLink" dir="ltr">${esc(App.academyLink())}</div></div>
   </div>
 
   <div class="card">
     <div class="tbl-wrap"><table>
-      <thead><tr><th>${D.usr.cName}</th><th>${D.usr.cRole}</th><th class="hide-sm">${D.usr.canSee}</th>
-        <th class="hide-sm">${D.usr.cCreated}</th><th></th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
-  </div>`;
-};
-
-/* =========================================================
-   Settings — academy type (admin only)
-   ========================================================= */
-R.settings = function(){
-  const D = I18n.d, ar = I18n.lang === "ar";
-  const keys = [["group","group"],["teacher","teacher"],["subject","subject"],["session","session"],["student","student"],["room","room"]];
-  const rows = [["group","مجموعة","Group"],["teacher","مدرّس","Teacher"],["subject","مادة","Subject"],
-    ["session","حصة دراسية","Session"],["student","طالب","Student"],["room","قاعة","Room"]]
-    .map(k => `<tr><td class="strong">${k[1]} / ${k[2]}</td>
-      <td>${VOC.sport.ar[k[0]] ? VOC.sport.ar[k[0]] : ""}</td>
-      <td>${VOC.sport.en[k[0]] || ""}</td></tr>`).join("");
-
-  $("#s-settings").innerHTML = `
-  <div class="sec-head">
-    <div><div class="sec-title">${D.set.title}</div><div class="sec-sub">${D.set.sub}</div></div>
+      <thead><tr><th>${D.usr.cName}</th><th>${D.usr.cRole}</th><th class="hide-sm">${D.usr.cCreated}</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="3"><div class="empty">${T2("لا يوجد موظفون بعد","No staff yet")}</div></td></tr>`}</tbody>
+    </table></div>
   </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-h"><div><div class="card-t">${D.set.type}</div><div class="card-s">${D.set.typeSub}</div></div></div>
-    <div class="card-b"><div class="type-grid" data-novoc>
-      <button class="type-card ${App.type === "edu" ? "on" : ""}" onclick="App.setType('edu')">
-        <div class="type-t">${T2("سنتر تعليمي","Education centre")}</div>
-        <div class="type-s">${T2("مجموعة · مدرّس · مادة · حصة دراسية","Group · Teacher · Subject · Session")}</div></button>
-      <button class="type-card ${App.type === "sport" ? "on" : ""}" onclick="App.setType('sport')">
-        <div class="type-t">${T2("أكاديمية رياضية","Sports academy")}</div>
-        <div class="type-s">${T2("فريق · مدرب · رياضة · حصة تدريب","Team · Coach · Sport · Training session")}</div></button>
-    </div></div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-h"><div><div class="card-t">${D.set.identity}</div><div class="card-s">${D.set.identitySub}</div></div></div>
-    <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
-      <div class="row-2">
-        <div class="field"><label>${D.set.nameAr}</label><input class="inp" id="brNameAr" value="${esc(App.brand.nameAr || DICT.ar.academy)}"></div>
-        <div class="field"><label>${D.set.nameEn}</label><input class="inp" id="brNameEn" dir="ltr" value="${esc(App.brand.nameEn || DICT.en.academy)}"></div>
-      </div>
-      <div class="row-2">
-        <div class="field"><label>${D.set.centreAr}</label><input class="inp" id="brCentreAr" value="${esc(App.brand.centreAr || DICT.ar.brandTag)}"></div>
-        <div class="field"><label>${D.set.centreEn}</label><input class="inp" id="brCentreEn" dir="ltr" value="${esc(App.brand.centreEn || DICT.en.brandTag)}"></div>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <button class="btn btn-p" onclick="App.saveBrand()">${IC.check}${D.set.saveName}</button>
-        <button class="btn btn-g" onclick="App.resetBrand()">${D.set.resetName}</button>
-        <div class="hint">${D.set.nameHint}</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-h"><div><div class="card-t">${D.set.data}</div><div class="card-s">${D.set.dataSub}</div></div>
-      <div class="card-a"><span class="pill ${Demo.isEmpty() ? "p-grey" : "p-green"}"><i></i>${Demo.isEmpty() ? D.set.emptyNow : D.set.hasData}</span></div></div>
-    <div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <button class="btn btn-p" onclick="App.loadDemo()">${IC.plus}${D.set.loadDemo}</button>
-      <button class="btn btn-g" onclick="App.clearData()">${D.set.clearData}</button>
-      <div class="hint" style="margin-inline-start:auto">${STUDENTS.length} ${T2("طالب","students")} · ${GROUPS.length} ${T2("مجموعة","groups")} · ${PAYMENTS.length} ${T2("دفعة","payments")}</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-h"><div><div class="card-t">${D.set.vocab}</div><div class="card-s">${D.set.vocabSub}</div></div>
-      <div class="card-a"><span class="pill p-green"><i></i>${App.type === "sport" ? T2("رياضي","Sports") : T2("تعليمي","Education")}</span></div></div>
-    <div class="tbl-wrap" data-novoc><table>
-      <thead><tr><th>${T2("المصطلح","Term")}</th><th>${T2("رياضي","Sports")}</th><th>${T2("تعليمي","Education")}</th></tr></thead>
-      <tbody>${[["group","مجموعة","Group"],["teacher","مدرّس","Teacher"],["subject","مادة","Subject"],
-        ["session","حصة","Session"],["student","طالب","Student"],["room","قاعة","Room"]].map(k=>`<tr>
-        <td class="strong">${ar ? k[1] : k[2]}</td>
-        <td>${VOC.sport[ar ? "ar" : "en"][k[0]]}</td>
-        <td>${VOC.edu[ar ? "ar" : "en"][k[0]]}</td></tr>`).join("")}</tbody></table></div>
-  </div>`;
+  <div class="hint" style="margin-top:10px">${T2("كل موظف يدخل باسمه وكلمة مروره. المدير يرى كل الشاشات، المحاسب يرى الطلاب والاشتراكات، والمدرّس يرى المجموعات والحضور.",
+    "Each staff member signs in with their own username and password. Admin sees everything, the accountant sees students and fees, the teacher sees groups and attendance.")}</div>`;
 };
 
-/* =========================================================
-   Interactions
-   ========================================================= */
-const UI = {
-  openNav(){ $("#side").classList.add("open"); $("#scrim").classList.add("on"); },
-  closeNav(){ $("#side").classList.remove("open"); $("#scrim").classList.remove("on"); },
-  openModal(html){ $("#modal").innerHTML = html; $("#overlay").classList.add("on"); applyVocab($("#modal")); },
-  setupType(){
-    UI.openModal(`
-      <div class="modal-h"><div class="modal-t">${T2("نوع الأكاديمية","Academy type")}</div>
-        <div class="modal-s">${T2("يحدد هذا الاختيار المفردات في كل الشاشات. يمكن تغييره لاحقاً من الإعدادات.","This choice sets the wording across every screen. You can change it later in settings.")}</div></div>
-      <div class="modal-b"><div class="type-grid" data-novoc>
-        <button class="type-card" onclick="UI.closeModal();App.setType('edu')">
-          <div class="type-t">${T2("سنتر تعليمي","Education centre")}</div>
-          <div class="type-s">${T2("مجموعة · مدرّس · مادة · حصة دراسية","Group · Teacher · Subject · Session")}</div></button>
-        <button class="type-card" onclick="UI.closeModal();App.setType('sport')">
-          <div class="type-t">${T2("أكاديمية رياضية","Sports academy")}</div>
-          <div class="type-s">${T2("فريق · مدرب · رياضة · حصة تدريب","Team · Coach · Sport · Training session")}</div></button>
-      </div></div>`);
-  },
-  closeModal(){ $("#overlay").classList.remove("on"); },
-  bell(e){
-    if (e && e.stopPropagation) e.stopPropagation();
-    const pop = $("#bellPop");
-    if (!pop) return;
-    pop.innerHTML = UI.bellHtml();
-    pop.classList.toggle("on");
-  },
-  bellHtml(){
-    const D = I18n.d;
-    const unsaved = attBadge();
-    const owing = STUDENTS.filter(s => balance(s) > 0).length;
-    const low = GROUPS.filter(g => {
-      const list = STUDENTS.filter(s => s.groupId === g.id);
-      if (!list.length) return false;
-      return Math.round(list.reduce((a,s)=>a+attPct(s),0)/list.length) < 85;
-    }).length;
-    const items = [];
-    if (unsaved && canScreen("att")) items.push(["att", IC.att, D.bell.unsaved + " (" + unsaved + ")", D.bell.unsavedSub]);
-    if (owing && can("fees.view")) items.push(["fees", IC.fees, D.bell.owing + " (" + owing + ")", D.bell.owingSub]);
-    if (low && canScreen("groups")) items.push(["groups", IC.groups, D.bell.lowAtt + " (" + low + ")", D.bell.lowAttSub]);
-    const head = `<div class="bell-h">${D.bell.title}</div>`;
-    if (!items.length) return head + `<div class="bell-empty">${D.bell.empty}</div>`;
-    return head + items.map(i => `<div class="bell-i" onclick="UI.closeBell();App.go('${i[0]}')">
-      <div class="bell-ic">${i[1]}</div>
-      <div><div class="bell-t">${i[2]}</div><div class="bell-s">${i[3]}</div></div></div>`).join("");
-  },
-  closeBell(){ const p = $("#bellPop"); if (p) p.classList.remove("on"); },
-
-  profile(id){
-    const s = studentById(id); if (!s) return;
-    const D = I18n.d, g = grp(s.groupId), ar = I18n.lang === "ar";
-    const showFees = can("fees.view");
-    const hist = PAYMENTS.map((p,i) => ({ p, i })).filter(x => x.p.studentIdx === STUDENTS.indexOf(s));
-    const mKey = { cash:"mCash", vodafone:"mVodafone", insta:"mInsta", bank:"mBank" };
-    UI.openModal(`
-      <div class="modal-h">
-        <div class="modal-t">${esc(ar ? s.nameAr : s.nameEn)}</div>
-        <div class="modal-s">${s.id} · ${esc(gname(g))} · ${esc(gteacher(g))}</div>
-      </div>
-      <div class="modal-b">
-        <div class="amount-big">
-          <div><div class="k">${D.prof.attendance}</div><div class="v">${attPct(s)}%</div></div>
-          ${showFees ? `<div style="text-align:end"><div class="k">${D.prof.balance}</div>
-            <div class="v" style="color:${balance(s)>0?"#97352F":"#136B48"}">${money(balance(s))}</div></div>` : ""}
-        </div>
-        <div class="prof-grid">
-          <div><div class="k">${D.prof.parent}</div><div class="v">${esc(ar ? s.parentAr : s.parentEn)}</div></div>
-          <div><div class="k">${D.prof.phone}</div><div class="v" dir="ltr">${s.phone}</div></div>
-          <div><div class="k">${D.prof.joined}</div><div class="v">${fmtDate(s.joined)}</div></div>
-          <div><div class="k">${D.prof.attendance}</div><div class="v">${s.att.p + s.att.l} / ${s.att.p + s.att.l + s.att.a}</div></div>
-          ${App.type === "sport"
-            ? `<div><div class="k">${T2("المواليد","Born")}</div><div class="v">${g.birthYear || "—"}</div></div>
-               <div><div class="k">${T2("الرياضة","Sport")}</div><div class="v">${esc(gsubject(g))}</div></div>`
-            : `<div><div class="k">${T2("آخر تقييم","Last assessment")}</div><div class="v">${s.assess ? s.assess + " / 100" : "—"}</div></div>
-               <div><div class="k">${T2("المادة","Subject")}</div><div class="v">${esc(gsubject(g))}</div></div>`}
-        </div>
-        ${showFees ? `<div>
-          <div class="k" style="font-size:12px;color:var(--ink-3);margin-bottom:6px">${D.prof.history}</div>
-          ${hist.length ? hist.map(x => `<div class="feed-i" style="padding:7px 0">
-            <div class="feed-b" style="flex:1"><div class="feed-t"><b>${money(x.p.amount)}</b></div>
-              <div class="feed-m">${D.fees[mKey[x.p.method]] || ""} · ${fmtDate(x.p.when)}</div></div></div>`).join("")
-            : `<div class="hint">${D.prof.noHistory}</div>`}
-        </div>` : ""}
-      </div>
-      <div class="modal-f">
-        <button class="btn btn-g" onclick="UI.closeModal()">${D.prof.close}</button>
-        <button class="btn btn-g" onclick="UI.closeModal();App.msgStudent='${s.id}';App.msgText='';App.go('msg')">${IC.msg}${D.prof.message}</button>
-        ${can("fees.edit") ? `<button class="btn btn-p" onclick="UI.payModal('${s.id}')">${IC.cash}${D.prof.pay}</button>` : ""}
-      </div>`);
-  },
-
-  newStudent(){
-    if (!can("students.add")) return;
-    const D = I18n.d;
-    const opts = GROUPS.map(g => `<option value="${g.id}">${esc(gname(g))} · ${money(g.fee)}</option>`).join("");
-    UI.openModal(`
-      <div class="modal-h"><div class="modal-t">${D.addStu.title}</div>
-        <div class="modal-s">${T2("سيُضاف إلى قائمة الطلاب ويُحفظ على هذا الجهاز","Added to the student list and saved on this device")}</div></div>
-      <div class="modal-b">
-        <div class="field"><label>${D.addStu.nameAr}</label><input class="inp" id="nsNameAr"></div>
-        <div class="field"><label>${D.addStu.nameEn}</label><input class="inp" id="nsNameEn" dir="ltr"></div>
-        <div class="field"><label>${D.addStu.parent}</label><input class="inp" id="nsParent"></div>
-        <div class="field"><label>${D.addStu.phone}</label><input class="inp" id="nsPhone" dir="ltr" placeholder="01xxxxxxxxx"></div>
-        <div class="row-2">
-          <div class="field"><label>${D.addStu.group}</label><select class="inp" id="nsGroup" onchange="UI.syncFee()">${opts}</select></div>
-          <div class="field"><label>${D.addStu.fee}</label><input class="inp num" id="nsFee" type="number" value="${GROUPS[0] ? GROUPS[0].fee : 0}"></div>
-        </div>
-        <div class="field"><label>${D.addStu.gender}</label>
-          <select class="inp" id="nsGender"><option value="m">${D.addStu.male}</option><option value="f">${D.addStu.female}</option></select></div>
-        <div class="auth-err" id="nsErr"></div>
-      </div>
-      <div class="modal-f">
-        <button class="btn btn-g" onclick="UI.closeModal()">${D.common.cancel}</button>
-        <button class="btn btn-p" onclick="App.addStudent()">${IC.plus}${D.addStu.save}</button>
-      </div>`);
-  },
-  syncFee(){
-    const gid = $("#nsGroup").value, g = grp(gid);
-    if (g && $("#nsFee")) $("#nsFee").value = g.fee;
-  },
-
-  newGroup(){
-    if (!can("groups.add")) return;
-    const D = I18n.d;
-    const days = I18n.d.days.map((d,i) => `<label class="day-chip"><input type="checkbox" id="ngDay${i}"><span>${d}</span></label>`).join("");
-    UI.openModal(`
-      <div class="modal-h"><div class="modal-t">${D.addGrp.title}</div>
-        <div class="modal-s">${T2("تظهر فوراً في الجدول والحضور","Appears immediately in the schedule and attendance")}</div></div>
-      <div class="modal-b">
-        <div class="field"><label>${D.addGrp.nameAr}</label><input class="inp" id="ngNameAr"></div>
-        <div class="field"><label>${D.addGrp.nameEn}</label><input class="inp" id="ngNameEn" dir="ltr"></div>
-        <div class="row-2">
-          <div class="field"><label>${V("subject")}</label><input class="inp" id="ngSubject" placeholder="${App.type === "sport" ? T2("مثال: كرة قدم","e.g. Football") : T2("مثال: رياضيات","e.g. Mathematics")}"></div>
-          ${App.type === "sport" ? `<div class="field"><label>${T2("سنة الميلاد","Birth year")}</label><input class="inp num" id="ngBirth" type="number" value="2010"></div>` : ""}
-        </div>
-        <div class="row-2">
-          <div class="field"><label>${D.addGrp.teacher}</label><input class="inp" id="ngTeacher"></div>
-          <div class="field"><label>${D.addGrp.room}</label><input class="inp" id="ngRoom" value="${T2("قاعة 1","Room 1")}"></div>
-        </div>
-        <div class="row-2">
-          <div class="field"><label>${D.addGrp.fee}</label><input class="inp num" id="ngFee" type="number" value="800"></div>
-          <div class="field"><label>${D.addGrp.capacity}</label><input class="inp num" id="ngCap" type="number" value="16"></div>
-        </div>
-        <div class="field"><label>${D.addGrp.time}</label><input class="inp" id="ngTime" type="time" value="17:00"></div>
-        <div class="field"><label>${D.addGrp.days}</label><div class="day-chips">${days}</div></div>
-        <div class="auth-err" id="ngErr"></div>
-      </div>
-      <div class="modal-f">
-        <button class="btn btn-g" onclick="UI.closeModal()">${D.common.cancel}</button>
-        <button class="btn btn-p" onclick="App.addGroup()">${IC.plus}${D.addGrp.save}</button>
-      </div>`);
-  },
-
-  newUser(){
-    if (!can("users.manage")) return;
-    const D = I18n.d;
-    const roles = Object.keys(ROLES).map(r => `<option value="${r}">${roleName(r)}</option>`).join("");
-    UI.openModal(`
-      <div class="modal-h"><div class="modal-t">${D.usr.newUser}</div>
-        <div class="modal-s">${D.usr.roleHint}</div></div>
-      <div class="modal-b">
-        <div class="field"><label>${D.usr.nameAr}</label><input class="inp" id="nuNameAr"></div>
-        <div class="field"><label>${D.usr.nameEn}</label><input class="inp" id="nuNameEn" dir="ltr"></div>
-        <div class="row-2">
-          <div class="field"><label>${D.usr.username}</label><input class="inp" id="nuUser" dir="ltr"></div>
-          <div class="field"><label>${D.usr.password}</label><input class="inp" id="nuPass" dir="ltr"></div>
-        </div>
-        <div class="field"><label>${D.usr.role}</label><select class="inp" id="nuRole">${roles}</select></div>
-        <div class="auth-err" id="nuErr"></div>
-      </div>
-      <div class="modal-f">
-        <button class="btn btn-g" onclick="UI.closeModal()">${D.common.cancel}</button>
-        <button class="btn btn-p" onclick="App.addUser()">${IC.plus}${D.usr.create}</button>
-      </div>`);
-  },
-
-  payModal(id){
-    if (!can("fees.edit")) return;
-    App.payingId = id;
-    const s = studentById(id);
-    const bal = balance(s);
-    const opts = [["cash","mCash"],["vodafone","mVodafone"],["insta","mInsta"],["bank","mBank"]]
-      .map(o => `<option value="${o[0]}">${I18n.d.fees[o[1]]}</option>`).join("");
-    UI.openModal(`
-      <div class="modal-h">
-        <div class="modal-t">${I18n.d.fees.recordPay}</div>
-        <div class="modal-s">${esc(I18n.lang==="ar"?s.nameAr:s.nameEn)} · ${esc(gname(grp(s.groupId)))}</div>
-      </div>
-      <div class="modal-b">
-        <div class="amount-big">
-          <div><div class="k">${I18n.d.fees.cFee}</div><div class="v">${money(s.fee)}</div></div>
-          <div style="text-align:end"><div class="k">${I18n.d.fees.cBal}</div>
-            <div class="v" style="color:${bal>0?"#97352F":"#136B48"}">${money(bal)}</div></div>
-        </div>
-        <div class="field">
-          <label>${I18n.d.fees.amount}</label>
-          <input class="inp num" id="payAmount" type="number" inputmode="numeric" min="0" max="${bal}" value="${bal}" oninput="UI.payPreview()">
-          <div style="display:flex;gap:6px;margin-top:2px">
-            <button class="chip" onclick="document.getElementById('payAmount').value=${bal};UI.payPreview()">${I18n.d.fees.full}</button>
-            <button class="chip" onclick="document.getElementById('payAmount').value=${Math.round(bal/2)};UI.payPreview()">${Math.round(bal/2)}</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>${I18n.d.fees.method}</label>
-          <select class="inp" id="payMethod">${opts}</select>
-        </div>
-        <div class="field">
-          <label>${I18n.d.fees.note}</label>
-          <input class="inp" id="payNote" placeholder="${I18n.d.fees.notePh}">
-        </div>
-        <div class="amount-big" id="payAfter">
-          <div class="k">${I18n.d.fees.balanceAfter}</div>
-          <div class="v" id="payAfterV">${money(0)}</div>
-        </div>
-      </div>
-      <div class="modal-f">
-        <button class="btn btn-g" onclick="UI.closeModal()">${I18n.d.common.cancel}</button>
-        <button class="btn btn-p" onclick="App.confirmPay('${s.id}')">${IC.check}${I18n.d.fees.confirm}</button>
-      </div>`);
-    UI.payPreview();
-  },
-  payPreview(){
-    const s = studentById(App.payingId); if (!s) return;
-    const el = $("#payAmount");
-    const v = Math.max(0, Math.min(balance(s), Number((el && el.value) || 0)));
-    const out = $("#payAfterV"); if (out) out.textContent = money(balance(s) - v);
-  }
-};
-
-/* --- payments --- */
-App.payingId = null;
-
-App.confirmPay = function(id){
-  if (!can("fees.edit")) return;
-  const s = studentById(id);
-  const amt = Math.max(0, Math.min(balance(s), Number($("#payAmount").value || 0)));
-  const method = $("#payMethod").value;
-  const note = ($("#payNote").value || "").trim();
-  if (amt <= 0){ App.toast(T2("أدخل مبلغاً صحيحاً","Enter a valid amount")); return; }
-  s.paid = Math.min(s.fee, s.paid + amt);
-  PAYMENTS.unshift({ studentIdx: STUDENTS.indexOf(s), amount: amt, method, when: new Date(),
-    noteAr: note || "دفعة", noteEn: note || "Payment" });
-  UI.closeModal();
-  Store.save();
-  App.toast(I18n.d.fees.paidOk);
-  R.fees(); R.dash();
-  if (App.route === "students") R.students();
-  if (App.route === "users") R.users();
-};
-
-/* --- attendance --- */
-App.setAttDate = function(d){
-  App.attDate = d || iso(TODAY);
-  Store.save();
-  R.att();
-};
-
-App.mark = function(sid, v){
-  if (!can("att.edit")) return;
-  const gid = App.attGroup;
-  const r = regFor(gid, App.attDate);
-  r.marks[sid] = v;
-  r.saved = false;
-  const row = document.querySelector(`.att-row[data-row="${sid}"]`);
-  if (row) $$(".mark button", row).forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  $("#attSum").innerHTML = attSummary(gid, App.attDate);
-  const sv = $("#attSaved"); if (sv) sv.textContent = I18n.d.att.notSaved;
-  Store.save();
-};
-
-App.markAll = function(v){
-  if (!can("att.edit")) return;
-  const gid = App.attGroup;
-  const r = regFor(gid, App.attDate);
-  STUDENTS.filter(s => s.groupId === gid).forEach(s => { r.marks[s.id] = v; });
-  r.saved = false;
-  Store.save();
-  R.att();
-  App.toast(T2("تم تحضير كل الطلاب","All students marked"));
-};
-
-App.resetAtt = function(){
-  if (!can("att.edit")) return;
-  const gid = App.attGroup;
-  const r = regFor(gid, App.attDate);
-  STUDENTS.filter(s => s.groupId === gid).forEach(s => { r.marks[s.id] = ""; });
-  r.saved = false;
-  Store.save();
-  R.att();
-};
-
-App.saveAtt = function(){
-  if (!can("att.edit")) return;
-  const gid = App.attGroup;
-  const r = regFor(gid, App.attDate);
-  r.saved = true;
-  r.savedAt = fmtTime(nowHHMM());
-  const sv = $("#attSaved");
-  if (sv) sv.textContent = I18n.d.att.savedAt + " " + r.savedAt;
-  Store.save();
-  App.toast(I18n.d.att.saved);
-  R.dash();
-  App.renderShell();
-};
-
-/* --- new student / group / user --- */
-App.addStudent = function(){
-  if (!can("students.add")) return;
-  const D = I18n.d, err = $("#nsErr");
-  const nameAr = ($("#nsNameAr").value || "").trim();
-  const nameEn = ($("#nsNameEn").value || "").trim();
-  const parent = ($("#nsParent").value || "").trim();
-  const phone = ($("#nsPhone").value || "").trim();
-  const gid = $("#nsGroup").value;
-  const fee = Number($("#nsFee").value || 0);
-  const female = $("#nsGender").value === "f";
-  if (!nameAr){ err.textContent = D.addStu.errName; return; }
-  if (!gid || !grp(gid)){ err.textContent = D.addStu.errGroup; return; }
-  if (!fee || fee <= 0){ err.textContent = D.addStu.errFee; return; }
-  if (phone && STUDENTS.some(s => s.phone.replace(/\D/g,"") === phone.replace(/\D/g,""))){ err.textContent = D.addStu.dupPhone; return; }
-  const nums = STUDENTS.map(s => Number(String(s.id).replace(/\D/g,"")) || 0);
-  const nextId = "ST" + (Math.max.apply(null, nums.concat([100])) + 1);
-  const g = grp(gid);
-  STUDENTS.push({
-    id: nextId, nameAr, nameEn: nameEn || nameAr, parentAr: parent || "—", parentEn: parent || "—",
-    phone: phone || "—", groupId: gid,
-    gradeAr: (g.nameAr.split("—")[1] || "").trim() || "—",
-    gradeEn: (g.nameEn.split("—")[1] || "").trim() || "—",
-    joined: iso(TODAY), fee, paid: 0, att: { p:0, a:0, l:0 },
-    hue: (STUDENTS.length * 47 + 168) % 360, female, lastVisit: TODAY, note: ""
-  });
-  Store.save();
-  UI.closeModal();
-  App.toast(D.addStu.ok);
-  R.students(); R.dash(); R.groups(); R.fees();
-  App.renderShell();
-};
-
-App.addGroup = function(){
-  if (!can("groups.add")) return;
-  const D = I18n.d, err = $("#ngErr");
-  const nameAr = ($("#ngNameAr").value || "").trim();
-  const nameEn = ($("#ngNameEn").value || "").trim();
-  const teacher = ($("#ngTeacher").value || "").trim();
-  const room = ($("#ngRoom").value || "").trim();
-  const fee = Number($("#ngFee").value || 0);
-  const cap = Number($("#ngCap").value || 0);
-  const time = $("#ngTime").value || "17:00";
-  const subject = ($("#ngSubject").value || "").trim();
-  const birth = $("#ngBirth") ? ($("#ngBirth").value || "").trim() : "";
-  const days = [];
-  for (let i = 0; i < 7; i++){ const c = $("#ngDay" + i); if (c && c.checked) days.push(i); }
-  if (!nameAr){ err.textContent = D.addGrp.errName; return; }
-  if (!fee || fee <= 0){ err.textContent = D.addGrp.errFee; return; }
-  if (!days.length){ err.textContent = D.addGrp.errDays; return; }
-  const nums = GROUPS.map(g => Number(String(g.id).replace(/\D/g,"")) || 0);
-  const gid = "G" + (Math.max.apply(null, nums.concat([0])) + 1);
-  GROUPS.push({
-    id: gid, nameAr, nameEn: nameEn || nameAr,
-    subjectAr: subject || nameAr.split("—")[0].trim(), subjectEn: subject || (nameEn || nameAr).split("—")[0].trim(),
-    sportAr: subject || nameAr.split("—")[0].trim(), sportEn: subject || (nameEn || nameAr).split("—")[0].trim(),
-    birthYear: birth || "—",
-    teacherAr: teacher || "—", teacherEn: teacher || "—", days, time, roomAr: room || "—", roomEn: room || "—",
-    fee, capacity: cap || 15, attAvg: 0
-  });
-  const day = iso(TODAY);
-  if (!REG[day]) REG[day] = {};
-  Store.save();
-  UI.closeModal();
-  App.toast(D.addGrp.ok);
-  R.groups(); R.dash(); R.att();
-  App.renderShell();
-};
-
-App.addUser = function(){
-  if (!can("users.manage")) return;
-  const D = I18n.d, err = $("#nuErr");
-  const nameAr = ($("#nuNameAr").value || "").trim();
-  const nameEn = ($("#nuNameEn").value || "").trim();
-  const username = ($("#nuUser").value || "").trim().toLowerCase();
-  const password = ($("#nuPass").value || "");
-  const role = $("#nuRole").value;
-  if (!nameAr && !nameEn){ err.textContent = D.usr.errName; return; }
-  if (!/^[a-z0-9._-]{3,}$/.test(username) || USERS.some(u => u.username.toLowerCase() === username)){
-    err.textContent = D.usr.errUser; return;
-  }
-  if (password.length < 4){ err.textContent = D.usr.errPass; return; }
-  const nums = USERS.map(u => Number(String(u.id).replace(/\D/g,"")) || 0);
-  USERS.push({ id: "u" + (Math.max.apply(null, nums.concat([0])) + 1), nameAr: nameAr || nameEn, nameEn: nameEn || nameAr,
-    username, password, role, created: iso(TODAY) });
-  Store.save();
-  UI.closeModal();
-  App.toast(D.usr.okAdd);
-  R.users();
-};
-
-App.delUser = function(id){
-  if (!can("users.manage")) return;
-  if (Session.user && Session.user.id === id) return;
-  const u = USERS.find(x => x.id === id);
-  if (!u) return;
-  if (u.role === "admin" && USERS.filter(x => x.role === "admin").length < 2) return;
-  if (!confirm(I18n.d.usr.delConfirm)) return;
-  USERS = USERS.filter(x => x.id !== id);
-  Store.save();
-  App.toast(I18n.d.usr.okDel);
-  R.users();
-};
-
-/* --- academy identity --- */
-App.saveBrand = function(){
-  if (!can("users.manage")) return;
-  const g = id => { const el = $("#" + id); return el ? el.value.trim() : ""; };
-  const nameAr = g("brNameAr"), nameEn = g("brNameEn"), centreAr = g("brCentreAr"), centreEn = g("brCentreEn");
-  if (!nameAr || !nameEn){ App.toast(T2("اكتب اسم الأكاديمية بالعربية والإنجليزية","Enter the academy name in both languages")); return; }
-  App.brand = { nameAr, nameEn, centreAr, centreEn };
-  Store.save();
-  App.renderAll();
-  App.go(canScreen(App.route) ? App.route : firstAllowed());
-  App.toast(T2("تم حفظ الاسم","Name saved"));
-};
-App.resetBrand = function(){
-  if (!can("users.manage")) return;
-  App.brand = { nameAr:"", nameEn:"", centreAr:"", centreEn:"" };
-  Store.save();
-  App.renderAll();
-  App.go(canScreen(App.route) ? App.route : firstAllowed());
-  App.toast(T2("تمت استعادة الاسم الافتراضي","Default name restored"));
-};
-
-/* --- sample data --- */
-App.loadDemo = function(){
-  if (!can("users.manage")) return;
-  if (!confirm(T2("سيتم استبدال كل البيانات الحالية ببيانات تجريبية جاهزة. متابعة؟",
-                  "This replaces all current data with prepared sample data. Continue?"))) return;
-  Demo.load();
-  App.renderAll();
-  App.go(canScreen(App.route) ? App.route : firstAllowed());
-  App.toast(T2("تم تحميل البيانات التجريبية","Sample data loaded"));
-};
-App.clearData = function(){
-  if (!can("users.manage")) return;
-  if (!confirm(T2("سيتم مسح كل الطلاب والمجموعات والمدفوعات وسجلات الحضور. متابعة؟",
-                  "This clears every student, group, payment and attendance register. Continue?"))) return;
-  Demo.clear();
-  App.renderAll();
-  App.go(canScreen(App.route) ? App.route : firstAllowed());
-  App.toast(T2("تم مسح كل البيانات","All data cleared"));
-};
-
-/* --- export --- */
-App.exportCsv = function(kind){
-  if (!can("export")) return;
-  const ar = I18n.lang === "ar";
+/* ---------- coming next ---------- */
+R.soon = function(id){
   const D = I18n.d;
-  let rows = [], name = "darb";
-  if (kind === "students"){
-    rows.push([D.students.cName, D.students.cGroup, D.students.cGrade, D.students.cParent, D.prof.phone, D.students.cAtt, D.students.cBalance]);
-    STUDENTS.forEach(s => rows.push([ar ? s.nameAr : s.nameEn, gname(grp(s.groupId)), ar ? s.gradeAr : s.gradeEn,
-      ar ? s.parentAr : s.parentEn, s.phone, attPct(s) + "%", balance(s)]));
-    name = "darb-students-" + iso(TODAY);
-  } else {
-    rows.push([D.fees.cStudent, D.fees.cGroup, D.fees.cFee, D.fees.cPaid, D.fees.cBal, D.fees.cStatus]);
-    STUDENTS.forEach(s => rows.push([ar ? s.nameAr : s.nameEn, gname(grp(s.groupId)), s.fee, s.paid, balance(s), D.fees[feeState(s) === "paid" ? "paidUp" : feeState(s) === "partial" ? "partial" : "unpaid"]]));
-    name = "darb-fees-" + iso(TODAY);
-  }
-  if (rows.length < 2){ App.toast(D.exp.empty); return; }
-  const csv = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = name + ".csv";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  App.toast(D.exp.ok);
+  const titles = {
+    att: [T2("الحضور والغياب","Attendance"), T2("تسجيل الحضور لكل حصة ومشاركته بين الأجهزة","Marking attendance per session, shared across devices")],
+    fees: [T2("الاشتراكات والمدفوعات","Fees and payments"), T2("تحصيل الاشتراك الشهري وتسجيل الدفعات","Monthly collection and payment records")],
+    msg: [T2("رسالة لولي الأمر","Parent message"), T2("رسائل جاهزة من سجل الطالب مع سجل ما أُرسل","Ready messages from the student record, with a log of what was sent")],
+    settings: [T2("الإعدادات","Settings"), T2("تغيير اسم الأكاديمية ونوعها من داخل التطبيق","Editing the academy name and type from inside the app")]
+  };
+  const t = titles[id] || [T2("قريباً","Coming next"), ""];
+  $("#s-" + id).innerHTML = `
+    <div class="sec-head"><div><div class="sec-title">${esc(t[0])}</div></div></div>
+    ${soonCard(t[0], t[1] + " — " + T2("هذه الشاشة غير موصولة بقاعدة البيانات بعد، ولن تُعرض بيانات وهمية.",
+                                       "This screen is not connected to the database yet, and nothing is faked in its place."))}
+    <div class="card" style="margin-top:14px"><div class="card-b">
+      <div class="hint">${T2("المرحلة الأولى تشمل: تسجيل الدخول، إعداد الأكاديمية، فريق العمل، الطلاب، والمجموعات. المرحلة الثانية: الحضور ثم الاشتراكات.",
+        "Stage one covers sign-in, academy setup, staff, students and groups. Stage two adds attendance, then fees.")}</div>
+    </div></div>`;
 };
 
-/* --- message flow --- */
-App.copyMsg = function(){
-  const txt = App.msgText;
-  const done = () => App.toast(I18n.d.msg.copiedOk);
-  if (navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
-  } else fallbackCopy(txt, done);
+/* =========================================================
+   Modals — student form, staff form
+   ========================================================= */
+App.academyLink = function(){
+  const slug = (S.academy && S.academy.slug) || "";
+  let base = "";
+  try { base = location.origin + location.pathname; } catch (e) { base = ""; }
+  if (!base || base === "null") base = "https://omar-abdel-maqsoud.github.io/darb-academy/";
+  return base + "?a=" + slug;
+};
+
+App.copyAcademyLink = function(){
+  const link = App.academyLink();
+  const done = () => toast(T2("تم نسخ الرابط","Link copied"));
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopy(link, done));
+      return;
+    }
+  } catch (e) {}
+  fallbackCopy(link, done);
 };
 function fallbackCopy(txt, done){
   const ta = document.createElement("textarea");
   ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand("copy"); } catch(e){}
+  try { document.execCommand("copy"); } catch (e) {}
   ta.remove(); done();
 }
-App.copyLink = function(){
-  const s = studentById(App.msgStudent);
-  const link = "https://wa.me/" + waPhone(s.phone) + "?text=" + encodeURIComponent(App.msgText);
-  fallbackCopy(link, () => App.toast(I18n.d.msg.linkOk));
-};
-App.sendMsg = function(){
-  const s = studentById(App.msgStudent);
-  const link = "https://wa.me/" + waPhone(s.phone) + "?text=" + encodeURIComponent(App.msgText);
-  App.toast(I18n.d.msg.sent);
-  window.open(link, "_blank");
+
+UI.studentModal = function(id){
+  if (!can("students.add")) return;
+  const s = id ? S.students.find(x => x.id === id) : null;
+  const gOpts = [`<option value="">${T2("بدون مجموعة","No group")}</option>`]
+    .concat(S.groups.map(g => `<option value="${g.id}" ${s && s.group_id===g.id?"selected":""}>${esc(groupName(g))}</option>`)).join("");
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${s ? T2("تعديل طالب","Edit student") : T2("إضافة طالب","Add student")}</div>
+      <div class="modal-s">${T2("يُحفظ في قاعدة البيانات ويظهر على كل الأجهزة","Saved to the database and shown on every device")}</div>
+    </div>
+    <div class="modal-b">
+      <div class="field"><label>${T2("الاسم بالعربية","Name in Arabic")}</label><input class="inp" id="stNameAr" value="${esc(s?s.name_ar:"")}"></div>
+      <div class="field"><label>${T2("الاسم بالإنجليزية (اختياري)","Name in English (optional)")}</label><input class="inp" id="stNameEn" dir="ltr" value="${esc(s?(s.name_en||""):"")}"></div>
+      <div class="row-2">
+        <div class="field"><label>${T2("ولي الأمر","Parent")}</label><input class="inp" id="stParent" value="${esc(s?(s.parent_ar||""):"")}"></div>
+        <div class="field"><label>${T2("الهاتف","Phone")}</label><input class="inp" id="stPhone" dir="ltr" value="${esc(s?(s.phone||""):"")}"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>${T2("المجموعة","Group")}</label><select class="inp" id="stGroup">${gOpts}</select></div>
+        <div class="field"><label>${T2("الاشتراك الشهري","Monthly fee")}</label><input class="inp num" id="stFee" type="number" min="0" value="${s?Number(s.fee||0):0}"></div>
+      </div>
+      <div class="auth-err" id="stErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
+      <button class="btn btn-p" id="stSave" onclick="App.saveStudent('${s?s.id:""}')">${IC.check}${s ? T2("حفظ","Save") : T2("إضافة","Add")}</button>
+    </div>`);
 };
 
-/* --- boot --- */
-document.addEventListener("keydown", e => { if (e.key === "Escape") UI.closeModal(); });
-window.addEventListener("DOMContentLoaded", () => {
-  Store.init();
-  const h = location.hash.replace("#", "");
-  if (h){
-    const [a, b] = h.split("/");
-    if (a === "en" || a === "ar"){ I18n.lang = a; App.route = (b && NAV.find(n=>n.id===b)) ? b : "dash"; }
-    else if (NAV.find(n => n.id === a)) App.route = a;
+App.saveStudent = async function(id){
+  const btn = $("#stSave"), err = $("#stErr");
+  const nameAr = ($("#stNameAr").value || "").trim();
+  if (!nameAr){ err.textContent = T2("أدخل اسم الطالب","Enter the student name"); return; }
+  const payload = {
+    name_ar: nameAr,
+    name_en: ($("#stNameEn").value || "").trim() || nameAr,
+    parent_ar: ($("#stParent").value || "").trim() || null,
+    phone: ($("#stPhone").value || "").trim() || null,
+    group_id: $("#stGroup").value || null,
+    fee: Number($("#stFee").value || 0)
+  };
+  busy(btn, true, T2("جارٍ الحفظ…","Saving…"));
+  try {
+    if (id) await DB.updateStudent(id, payload);
+    else await DB.addStudent({ ...payload, joined_on: todayISO() });
+    UI.closeModal();
+    R.students(); R.dash();
+    toast(T2("تم الحفظ","Saved"));
+  } catch (e) {
+    err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
   }
-  if (Session.user){
-    Auth.hide();
-    App.renderAll();
-    App.go(canScreen(App.route) ? App.route : firstAllowed());
-  } else {
-    Auth.render();
-    Auth.show();
+};
+
+App.confirmDelete = async function(id){
+  if (!can("students.add")) return;
+  const s = S.students.find(x => x.id === id); if (!s) return;
+  const nm = I18n.lang === "ar" ? s.name_ar : (s.name_en || s.name_ar);
+  if (!confirm(T2("حذف الطالب: ","Delete student: ") + nm + "؟")) return;
+  try {
+    await DB.deleteStudent(id);
+    R.students(); R.dash();
+    toast(T2("تم الحذف","Deleted"));
+  } catch (e) { toast(errText(e), "err"); }
+};
+
+UI.staffModal = function(){
+  if (!can("users.manage")) return;
+  const roles = Object.keys(ROLES).map(r => `<option value="${r}">${roleName(r)}</option>`).join("");
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("موظف جديد","New staff member")}</div>
+      <div class="modal-s">${T2("يدخل باسمه وكلمة مروره، ويرى ما تسمح به صلاحيته فقط","Signs in with their own username and password, and sees only what the role allows")}</div>
+    </div>
+    <div class="modal-b">
+      <div class="field"><label>${T2("الاسم","Name")}</label><input class="inp" id="sfName" placeholder="${T2("أ. هدى عبد العال","Hoda Abdel Aal")}"></div>
+      <div class="row-2">
+        <div class="field"><label>${T2("اسم المستخدم","Username")}</label><input class="inp" id="sfUser" dir="ltr" placeholder="hoda" spellcheck="false"></div>
+        <div class="field"><label>${T2("كلمة المرور","Password")}</label><input class="inp" id="sfPass" type="password" placeholder="${T2("٦ أحرف على الأقل","at least 6 characters")}"></div>
+      </div>
+      <div class="field"><label>${T2("الدور","Role")}</label><select class="inp" id="sfRole">${roles}</select></div>
+      <div class="auth-err" id="sfErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
+      <button class="btn btn-p" id="sfSave" onclick="App.saveStaff()">${IC.check}${T2("إنشاء الحساب","Create account")}</button>
+    </div>`);
+};
+
+App.saveStaff = async function(){
+  const btn = $("#sfSave"), err = $("#sfErr");
+  const name = ($("#sfName").value || "").trim();
+  const username = ($("#sfUser").value || "").trim().toLowerCase();
+  const password = $("#sfPass").value || "";
+  const role = $("#sfRole").value;
+  if (!/^[a-z0-9._-]{3,}$/.test(username)){ err.textContent = T2("اسم المستخدم: حروف إنجليزية وأرقام، ٣ أحرف على الأقل","Username: letters and digits, at least 3"); return; }
+  if (password.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل","Password must be at least 6 characters"); return; }
+  busy(btn, true, T2("جارٍ الإنشاء…","Creating…"));
+  try {
+    await DB.addStaff({ username, password, role, nameAr: name || username, nameEn: name || username });
+    UI.closeModal();
+    R.users(); R.dash();
+    toast(T2("تم إنشاء الحساب","Account created"));
+  } catch (e) {
+    err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
   }
-  document.addEventListener("click", e => {
-    const fill = e.target.closest ? e.target.closest("[data-fill]") : null;
-    if (fill){ e.preventDefault(); Auth.fill(fill.dataset.fill); return; }
-    const pop = $("#bellPop");
-    if (pop && pop.classList.contains("on") && !e.target.closest(".bell-wrap")) pop.classList.remove("on");
-  });
+};
+
+/* =========================================================
+   Reports — shared export / import module
+   Every live section registers itself here; attendance, fees
+   and parent messages get the same buttons by adding a config.
+   ========================================================= */
+const RPT = {
+  registry: {},
+
+  register(kind, cfg){ this.registry[kind] = cfg; },
+
+  cfg(kind){
+    const c = this.registry[kind];
+    if (!c) throw new Error("no report config for " + kind);
+    return c;
+  },
+
+  fileBase(kind){
+    const slug = (S.academy && S.academy.slug) || "academy";
+    return kind + "-" + slug + "-" + todayISO();
+  },
+
+  download(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  },
+
+  /* ---------- export ---------- */
+  exportCsv(kind){
+    const c = this.cfg(kind);
+    const head = c.headers();
+    const rows = c.rows();
+    const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const csv = "\uFEFF" + [head].concat(rows).map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
+    this.download(new Blob([csv], { type: "text/csv;charset=utf-8;" }), this.fileBase(kind) + ".csv");
+    toast(T2("تم تصدير ملف CSV","CSV exported"));
+  },
+
+  exportXlsx(kind){
+    if (!window.XLSX){ this.exportCsv(kind); return; }
+    const c = this.cfg(kind);
+    const aoa = [c.headers()].concat(c.rows());
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = c.headers().map((h, i) => ({ wch: Math.max(12, Math.min(34, String(h).length + 6)) }));
+    const wb = XLSX.utils.book_new();
+    wb.Workbook = { Views: [{ RTL: I18n.lang === "ar" }] };
+    XLSX.utils.book_append_sheet(wb, ws, c.sheetName ? c.sheetName() : kind);
+    XLSX.writeFile(wb, this.fileBase(kind) + ".xlsx");
+    toast(T2("تم تصدير ملف Excel","Excel exported"));
+  },
+
+  exportMenu(kind){
+    const c = this.cfg(kind);
+    UI.openModal(`
+      <div class="modal-h"><div class="modal-t">${T2("تصدير","Export")}</div>
+        <div class="modal-s">${T2("ملف واحد بكل الأعمدة، جاهز لـ Excel","One file with every column, ready for Excel")}</div></div>
+      <div class="modal-b">
+        <button class="btn btn-p" style="justify-content:center" onclick="UI.closeModal();RPT.exportXlsx('${kind}')">${T2("تنزيل Excel (.xlsx)","Download Excel (.xlsx)")}</button>
+        <button class="btn btn-g" style="justify-content:center" onclick="UI.closeModal();RPT.exportCsv('${kind}')">${T2("تنزيل CSV (.csv)","Download CSV (.csv)")}</button>
+        <div class="hint">${T2("الملف يحتوي على","The file contains")} <b class="num">${c.rows().length}</b> ${T2("صفاً","rows")} · ${esc((S.academy && S.academy.slug) || "")}</div>
+      </div>
+      <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق","Close")}</button></div>`);
+  },
+
+  /* ---------- template ---------- */
+  template(kind){
+    const c = this.cfg(kind);
+    if (!c.importCfg){ toast(T2("لا يوجد استيراد لهذا القسم","This section has no import"), "err"); return; }
+    const head = c.importCfg.headers();
+    if (window.XLSX){
+      const ws = XLSX.utils.aoa_to_sheet([head]);
+      ws["!cols"] = head.map(h => ({ wch: Math.max(14, String(h).length + 4) }));
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: I18n.lang === "ar" }] };
+      XLSX.utils.book_append_sheet(wb, ws, T2("قالب","Template"));
+      XLSX.writeFile(wb, "template-" + kind + "-" + ((S.academy && S.academy.slug) || "academy") + ".xlsx");
+    } else {
+      const csv = "\uFEFF" + head.map(h => '"' + h + '"').join(",") + "\r\n";
+      this.download(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "template-" + kind + ".csv");
+    }
+    toast(T2("تم تنزيل القالب","Template downloaded"));
+  },
+
+  /* ---------- import ---------- */
+  pickFile(kind){
+    const c = this.cfg(kind);
+    if (!c.importCfg) return;
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = ".xlsx,.xls,.csv,text/csv";
+    inp.onchange = () => { if (inp.files && inp.files[0]) this.readFile(kind, inp.files[0]); };
+    inp.click();
+  },
+
+  async readFile(kind, file){
+    const c = this.cfg(kind);
+    try {
+      const buf = await file.arrayBuffer();
+      let rows = [];
+      if (window.XLSX){
+        const wb = XLSX.read(buf, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(ws, { defval: "", raw: false });
+      } else {
+        const text = new TextDecoder("utf-8").decode(buf).replace(/^\uFEFF/, "");
+        rows = this.parseCsv(text);
+      }
+      if (!rows.length){ toast(T2("الملف فارغ أو غير مقروء","The file is empty or unreadable"), "err"); return; }
+      this.preview(kind, rows);
+    } catch (e) {
+      toast(T2("تعذر قراءة الملف — تأكد أنه Excel أو CSV","Could not read the file — make sure it is Excel or CSV"), "err");
+    }
+  },
+
+  parseCsv(text){
+    const lines = text.split(/\r?\n/).filter(l => l.trim().length);
+    if (!lines.length) return [];
+    const split = line => {
+      const out = []; let cur = "", q = false;
+      for (let i = 0; i < line.length; i++){
+        const ch = line[i];
+        if (q){
+          if (ch === '"' && line[i+1] === '"'){ cur += '"'; i++; }
+          else if (ch === '"') q = false;
+          else cur += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === ",") { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out;
+    };
+    const head = split(lines[0]).map(h => h.trim());
+    return lines.slice(1).map(l => {
+      const cells = split(l);
+      const o = {};
+      head.forEach((h, i) => { o[h] = (cells[i] || "").trim(); });
+      return o;
+    });
+  },
+
+  preview(kind, rows){
+    const c = this.cfg(kind), imp = c.importCfg;
+    const seen = new Set();
+    const checked = rows.map((raw, i) => imp.validate(raw, { index: i, seen }));
+    const ok = checked.filter(r => r.ok);
+    const bad = checked.filter(r => !r.ok);
+
+    const body = checked.slice(0, 60).map((r, i) => `<tr>
+      <td class="num">${i + 1}</td>
+      <td>${esc(r.preview.name || "—")}</td>
+      <td class="hide-sm">${esc(r.preview.group || "—")}</td>
+      <td class="num">${esc(r.preview.fee == null ? "—" : r.preview.fee)}</td>
+      <td>${r.ok ? `<span class="pill p-green"><i></i>${T2("سيُضاف","will be added")}</span>`
+                 : `<span class="pill p-red"><i></i>${esc(r.error)}</span>`}</td>
+    </tr>`).join("");
+
+    UI.openModal(`
+      <div class="modal-h"><div class="modal-t">${T2("مراجعة الاستيراد","Review the import")}</div>
+        <div class="modal-s">${T2("لن يُضاف أي صف قبل تأكيدك","Nothing is added before you confirm")}</div></div>
+      <div class="modal-b">
+        <div class="imp-sum">
+          <div class="it"><div class="v" style="color:#136B48">${ok.length}</div><div class="k">${T2("جاهز للإضافة","ready")}</div></div>
+          <div class="it"><div class="v" style="color:#97352F">${bad.length}</div><div class="k">${T2("سيُتخطى","skipped")}</div></div>
+          <div class="it"><div class="v">${checked.length}</div><div class="k">${T2("إجمالي الصفوف","rows")}</div></div>
+        </div>
+        <div class="tbl-wrap" style="max-height:320px;overflow:auto"><table>
+          <thead><tr><th class="num">#</th><th>${T2("الاسم","Name")}</th><th class="hide-sm">${T2("المجموعة","Group")}</th>
+            <th class="num">${T2("الاشتراك","Fee")}</th><th>${T2("الحالة","Status")}</th></tr></thead>
+          <tbody>${body}</tbody></table></div>
+        ${checked.length > 60 ? `<div class="hint">${T2("تظهر أول ٦٠ صفاً فقط","Only the first 60 rows are shown")}</div>` : ""}
+        <div class="auth-err" id="impErr"></div>
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
+        <button class="btn btn-p" id="impGo" ${ok.length ? "" : "disabled"} onclick='RPT.commit("${kind}", ${JSON.stringify(ok.map(r => r.data)).replace(/'/g, "&#39;")})'>
+          ${IC.check}${T2("إضافة","Add")} ${ok.length}</button>
+      </div>`);
+  },
+
+  async commit(kind, rows){
+    const c = this.cfg(kind), btn = $("#impGo"), err = $("#impErr");
+    busy(btn, true, T2("جارٍ الإضافة…","Adding…"));
+    try {
+      await c.importCfg.insert(rows);
+      UI.closeModal();
+      App.go(kind);
+      toast(T2("تمت إضافة ","Added ") + rows.length + T2(" طالباً"," students"));
+    } catch (e) {
+      err.textContent = errText(e) + " — " + T2("لم يُضف أي صف","nothing was added");
+    } finally {
+      busy(btn, false);
+    }
+  }
+};
+
+/* ---------- students ---------- */
+RPT.register("students", {
+  sheetName: () => T2("الطلاب","Students"),
+  headers: () => [T2("الاسم بالعربية","Name (Arabic)"), T2("الاسم بالإنجليزية","Name (English)"),
+                  T2("ولي الأمر","Parent"), T2("الهاتف","Phone"), T2("المجموعة","Group"),
+                  T2("الاشتراك الشهري","Monthly fee"), T2("تاريخ التسجيل","Joined")],
+  rows: () => S.students.map(s => [
+    s.name_ar || "", s.name_en || "", s.parent_ar || "", s.phone || "",
+    groupName(groupById(s.group_id)), Number(s.fee || 0), s.joined_on || ""
+  ]),
+  importCfg: {
+    headers: () => [T2("الاسم بالعربية","Name (Arabic)"), T2("الاسم بالإنجليزية","Name (English)"),
+                    T2("ولي الأمر","Parent"), T2("الهاتف","Phone"), T2("المجموعة","Group"),
+                    T2("الاشتراك الشهري","Monthly fee"), T2("تاريخ التسجيل","Joined")],
+    validate: (raw, ctx) => {
+      const g = (keys) => {
+        for (const k of keys){
+          for (const rk of Object.keys(raw)){
+            const a = String(rk).trim().toLowerCase(), b = k.trim().toLowerCase();
+            if (a === b) return String(raw[rk] == null ? "" : raw[rk]).trim();
+          }
+        }
+        return "";
+      };
+      const nameAr = g([T2("الاسم بالعربية","Name (Arabic)"), "الاسم بالعربية", "الاسم", "name_ar", "name"]);
+      const nameEn = g([T2("الاسم بالإنجليزية","Name (English)"), "الاسم بالإنجليزية", "name_en"]);
+      const parent = g([T2("ولي الأمر","Parent"), "ولي الأمر", "parent"]);
+      const phone  = g([T2("الهاتف","Phone"), "الهاتف", "phone"]);
+      const grpName = g([T2("المجموعة","Group"), "المجموعة", "group"]);
+      const feeRaw = g([T2("الاشتراك الشهري","Monthly fee"), "الاشتراك الشهري", "الاشتراك", "fee"]);
+      const joined = g([T2("تاريخ التسجيل","Joined"), "تاريخ التسجيل", "joined"]);
+      const preview = { name: nameAr || nameEn, group: grpName, fee: feeRaw };
+      const fail = (msg) => ({ ok:false, error: msg, preview, data:null });
+
+      if (!nameAr && !nameEn) return fail(T2("الاسم مطلوب","Name is required"));
+      const phoneDigits = phone.replace(/\D/g, "");
+      if (phoneDigits && S.students.some(s => (s.phone || "").replace(/\D/g,"") === phoneDigits))
+        return fail(T2("الهاتف مسجّل لطالب آخر","Phone already used"));
+      if (phoneDigits && ctx.seen.has(phoneDigits)) return fail(T2("الهاتف مكرر في الملف","Duplicate phone in the file"));
+      let groupId = null;
+      if (grpName){
+        const target = grpName.trim().toLowerCase();
+        const match = S.groups.find(x =>
+          String(x.name_ar || "").trim().toLowerCase() === target ||
+          String(x.name_en || "").trim().toLowerCase() === target ||
+          String(x.code || "").trim().toLowerCase() === target);
+        if (!match) return fail(T2("المجموعة غير موجودة","Group not found"));
+        groupId = match.id;
+      }
+      const fee = feeRaw === "" ? 0 : Number(String(feeRaw).replace(/[^\d.]/g, ""));
+      if (isNaN(fee) || fee < 0) return fail(T2("الاشتراك غير صالح","Invalid fee"));
+      let joinedOn = todayISO();
+      if (joined){
+        const d = new Date(joined);
+        if (!isNaN(d)) joinedOn = d.toISOString().slice(0, 10);
+        else if (/^\d{4}-\d{2}-\d{2}$/.test(joined)) joinedOn = joined;
+      }
+      if (phoneDigits) ctx.seen.add(phoneDigits);
+      return { ok:true, preview, data: {
+        name_ar: nameAr || nameEn, name_en: nameEn || nameAr,
+        parent_ar: parent || null, phone: phone || null,
+        group_id: groupId, fee, joined_on: joinedOn
+      }};
+    },
+    insert: async (rows) => {
+      const payload = rows.map(r => ({ ...r, academy_id: S.profile.academy_id }));
+      const { data, error } = await sb.from("students").insert(payload).select();
+      if (error) throw error;
+      await DB.loadAll();
+    }
+  }
 });
+
+/* ---------- groups (export only for now) ---------- */
+RPT.register("groups", {
+  sheetName: () => T2("المجموعات","Groups"),
+  headers: () => [T2("المجموعة","Group"), T2("الكود","Code"), T2("المادة","Subject"), T2("المعلم","Teacher"),
+                  T2("الاشتراك","Fee"), T2("السعة","Capacity"), T2("عدد الطلاب","Students")],
+  rows: () => S.groups.map(g => [
+    g.name_ar || "", g.code || "",
+    (I18n.lang === "ar" ? (g.subject_ar || g.sport_ar) : (g.subject_en || g.subject_en || g.subject_ar)) || "",
+    (I18n.lang === "ar" ? (g.coach_ar || "") : (g.coach_en || g.coach_ar || "")) || "",
+    Number(g.fee || 0), Number(g.capacity || 0), studentsIn(g.id).length
+  ])
+});
+
+/* ---------- shared action bars ---------- */
+function reportBar(kind){
+  const canExport = can("export") || can("fees.view") || can("users.manage");
+  const canImport = kind === "students" && can("students.add");
+  if (!canExport && !canImport) return "";
+  return `<div class="rep-bar">
+    ${canExport ? `<button class="btn btn-g btn-sm" onclick="RPT.exportMenu('${kind}')">${T2("تصدير","Export")}</button>` : ""}
+    ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.pickFile('${kind}')">${T2("استيراد","Import")}</button>` : ""}
+    ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.template('${kind}')">${T2("قالب فارغ","Empty template")}</button>` : ""}
+  </div>`;
+}
 </script>
 </body>
 </html>
