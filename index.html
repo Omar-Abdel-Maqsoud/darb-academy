@@ -1485,7 +1485,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "2.3";
+const VERSION = "2.4";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1648,7 +1648,8 @@ const S = {
   att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false },
   fees: { period: null, groupId: "all", rows: [], all: [], loading: false },
   msg: { kind: "fees", groupId: "all", text: {}, balances: {}, selected: {}, sends: [], loading: false },
-  paused: false, readOnly: false, subUntil: null
+  paused: false, readOnly: false, subUntil: null,
+  subStart: null, paidUntil: null, giftMonths: 0
 };
 
 const NAV = [
@@ -1901,10 +1902,12 @@ const DB = {
     if (error) throw error;
     return Array.isArray(data) ? data : [];
   },
-  async operatorSetPlan(academyId, { days, until, readOnly }){
+  async operatorSetPlan(academyId, { days, start, paidUntil, gift, readOnly }){
     const args = { p_academy: academyId };
     args.p_days = days == null ? null : days;
-    args.p_until = until || null;
+    args.p_start = start || null;
+    args.p_paid_until = paidUntil || null;
+    args.p_gift = gift == null ? null : gift;
     args.p_read_only = readOnly == null ? null : readOnly;
     const { data, error } = await sb.rpc("operator_plan", args);
     if (error) throw error;
@@ -2429,9 +2432,9 @@ const App = {
     Theme.init();
     if (data.academy_id){
       let acRes = await sb.from("academies")
-        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_until,read_only").eq("id", data.academy_id).maybeSingle();
+        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only").eq("id", data.academy_id).maybeSingle();
       /* the wording and plan SQL may not have been run yet: step down a column at a time */
-      if (acRes.error && /subscription_until|read_only/i.test(acRes.error.message || "")){
+      if (acRes.error && /subscription_start|paid_until|gift_months|read_only/i.test(acRes.error.message || "")){
         acRes = await sb.from("academies")
           .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms").eq("id", data.academy_id).maybeSingle();
       }
@@ -2451,9 +2454,13 @@ const App = {
       }
       S.paused = false;
       S.academy = acRes.data;
-      const sub = acRes.data.subscription_until;
-      S.subUntil = sub ? String(sub).slice(0,10) : null;
-      S.readOnly = !!(acRes.data.read_only || (S.subUntil && S.subUntil < todayISO()));
+      const day = v => v ? String(v).slice(0,10) : null;
+      S.subStart = day(acRes.data.subscription_start);
+      S.paidUntil = day(acRes.data.paid_until);
+      S.giftMonths = Number(acRes.data.gift_months || 0);
+      S.subUntil = S.paidUntil ? addMonths(S.paidUntil, S.giftMonths) : null;
+      S.notStarted = !!(S.subStart && S.subStart > todayISO());
+      S.readOnly = !!(acRes.data.read_only || S.notStarted || (S.subUntil && S.subUntil < todayISO()));
       await DB.loadAll();
     } else {
       S.academy = null;
@@ -2527,11 +2534,14 @@ const App = {
       banner.classList.toggle("hide", !on);
       if (on){
         const t = $("#roText");
-        if (t) t.innerHTML = S.subUntil
-          ? T2("الاشتراك انتهى في " + fmtDate(S.subUntil) + " — الحساب للعرض فقط، مفيش إضافة أو تعديل. كلّم مشغّل النظام للتجديد.",
-               "The subscription ended on " + fmtDate(S.subUntil) + " — this account is read-only. Contact the operator to renew.")
-          : T2("الحساب للعرض فقط — مفيش إضافة أو تعديل. كلّم مشغّل النظام للتجديد.",
-               "This account is read-only — no adding or editing. Contact the operator to renew.");
+        if (t) t.innerHTML = S.notStarted
+          ? T2("الاشتراك هيبدأ في " + fmtDate(S.subStart) + " — الحساب للعرض فقط لحد ما يبدأ، مفيش إضافة أو تعديل.",
+               "The subscription starts on " + fmtDate(S.subStart) + " — this account is read-only until then.")
+          : (S.subUntil && S.subUntil < todayISO())
+            ? T2("الاشتراك انتهى في " + fmtDate(S.subUntil) + " — الحساب للعرض فقط، مفيش إضافة أو تعديل. كلّم مشغّل النظام للتجديد.",
+                 "The subscription ended on " + fmtDate(S.subUntil) + " — this account is read-only. Contact the operator to renew.")
+            : T2("الحساب للعرض فقط — مفيش إضافة أو تعديل. كلّم مشغّل النظام للتجديد.",
+                 "This account is read-only — no adding or editing. Contact the operator to renew.");
       }
     }
 
@@ -3161,6 +3171,18 @@ function localDay(iso){
   return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
 }
 
+/* a date moved forward by whole months, clamped to the end of the month */
+function addMonths(iso, n){
+  if (!iso) return null;
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d)) return iso;
+  const day = d.getDate();
+  d.setMonth(d.getMonth() + Number(n || 0));
+  if (d.getDate() < day) d.setDate(0);
+  const p = x => String(x).padStart(2,"0");
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+}
+
 function monthStart(d){
   const x = d ? new Date(d) : new Date();
   return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-01";
@@ -3622,6 +3644,20 @@ R.settings = function(){
     </div>` : ""}
 
     <div class="card" style="margin-top:14px">
+      <div class="card-h"><div><div class="card-t">${T2("الاشتراك","Subscription")}</div>
+        <div class="card-s">${T2("مدّة اشتراكك في النظام — للعرض فقط","Your subscription period — shown only, the operator sets it")}</div></div>
+        <div class="card-a"><span class="pill ${isReadOnly() ? "p-gold" : "p-green"}"><i></i>${isReadOnly() ? T2("قراءة فقط","Read-only") : T2("نشط","Active")}</span></div></div>
+      <div class="card-b">
+        <div class="rowline" style="gap:18px;flex-wrap:wrap">
+          <div><div class="t-sub">${T2("البداية","Starts")}</div><div class="strong">${S.subStart ? esc(fmtDate(S.subStart)) : "—"}</div></div>
+          <div><div class="t-sub">${T2("النهاية","Ends")}</div><div class="strong">${S.subUntil ? esc(fmtDate(S.subUntil)) : "—"}</div></div>
+          ${S.giftMonths > 0 ? `<div><div class="t-sub">${T2("هدية","Gift")}</div><div class="strong">${arNum(S.giftMonths)} ${T2("شهر","month(s)")}</div></div>` : ""}
+        </div>
+        ${S.giftMonths > 0 ? `<div class="hint" style="margin-top:10px">${T2("في اشتراكك " + arNum(S.giftMonths) + " شهر هدية من مشغّل النظام — مش مدفوعة.","Your subscription includes " + arNum(S.giftMonths) + " free month(s) from the operator — not paid for.")}</div>` : ""}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
       <div class="card-h"><div><div class="card-t">${T2("المسميات","Wording")}</div>
         <div class="card-s">${T2("الكلمات اللي بتظهر في الشاشات والتقارير — غيّرها على مزاج أكاديميتك","The words used across the screens and the exports — change them to fit your academy")}</div></div></div>
       <div class="card-b">
@@ -3989,12 +4025,12 @@ R.operator = function(){
   App.loadOperator();
 };
 
-App.setPlan = async function(academyId, days, until, readOnly){
+App.setPlan = async function(academyId, opts){
   const btn = $("#planSave"), err = $("#planErr");
   if (err) err.textContent = "";
   busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
   try {
-    await DB.operatorSetPlan(academyId, { days: days, until: until, readOnly: readOnly });
+    await DB.operatorSetPlan(academyId, opts || {});
     UI.closeModal();
     toast(T2("تم تحديث الاشتراك", "Subscription updated"));
     await App.loadOperator();
@@ -4057,9 +4093,11 @@ App.loadOperator = async function(){
   const pausedRows = rows.filter(r => pauseMap[r.id] && new Date(pauseMap[r.id]).getTime() > now);
   const soonRows = rows.filter(r => {
     const p = planMap[r.id] || {};
-    if (!p.subscription_until || p.read_only) return false;
+    if (!p.paid_until || p.read_only) return false;
     if (pauseMap[r.id] && new Date(pauseMap[r.id]).getTime() > now) return false;
-    const d = Math.ceil((new Date(String(p.subscription_until).slice(0,10) + "T00:00:00").getTime() - new Date(todayISO() + "T00:00:00").getTime()) / 86400000);
+    if (p.subscription_start && String(p.subscription_start).slice(0,10) > todayISO()) return false;
+    const end = addMonths(String(p.paid_until).slice(0,10), Number(p.gift_months || 0));
+    const d = Math.ceil((new Date(end + "T00:00:00").getTime() - new Date(todayISO() + "T00:00:00").getTime()) / 86400000);
     return d >= 0 && d <= 7;
   });
   const tableRows = rows.map(r => {
@@ -4069,7 +4107,11 @@ App.loadOperator = async function(){
     const paused = !!(until && new Date(until).getTime() > now);
     const untilTxt = paused ? fmtDate(localDay(until)) : "";
     const plan = planMap[r.id] || {};
-    const subUntil = plan.subscription_until ? String(plan.subscription_until).slice(0,10) : null;
+    const paid = plan.paid_until ? String(plan.paid_until).slice(0,10) : null;
+    const gift = Number(plan.gift_months || 0);
+    const subUntil = paid ? addMonths(paid, gift) : null;
+    const startOn = plan.subscription_start ? String(plan.subscription_start).slice(0,10) : null;
+    const notYet = !!(startOn && startOn > todayISO());
     const daysLeft = subUntil ? Math.ceil((new Date(subUntil + "T00:00:00").getTime() - new Date(todayISO() + "T00:00:00").getTime()) / 86400000) : null;
     const expired = daysLeft != null && daysLeft < 0;
     const soon = daysLeft != null && daysLeft >= 0 && daysLeft <= 7;
@@ -4078,13 +4120,18 @@ App.loadOperator = async function(){
       ? `<span class="pill p-gold"><i></i>${T2("موقوفة حتى ", "Paused until ") + esc(untilTxt)}</span>`
       : roManual
         ? `<span class="pill p-gold"><i></i>${T2("قراءة فقط", "Read-only")}</span>`
-        : subUntil == null
-          ? `<span class="pill p-grey"><i></i>${T2("بدون اشتراك", "No subscription")}</span>`
-          : expired
-            ? `<span class="pill p-red"><i></i>${T2("منتهي", "Expired")} · ${esc(fmtDate(subUntil))}</span>`
-            : soon
-              ? `<span class="pill p-gold"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`
-              : `<span class="pill p-green"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`;
+        : notYet
+          ? `<span class="pill p-grey"><i></i>${T2("تبدأ في ", "Starts ")}${esc(fmtDate(startOn))}</span>`
+          : subUntil == null
+            ? `<span class="pill p-grey"><i></i>${T2("بدون اشتراك", "No subscription")}</span>`
+            : expired
+              ? `<span class="pill p-red"><i></i>${T2("منتهي", "Expired")} · ${esc(fmtDate(subUntil))}</span>`
+              : soon
+                ? `<span class="pill p-gold"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`
+                : `<span class="pill p-green"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`;
+    const giftNote = gift > 0
+      ? `<div class="t-sub" style="margin-top:3px">${T2("منها ", "incl. ")}${arNum(gift)} ${T2("شهر هدية", "free months")}</div>`
+      : "";
     const nm = I18n.lang === "ar" ? (r.name_ar || r.name_en) : (r.name_en || r.name_ar);
     return `<tr>
       <td><div class="who"><div class="ava ava-sm">${logoMarkup(r.id, esc(nm).slice(0,2))}</div>
@@ -4098,11 +4145,11 @@ App.loadOperator = async function(){
       <td class="hide-sm">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
       <td><div class="rowline" style="gap:8px;flex-wrap:nowrap">
           ${subPill}
-          <button class="icon-sm" title="${T2("تجديد الاشتراك", "Renew the subscription")}" onclick="UI.planAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${subUntil || ""}',${roManual ? "true" : "false"})">${IC.edit}</button>
+          <button class="icon-sm" title="${T2("تجديد الاشتراك", "Renew the subscription")}" onclick="UI.planAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${startOn || ""}','${paid || ""}',${gift},${roManual ? "true" : "false"})">${IC.edit}</button>
           <button class="icon-sm" title="${paused ? T2("تشغيل الآن", "Resume now") : T2("إيقاف مؤقت", "Pause")}" onclick="UI.pauseAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${until ? esc(String(until)) : ""}')">${paused ? IC.check : IC.clock}</button>
           <button class="icon-sm danger" title="${T2("حذف الأكاديمية", "Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
         </div>
-        <div class="t-sub" style="margin-top:3px">${esc(typeLabel(r.type))}</div></td>
+        <div class="t-sub" style="margin-top:3px">${esc(typeLabel(r.type))}</div>${giftNote}</td>
     </tr>`;
   }).join("");
 
@@ -4608,29 +4655,35 @@ UI.pauseValue = function(){
   return isNaN(d) ? null : d.toISOString();
 };
 
-/* ---------- subscription ---------- */
-UI.planAcademy = function(id, name, subUntil, readOnly){
+/* ---------- subscription: start, end, gift ---------- */
+UI.planAcademy = function(id, name, startISO, paidISO, gift, readOnly){
   const pad = n => String(n).padStart(2,"0");
-  const base = subUntil && subUntil > todayISO() ? subUntil : todayISO();
-  S.planBase = base;
-  const endDefault = (() => {
-    const d = new Date(base + "T00:00:00");
-    d.setDate(d.getDate() + 30);
-    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
-  })();
+  const iso = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  const startDef = startISO || todayISO();
+  const base = paidISO && paidISO > todayISO() ? paidISO : todayISO();
+  const paidDef = (() => { const d = new Date(base + "T00:00:00"); d.setDate(d.getDate() + 30); return iso(d); })();
   UI.openModal(`
     <div class="modal-h">
       <div class="modal-t">${T2("الاشتراك", "Subscription")}</div>
-      <div class="modal-s">${esc(name || "")}${subUntil ? ` · ${T2("ينتهي في ", "ends ")}${esc(fmtDate(subUntil))}` : ""}</div>
+      <div class="modal-s">${esc(name || "")}</div>
     </div>
     <div class="modal-b">
       <div class="row-2">
-        <div class="field"><label>${T2("مدّة التجديد بالأيام", "Renew for (days)")}</label>
-          <input class="inp num" id="planDays" inputmode="numeric" value="30" oninput="UI.planPreview()"></div>
-        <div class="field"><label>${T2("أو تاريخ نهاية مباشر", "Or an exact end date")}</label>
-          <input class="inp" type="date" id="planUntil" value="${endDefault}" onchange="UI.planPreview()"></div>
+        <div class="field"><label>${T2("تاريخ البداية", "Start date")}</label>
+          <input class="inp" type="date" id="planStart" value="${startDef}" onchange="UI.planPreview()"></div>
+        <div class="field"><label>${T2("تاريخ النهاية المدفوع", "Paid end date")}</label>
+          <input class="inp" type="date" id="planPaid" value="${paidDef}" onchange="UI.planPreview()"></div>
       </div>
-      <div class="hint" id="planPreview"></div>
+      <div class="row-2" style="margin-top:10px">
+        <div class="field"><label>${T2("هدية", "Gift")}</label>
+          <select class="inp" id="planGift" onchange="UI.planPreview()">
+            ${[0,1,3,6].map(m => `<option value="${m}" ${Number(gift)===m?"selected":""}>${m===0 ? T2("بدون هدية","No gift") : (arNum(m) + " " + T2("شهر هدية","free month(s)"))}</option>`).join("")}
+            <option value="custom" ${[0,1,3,6].indexOf(Number(gift))<0 ? "selected":""}>${T2("عدد تاني…","Other…")}</option>
+          </select></div>
+        <div class="field" id="planGiftWrap" style="display:none"><label>${T2("عدد شهور الهدية", "Free months")}</label>
+          <input class="inp num" id="planGiftNum" inputmode="numeric" value="${[0,1,3,6].indexOf(Number(gift))<0 ? Number(gift||0) : 0}" oninput="UI.planPreview()"></div>
+      </div>
+      <div class="hint" id="planPreview" style="margin-top:8px"></div>
       <label class="switch-row" style="margin-top:12px">
         <input type="checkbox" id="planRO" ${readOnly ? "checked" : ""}>
         <span>${T2("قراءة فقط — يشوف بياناته وميقدرش يضيف أو يعدّل", "Read-only — can see the data but cannot add or edit")}</span>
@@ -4641,36 +4694,47 @@ UI.planAcademy = function(id, name, subUntil, readOnly){
       <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
       <button class="btn btn-p" id="planSave" onclick="UI.planSave('${id}')">${T2("حفظ", "Save")}</button>
     </div>`);
+  UI.planGiftToggle();
   UI.planPreview();
 };
 
-UI.planPreview = function(){
-  const el = $("#planPreview");
-  if (!el) return;
-  const cur = UI.planCurrent();
-  el.innerHTML = cur
-    ? T2("هيخلص في ", "Ends on ") + "<b>" + esc(fmtDate(cur)) + "</b>"
-    : "";
+UI.planGiftToggle = function(){
+  const sel = $("#planGift"), wrap = $("#planGiftWrap");
+  if (!sel || !wrap) return;
+  wrap.style.display = sel.value === "custom" ? "" : "none";
 };
 
-UI.planCurrent = function(){
-  const days = Number($("#planDays").value || 0);
-  const exact = $("#planUntil") && $("#planUntil").value;
-  if (days > 0){
-    const base = (S.planBase && S.planBase > todayISO()) ? S.planBase : todayISO();
-    const d = new Date(base + "T00:00:00");
-    d.setDate(d.getDate() + days);
-    return d.toISOString().slice(0,10);
-  }
-  return exact || null;
+UI.planGiftValue = function(){
+  const sel = $("#planGift");
+  if (!sel) return 0;
+  if (sel.value === "custom") return Math.max(0, Number($("#planGiftNum").value || 0));
+  return Number(sel.value || 0);
+};
+
+UI.planPreview = function(){
+  UI.planGiftToggle();
+  const el = $("#planPreview");
+  if (!el) return;
+  const paid = $("#planPaid") && $("#planPaid").value;
+  const start = $("#planStart") && $("#planStart").value;
+  const gift = UI.planGiftValue();
+  if (!paid){ el.innerHTML = ""; return; }
+  const end = addMonths(paid, gift);
+  const bits = [];
+  bits.push(T2("هيخلص في ", "Ends on ") + "<b>" + esc(fmtDate(end)) + "</b>");
+  if (gift > 0) bits.push(T2("منها ", "incl. ") + arNum(gift) + " " + T2("شهر هدية", "free month(s)"));
+  if (start && start > todayISO()) bits.push(T2("هيبدأ في ", "Starts on ") + esc(fmtDate(start)));
+  el.innerHTML = bits.join(" · ");
 };
 
 UI.planSave = function(id){
-  const days = Number($("#planDays").value || 0);
-  const exact = $("#planUntil") && $("#planUntil").value;
+  const start = $("#planStart") && $("#planStart").value;
+  const paid = $("#planPaid") && $("#planPaid").value;
+  const gift = UI.planGiftValue();
   const ro = $("#planRO") && $("#planRO").checked;
-  /* an explicit date wins only when the days box is empty */
-  App.setPlan(id, days > 0 ? days : null, days > 0 ? null : (exact || null), ro);
+  if (!paid){ const e = $("#planErr"); if (e) e.textContent = T2("اكتب تاريخ النهاية", "Enter an end date"); return; }
+  if (start && paid && paid < start){ const e = $("#planErr"); if (e) e.textContent = T2("النهاية قبل البداية", "The end is before the start"); return; }
+  App.setPlan(id, { start: start || null, paidUntil: paid, gift: gift, readOnly: ro });
 };
 
 /* =========================================================
