@@ -650,6 +650,9 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
 .sup-banner-s{font-size:13px;line-height:1.95;color:#6B4A00;margin-bottom:12px}
 .sup-banner-s b{font-variant-numeric:tabular-nums}
 .sup-banner .btn{margin:0}
+.auth-sep{color:var(--ink-3);margin:0 6px;font-size:12px}
+.setup-choice{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+.setup-choice .type-card{width:100%}
 </style>
 </head>
 <body>
@@ -670,7 +673,7 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
     <div class="auth-title" id="loginTitle">تسجيل الدخول</div>
     <div class="auth-sub" id="loginSub">ادخل باسم المستخدم وكلمة المرور</div>
     <form id="loginForm" onsubmit="Auth.submitLogin(event)" autocomplete="off">
-      <div class="field"><label id="lblAcademy">الأكاديمية / السنتر</label>
+      <div class="field" id="academyField"><label id="lblAcademy">الأكاديمية / السنتر</label>
         <select class="inp" id="loginAcademy"></select>
         <input class="inp hide" id="loginSlug" dir="ltr" placeholder="academy-slug" spellcheck="false"></div>
       <div class="field"><label id="lblUser">اسم المستخدم</label>
@@ -681,9 +684,12 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
       <button class="btn btn-p auth-btn" type="submit" id="loginBtn">دخول</button>
     </form>
     <div class="auth-hint">
+      <button type="button" class="linkish" id="toOperator" onclick="Auth.setLoginMode('operator')">دخول المشغّل</button>
+      <span id="hintSep" class="auth-sep">·</span>
+      <button type="button" class="linkish" id="toAcademy" onclick="Auth.setLoginMode('academy')" style="display:none">رجوع لدخول الأكاديمية</button>
       <button type="button" class="linkish" id="toSetup" onclick="Auth.showSetup()">أول مرة؟ إعداد الأكاديمية</button>
     </div>
-    <div class="auth-foot"><span id="authFoot">الإصدار 1.3 · متصل بقاعدة البيانات</span></div>
+    <div class="auth-foot"><span id="authFoot"></span></div>
   </div>
 
   <div class="auth-card hide" id="setupCard">
@@ -691,16 +697,25 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
       <div class="auth-mark">د</div>
       <div style="min-width:0">
         <div class="auth-name" id="setupBrand">درب</div>
-        <div class="auth-tag" id="setupTag">إعداد الأكاديمية</div>
+        <div class="auth-tag" id="setupTag">إعداد النظام</div>
       </div>
       <div class="auth-switch" id="setupSwitch">
         <button type="button" data-lang="ar" class="on" onclick="App.setLang('ar')">ع</button>
         <button type="button" data-lang="en" onclick="App.setLang('en')">EN</button>
       </div>
     </div>
-    <div class="auth-title" id="setupTitle">إعداد الأكاديمية</div>
-    <div class="auth-sub" id="setupSub">اسم الأكاديمية وحساب المدير — خطوة واحدة فقط</div>
+    <div class="auth-title" id="setupTitle">إعداد النظام</div>
+    <div class="auth-sub" id="setupSub">حساب المشغّل الرئيسي — بدون أكاديمية</div>
     <form id="setupForm" onsubmit="Auth.submitSetup(event)" autocomplete="off">
+      <div class="setup-choice" id="setupChoice">
+        <button type="button" class="type-card on" data-mode="operator" onclick="Auth.pickMode('operator')">
+          <div class="type-t" id="modeOpT">أنا مشغّل النظام</div>
+          <div class="type-s" id="modeOpS">أدير أكاديميات عملاء من لوحة واحدة — بدون أكاديمية خاصة</div></button>
+        <button type="button" class="type-card" data-mode="academy" onclick="Auth.pickMode('academy')">
+          <div class="type-t" id="modeAcT">عندي أكاديمية</div>
+          <div class="type-s" id="modeAcS">أعمل حساب أكاديمية لنفسي وأديرها</div></button>
+      </div>
+      <div id="academyFields" class="hide">
       <div class="field"><label id="lblAcAr">اسم الأكاديمية بالعربية</label>
         <input class="inp" id="setAcAr" placeholder="أكاديمية النخبة"></div>
       <div class="field"><label id="lblAcEn">الاسم بالإنجليزية</label>
@@ -716,6 +731,7 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
             <div class="type-t">أكاديمية رياضية</div><div class="type-s">فريق · مدرب · رياضة · حصة تدريب</div></button>
         </div>
       </div>
+      </div>
       <div class="field"><label id="lblOwner">اسمك</label>
         <input class="inp" id="setOwner" placeholder="م. عمر عبد المقصود"></div>
       <div class="field"><label id="lblUser2">اسم المستخدم للمدير</label>
@@ -728,7 +744,7 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
     <div class="auth-hint">
       <button type="button" class="linkish" onclick="Auth.showLogin()">لديك حساب؟ تسجيل الدخول</button>
     </div>
-    <div class="auth-foot"><span id="setupFoot">الإصدار 1.3</span></div>
+    <div class="auth-foot"><span id="setupFoot"></span></div>
   </div>
 </div>
 
@@ -760,7 +776,7 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12H4"/><path d="m8 8-4 4 4 4"/><path d="M11 4.5h6a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-6"/></svg>
         </button>
       </div>
-      <div class="side-ver" id="sideVer" data-novoc>الإصدار 1.3</div>
+      <div class="side-ver" id="sideVer" data-novoc></div>
     </div>
   </aside>
   <div class="scrim" id="scrim" onclick="UI.closeNav()"></div>
@@ -1201,12 +1217,14 @@ const I18n = {
 };
 
 /* =========================================================
-   Darb 1.3 — Supabase client, auth, data layer
+   Darb — Supabase client, auth, data layer
    ========================================================= */
 const SB_URL = "https://fywwvnkcceqircjsmbso.supabase.co";
 const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
-const DOMAIN = "@darb.local";
-const VERSION = "1.4";
+const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
+const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
+                                           // a different domain means an academy can never collide
+const VERSION = "1.5";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1262,9 +1280,11 @@ const ROLES = {
                 perms:["att.edit"] }
 };
 function can(p){ const r = S.profile && ROLES[S.profile.role]; return !!(r && r.perms.indexOf(p) >= 0); }
+const ACADEMY_SCREENS = ["dash","students","groups","att","fees","msg","users","settings"];
+function hasAcademy(){ return !!(S.profile && S.profile.academy_id); }
 function canScreen(id){
-  if (id === "operator" && !(S.profile && S.profile.is_operator)) return false;
-  if (id === "support" && !(S.profile && S.profile.is_operator)) return false;
+  if (id === "operator" || id === "support") return !!(S.profile && S.profile.is_operator);
+  if (ACADEMY_SCREENS.indexOf(id) >= 0 && !hasAcademy()) return false;
   const r = S.profile && ROLES[S.profile.role];
   return !!(r && r.screens.indexOf(id) >= 0);
 }
@@ -1276,7 +1296,7 @@ const S = {
   students: [], groups: [], staff: [],
   route: "dash", query: "", groupFilter: "all", academies: [],
   busy: false, online: true,
-  support: null, supportState: null, spTimer: null
+  support: null, supportState: null, spTimer: null, setupOpen: null
 };
 
 const NAV = [
@@ -1295,6 +1315,7 @@ const NAV = [
 /* ---------- data layer ---------- */
 const DB = {
   async loadAll(){
+    if (!S.profile || !S.profile.academy_id){ S.students = []; S.groups = []; S.staff = []; return; }
     const aid = S.profile.academy_id;
     const [st, gr] = await Promise.all([
       sb.from("students").select("id,name_ar,name_en,parent_ar,parent_en,phone,grade_ar,group_id,fee,female,joined_on,created_at")
@@ -1443,6 +1464,8 @@ const UI = {
 
 const Auth = {
   setupType: "edu",
+  mode: "operator",      // setup: "operator" (no academy) or "academy"
+  loginMode: "academy",  // sign-in: "academy" or "operator"
   lockedSlug: "",        // set when the page is opened through ?a=<slug>
   lockedAcademy: null,
 
@@ -1467,20 +1490,34 @@ const Auth = {
     set("lblUser", T2("اسم المستخدم", "Username"));
     set("lblPass", T2("كلمة المرور", "Password"));
     set("loginBtn", T2("دخول", "Sign in"));
-    set("authFoot", T2("الإصدار 1.3 · متصل بقاعدة البيانات", "Version 1.3 · connected to the database"));
+    set("authFoot", T2("الإصدار ", "Version ") + VERSION + T2(" · متصل بقاعدة البيانات", " · connected to the database"));
     set("toSetup", T2("أول مرة؟ إعداد الأكاديمية", "First time? Set up your academy"));
+    set("toOperator", T2("دخول المشغّل", "Operator sign-in"));
+    const opBtn = $("#toOperator"), opSep = $("#hintSep");
+    if (opBtn && this.loginMode !== "operator") opBtn.style.display = S.setupOpen === false ? "" : "none";
+    if (opSep && this.loginMode !== "operator") opSep.style.display = S.setupOpen === false ? "" : "none";
+    set("toAcademy", T2("رجوع لدخول الأكاديمية", "Back to academy sign-in"));
     set("setupBrand", T2("درب", "Darb"));
-    set("setupTag", T2("إعداد الأكاديمية", "Academy setup"));
-    set("setupTitle", T2("إعداد الأكاديمية", "Set up your academy"));
-    set("setupSub", T2("اسم الأكاديمية وحساب المدير — خطوة واحدة فقط", "Academy name and the owner account — one step"));
+    set("setupTag", this.mode === "operator" ? T2("إعداد النظام", "System setup") : T2("إعداد الأكاديمية", "Academy setup"));
+    set("setupTitle", this.mode === "operator" ? T2("إعداد النظام", "Set up the system")
+                                               : T2("إعداد الأكاديمية", "Set up your academy"));
+    set("setupSub", this.mode === "operator"
+      ? T2("حساب المشغّل الرئيسي — بدون أكاديمية", "The master operator account — no academy")
+      : T2("اسم الأكاديمية وحساب المدير — خطوة واحدة فقط", "Academy name and the owner account — one step"));
     set("lblAcAr", T2("اسم الأكاديمية بالعربية", "Academy name in Arabic"));
     set("lblAcEn", T2("الاسم بالإنجليزية", "Name in English"));
     set("lblType", T2("نوع الأكاديمية", "Academy type"));
     set("lblOwner", T2("اسمك", "Your name"));
     set("lblUser2", T2("اسم المستخدم للمدير", "Admin username"));
     set("lblPass2", T2("كلمة المرور", "Password"));
-    set("setupBtn", T2("إنشاء الأكاديمية", "Create the academy"));
-    set("setupFoot", T2("الإصدار 1.3", "Version 1.3"));
+    set("setupBtn", this.mode === "operator" ? T2("إنشاء حساب المشغّل", "Create the operator account")
+                                             : T2("إنشاء الأكاديمية", "Create the academy"));
+    set("modeOpT", T2("أنا مشغّل النظام", "I run the system"));
+    set("modeOpS", T2("أدير أكاديميات عملاء من لوحة واحدة — بدون أكاديمية خاصة", "I manage client academies from one dashboard — no academy of my own"));
+    set("modeAcT", T2("عندي أكاديمية", "I have an academy"));
+    set("modeAcS", T2("أعمل حساب أكاديمية لنفسي وأديرها", "Create and run my own academy"));
+    set("lblUser2", this.mode === "operator" ? T2("اسم المستخدم", "Username") : T2("اسم المستخدم للمدير", "Admin username"));
+    set("setupFoot", T2("الإصدار ", "Version ") + VERSION);
     const u = $("#loginUser"), p = $("#loginPass"), su = $("#setUser"), sp = $("#setPass");
     if (u) u.placeholder = T2("مثال: omar", "e.g. omar");
     if (p) p.placeholder = "••••••••";
@@ -1521,6 +1558,16 @@ const Auth = {
     return false;
   },
 
+  async setupOpenState(){
+    let open = true;
+    try {
+      const { data, error } = await sb.rpc("public_setup_open");
+      if (!error && typeof data === "boolean") open = data;
+    } catch (e) {}
+    S.setupOpen = open;
+    return open;
+  },
+
   async loadAcademies(){
     let list = [];
     if (this.lockedAcademy){
@@ -1556,6 +1603,7 @@ const Auth = {
     }
     const sel = $("#loginAcademy"), inp = $("#loginSlug");
     if (!sel || !inp) return list;
+    const opOpt = "";
     if (list.length){
       sel.classList.remove("hide"); inp.classList.add("hide");
       sel.innerHTML = list.map(a => `<option value="${esc(a.slug)}">${esc(I18n.lang === "ar" ? (a.name_ar || a.name_en) : (a.name_en || a.name_ar))} — ${esc(a.slug)}</option>`).join("");
@@ -1576,21 +1624,58 @@ const Auth = {
     if (el) el.value = slug.replace(/^-+|-+$/g, "");
   },
 
+  setLoginMode(m){
+    this.loginMode = m === "operator" ? "operator" : "academy";
+    const op = this.loginMode === "operator";
+    const f = $("#academyField"); if (f) f.classList.toggle("hide", op);
+    const toOp = $("#toOperator"), toAc = $("#toAcademy"), sep = $("#hintSep"), toSet = $("#toSetup");
+    if (toOp) toOp.style.display = op ? "none" : "";
+    if (sep) sep.style.display = op ? "none" : "";
+    if (toAc) toAc.style.display = op ? "" : "none";
+    if (toSet) toSet.style.display = op ? "none" : "";
+    const t = $("#loginTitle"), sub = $("#loginSub"), btn = $("#loginBtn");
+    if (t) t.textContent = op ? T2("دخول المشغّل", "Operator sign-in") : T2("تسجيل الدخول", "Sign in");
+    if (sub) sub.textContent = op
+      ? T2("اسم المستخدم وكلمة المرور الرئيسية — بدون أكاديمية", "Your master username and password — no academy needed")
+      : (this.lockedSlug
+          ? T2("ادخل باسم المستخدم وكلمة المرور الخاصة بالأكاديمية", "Sign in with your academy username and password")
+          : T2("اختر الأكاديمية ثم ادخل باسم المستخدم وكلمة المرور", "Choose your academy, then sign in with your username and password"));
+    if (btn) btn.textContent = op ? T2("دخول المشغّل", "Sign in as operator") : T2("دخول", "Sign in");
+    const err = $("#loginErr"); if (err) err.textContent = "";
+  },
+
   showLogin(){
     this.labels();
     $("#loginCard").classList.remove("hide");
     $("#setupCard").classList.add("hide");
     $("#auth").classList.remove("hide");
+    this.setLoginMode(this.loginMode);
     const err = $("#loginErr"); if (err) err.textContent = "";
   },
   showSetup(){
-    this.labels();
+    if (S.setupOpen === false) this.mode = "academy";
+    this.pickMode(this.mode);
     $("#loginCard").classList.add("hide");
     $("#setupCard").classList.remove("hide");
     $("#auth").classList.remove("hide");
     const err = $("#setupErr"); if (err) err.textContent = "";
   },
   hide(){ $("#auth").classList.add("hide"); },
+  pickMode(m){
+    this.mode = m === "academy" ? "academy" : "operator";
+    const op = this.mode === "operator";
+    const fields = $("#academyFields");
+    if (fields) fields.classList.toggle("hide", op);
+    $$("#setupChoice .type-card").forEach(c => c.classList.toggle("on", c.dataset.mode === this.mode));
+    const tt = $("#setupTitle");
+    if (tt) tt.textContent = op ? T2("إعداد النظام", "Set up the system") : T2("إعداد الأكاديمية", "Set up your academy");
+    const sub = $("#setupSub");
+    if (sub) sub.textContent = op
+      ? T2("حساب مشغّل النظام — يدير أكاديميات العملاء من لوحة واحدة", "Operator account — runs client academies from one dashboard")
+      : T2("اسم الأكاديمية وحساب المدير — خطوة واحدة فقط", "Academy name and the owner account — one step");
+    this.labels();
+    const err = $("#setupErr"); if (err) err.textContent = "";
+  },
   pickType(t){
     this.setupType = t;
     $$("#setupCard .type-card").forEach(c => c.classList.toggle("on", c.dataset.type === t));
@@ -1602,14 +1687,16 @@ const Auth = {
     const p = $("#loginPass").value || "";
     const err = $("#loginErr"), btn = $("#loginBtn");
     const sel = $("#loginAcademy"), slugInput = $("#loginSlug");
-    const slug = (this.lockedSlug || (S.academies.length ? (sel.value || "") : (slugInput.value || ""))).trim().toLowerCase();
+    const isOperator = this.loginMode === "operator";
+    const slug = isOperator ? "" : (this.lockedSlug || (S.academies.length ? (sel.value || "") : (slugInput.value || ""))).trim().toLowerCase();
     err.textContent = "";
-    if (!slug){ err.textContent = T2("اختر الأكاديمية أولاً", "Choose your academy first"); return; }
+    if (!isOperator && !slug){ err.textContent = T2("اختر الأكاديمية أولاً", "Choose your academy first"); return; }
     if (!u || !p){ err.textContent = T2("أدخل اسم المستخدم وكلمة المرور", "Enter your username and password"); return; }
     if (!/^[a-z0-9._-]{3,}$/.test(u)){ err.textContent = T2("اسم المستخدم غير صالح", "That username is not valid"); return; }
     busy(btn, true, T2("جارٍ الدخول…", "Signing in…"));
     try {
-      const { data, error } = await sb.auth.signInWithPassword({ email: slug + "." + u + DOMAIN, password: p });
+      const email = isOperator ? (u + OP_DOMAIN) : (slug + "." + u + DOMAIN);
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: p });
       if (error) throw error;
       await App.startSession(data.user.id);
     } catch (ex) {
@@ -1629,6 +1716,29 @@ const Auth = {
     const slug = ($("#setSlug").value || "").trim().toLowerCase();
     const err = $("#setupErr"), btn = $("#setupBtn");
     err.textContent = "";
+    if (this.mode === "operator"){
+      if (!/^[a-z0-9._-]{3,}$/.test(u)){ err.textContent = T2("اسم المستخدم: حروف إنجليزية وأرقام، ٣ أحرف على الأقل", "Username: letters and digits, at least 3"); return; }
+      if (p.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل", "Password must be at least 6 characters"); return; }
+      busy(btn, true, T2("جارٍ الإنشاء…", "Creating…"));
+      try {
+        const { data, error } = await sb.auth.signUp({ email: u + OP_DOMAIN, password: p });
+        if (error) throw error;
+        if (!data.user) throw new Error(T2("تعذر إنشاء الحساب", "Could not create the account"));
+        const { error: e2 } = await sb.rpc("bootstrap_operator", {
+          p_username: u, p_full_ar: owner || u, p_full_en: owner || u
+        });
+        if (e2) throw e2;
+        S.setupOpen = false;
+        await App.startSession(data.user.id);
+        toast(T2("تم إنشاء حساب المشغّل", "Operator account created"));
+      } catch (ex) {
+        err.textContent = errText(ex);
+        try { await sb.auth.signOut(); } catch (e) {}
+      } finally {
+        busy(btn, false);
+      }
+      return;
+    }
     if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)){
       err.textContent = T2("الرابط المختصر: حروف إنجليزية وأرقام وشرطات، من ٣ إلى ٤٠ حرفاً، ولا يبدأ أو ينتهي بشرطة",
                            "Short link: lowercase letters, digits and dashes, 3–40 characters, no dash at either end");
@@ -1662,7 +1772,10 @@ const Auth = {
   async logout(){
     try { await sb.auth.signOut(); } catch (e) {}
     S.profile = null; S.academy = null; S.students = []; S.groups = []; S.staff = [];
+    S.support = null;
+    this.loginMode = "academy";
     $("#app").style.display = "none";
+    try { await this.setupOpenState(); await this.loadAcademies(); } catch (e) {}
     this.showLogin();
   }
 };
@@ -1684,15 +1797,20 @@ const App = {
                          "This account is not linked to an academy yet. Finish the setup first."));
     }
     S.profile = data;
-    const { data: ac, error: e2 } = await sb.from("academies")
-      .select("id,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", data.academy_id).maybeSingle();
-    if (e2) throw e2;
-    S.academy = ac || { name_ar:"—", name_en:"—", type:"edu" };
-    await DB.loadAll();
+    S.students = []; S.groups = []; S.staff = [];
+    if (data.academy_id){
+      const { data: ac, error: e2 } = await sb.from("academies")
+        .select("id,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", data.academy_id).maybeSingle();
+      if (e2) throw e2;
+      S.academy = ac || { name_ar:"—", name_en:"—", type:"edu" };
+      await DB.loadAll();
+    } else {
+      S.academy = null;
+    }
     Auth.hide();
     $("#app").style.display = "";
     App.renderAll();
-    App.go(canScreen(S.route) ? S.route : "dash");
+    App.go(canScreen(S.route) ? S.route : (hasAcademy() ? "dash" : "operator"));
   },
 
   academyName(){
@@ -1714,17 +1832,21 @@ const App = {
     const D = I18n.d;
     document.documentElement.dir = D.dir;
     document.documentElement.lang = I18n.lang;
-    $("#brandSub").textContent = App.centreName();
-    $("#orgName").textContent = App.academyName();
-    $("#orgMeta").textContent = T2("الخطة الشهرية", "Monthly plan") + " · " + S.students.length + " " + T2("طالب","students");
+    const opNoAc = !!(S.profile && S.profile.is_operator && !S.profile.academy_id);
+    $("#brandSub").textContent = opNoAc ? T2("إدارة النظام", "System console") : App.centreName();
+    $("#orgName").textContent = opNoAc ? T2("مشغّل النظام", "System operator") : App.academyName();
+    $("#orgMeta").textContent = opNoAc
+      ? T2("كل الأكاديميات", "Every academy")
+      : T2("الخطة الشهرية", "Monthly plan") + " · " + S.students.length + " " + T2("طالب","students");
     $("#orgAv").textContent = I18n.lang === "ar" ? "ن" : "EA";
     const name = I18n.lang === "ar" ? (S.profile.name_ar || S.profile.username) : (S.profile.name_en || S.profile.name_ar || S.profile.username);
     const bits = String(name).replace(/^(م\.|أ\.|د\.)\s*/, "").split(" ").filter(Boolean);
     const ini = ((bits[0]||"")[0]||"") + ((bits[1]||"")[0]||"");
     $("#suAv").textContent = ini; $("#suName").textContent = name;
-    $("#suRole").textContent = roleName(S.profile.role);
+    $("#suRole").textContent = opNoAc ? T2("مشغّل النظام", "Operator") : roleName(S.profile.role);
     $("#meAv").textContent = ini;
-    $("#sideVer").textContent = T2("الإصدار ","Version ") + VERSION + " · " + App.academyName();
+    $("#sideVer").textContent = T2("الإصدار ","Version ") + VERSION + " · " +
+      (opNoAc ? T2("مشغّل النظام", "Operator") : App.academyName());
     $$("#langSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
 
     const visible = NAV.filter(n => !n.hidden && canScreen(n.id));
@@ -1737,7 +1859,7 @@ const App = {
   },
 
   go(id){
-    if (!canScreen(id)){ toast(T2("لا تملك صلاحية الوصول إلى هذه الشاشة","You do not have access to this screen"), "err"); id = "dash"; }
+    if (!canScreen(id)){ toast(T2("لا تملك صلاحية الوصول إلى هذه الشاشة","You do not have access to this screen"), "err"); id = hasAcademy() ? "dash" : "operator"; }
     S.route = id;
     const n = NAV.find(x => x.id === id);
     $$(".screen").forEach(s => s.classList.remove("on"));
@@ -1806,8 +1928,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       const p2 = $("#loginPass"); if (p2) p2.disabled = true;
       return;
     }
-    const list = await Auth.loadAcademies();
-    if (!list.length) Auth.showSetup(); else Auth.showLogin();
+    const open = await Auth.setupOpenState();
+    await Auth.loadAcademies();
+    if (open) Auth.showSetup(); else Auth.showLogin();
   } catch (e) {
     Auth.showLogin();
     const err = $("#loginErr");
