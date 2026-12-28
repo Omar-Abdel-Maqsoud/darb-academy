@@ -588,6 +588,9 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
 .auth-acc .chip{min-height:32px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .auth-btn.ready{box-shadow:0 0 0 3px rgba(14,107,87,.16)}
 @media (max-width:700px){.empty-state{padding:38px 18px 42px}}
+
+/* ===== academy identity ===== */
+.auth-org{font-size:12.4px;color:var(--brand-700);font-weight:600;margin:-10px 0 14px}
 </style>
 </head>
 <body>
@@ -606,6 +609,7 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
     </div>
     <div class="auth-title" id="authTitle">تسجيل الدخول</div>
     <div class="auth-sub" id="authSub">ادخل ببيانات حسابك للمتابعة</div>
+    <div class="auth-org" id="authCentre" data-novoc>إدارة الأكاديمية</div>
     <form onsubmit="Auth.submit(event)" autocomplete="off">
       <div class="field"><label id="authUserLbl">اسم المستخدم</label>
         <input class="inp" id="authUser" autocomplete="username" spellcheck="false"></div>
@@ -622,7 +626,7 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
         <button type="button" class="chip" data-fill="teacher">teacher · teach123</button>
       </div>
     </div>
-    <div class="auth-foot"><span id="authAcademy">أكاديمية النخبة</span><span id="authFoot">الإصدار 1.0</span></div>
+    <div class="auth-foot"><span id="authAcademy" data-novoc>أكاديمية النخبة</span><span id="authFoot">الإصدار 1.0</span></div>
   </div>
 </div>
 
@@ -633,7 +637,7 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
       <div class="brand-mark">د</div>
       <div>
         <div class="brand-name" data-brand="name">درب</div>
-        <div class="brand-sub" data-brand="tag">إدارة الأكاديمية</div>
+        <div class="brand-sub" data-brand="tag" data-novoc>إدارة الأكاديمية</div>
       </div>
     </a>
     <div class="nav" id="nav"></div>
@@ -641,7 +645,7 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
       <div class="org">
         <div class="org-av" id="orgAv">ن</div>
         <div style="min-width:0">
-          <div class="org-name" id="orgName">أكاديمية النخبة</div>
+          <div class="org-name" id="orgName" data-novoc>أكاديمية النخبة</div>
           <div class="org-meta" id="orgMeta">الخطة الشهرية</div>
         </div>
       </div>
@@ -979,12 +983,22 @@ DICT.en.page.settings = ["Settings", "Academy type and the wording it drives"];
 DICT.ar.set = { title:"الإعدادات", sub:"إعدادات الأكاديمية", type:"نوع الأكاديمية",
   typeSub:"يغيّر المفردات في كل الشاشات دون تغيير البيانات أو طريقة العمل",
   vocab:"المفردات", vocabSub:"نفس الحقول، كلمات مختلفة",
+  identity:"هوية الأكاديمية", identitySub:"الاسم الذي يظهر في القائمة والشاشات وفي رسائل أولياء الأمور",
+  nameAr:"اسم الأكاديمية / السنتر بالعربية", nameEn:"الاسم بالإنجليزية",
+  centreAr:"اسم المركز أو الفرع بالعربية", centreEn:"المركز أو الفرع بالإنجليزية",
+  saveName:"حفظ الاسم", resetName:"استعادة الافتراضي",
+  nameHint:"يظهر الاسم في القائمة الجانبية وسطر الإصدار وشاشة الدخول وتوقيع رسائل أولياء الأمور.",
   data:"البيانات", dataSub:"ابدأ فارغاً أو حمّل بيانات تجريبية للعرض",
   loadDemo:"تحميل بيانات تجريبية", clearData:"مسح كل البيانات",
   emptyNow:"فارغ", hasData:"بيانات موجودة" };
 DICT.en.set = { title:"Settings", sub:"Academy settings", type:"Academy type",
   typeSub:"Changes the wording across every screen without changing the data or the workflow",
   vocab:"Vocabulary", vocabSub:"Same fields, different words",
+  identity:"Academy identity", identitySub:"The name shown in the sidebar, on screen and in parent messages",
+  nameAr:"Academy or centre name in Arabic", nameEn:"Name in English",
+  centreAr:"Centre or branch label in Arabic", centreEn:"Centre or branch label in English",
+  saveName:"Save name", resetName:"Restore default",
+  nameHint:"Shown in the sidebar, the version line, the sign-in screen and the signature on parent messages.",
   data:"Data", dataSub:"Start empty, or load sample data for a presentation",
   loadDemo:"Load sample data", clearData:"Clear all data",
   emptyNow:"Empty", hasData:"Data loaded" };
@@ -1368,7 +1382,8 @@ const Store = {
         attDate: App.attDate,
         msgStudent: App.msgStudent,
         msgTemplate: App.msgTemplate,
-        type: App.type
+        type: App.type,
+        brand: App.brand
       };
       localStorage.setItem(STORE_KEY, JSON.stringify(data));
       Store.available = true;
@@ -1395,6 +1410,7 @@ const Store = {
     if (d.msgStudent) App.msgStudent = d.msgStudent;
     if (d.msgTemplate) App.msgTemplate = d.msgTemplate;
     if (d.type === "edu" || d.type === "sport") App.type = d.type;
+    if (d.brand && typeof d.brand === "object") App.brand = { nameAr:"", nameEn:"", centreAr:"", centreEn:"", ...d.brand };
     if (d.session){
       const u = USERS.find(x => x.username === d.session);
       if (u) Session.user = u;
@@ -1452,7 +1468,8 @@ const Auth = {
     const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
     set("#authName", T("درب", "Darb"));
     set("#authTag", T("نظام إدارة الأكاديميات", "Academy management"));
-    set("#authAcademy", T("أكاديمية النخبة", "Elite Academy"));
+    set("#authCentre", brandCentre());
+    set("#authAcademy", brandName());
     set("#authTitle", T("تسجيل الدخول", "Sign in"));
     set("#authSub", T("ادخل ببيانات حسابك للمتابعة", "Use your account details to continue"));
     set("#authUserLbl", T("اسم المستخدم", "Username"));
@@ -1640,6 +1657,16 @@ const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
+function brandName(){
+  const b = App.brand || {};
+  const v = I18n.lang === "ar" ? b.nameAr : b.nameEn;
+  return (v && v.trim()) || I18n.d.academy;
+}
+function brandCentre(){
+  const b = App.brand || {};
+  const v = I18n.lang === "ar" ? b.centreAr : b.centreEn;
+  return (v && v.trim()) || I18n.d.brandTag;
+}
 function L(obj, base){ return I18n.lang === "ar" ? obj[base + "Ar"] : obj[base + "En"]; }
 function money(n){ const v = Number(n||0).toLocaleString("en-US"); return I18n.lang === "ar" ? v + " ج.م" : "EGP " + v; }
 function moneyShort(n){ return Number(n||0).toLocaleString("en-US"); }
@@ -1747,14 +1774,15 @@ const App = {
   msgText: "",
   attDate: iso(TODAY),
   type: "edu",
+  brand: { nameAr:"", nameEn:"", centreAr:"", centreEn:"" },
 
   renderShell(){
     const D = I18n.d;
     document.documentElement.dir = D.dir;
     document.documentElement.lang = I18n.lang;
     $("[data-brand=name]").textContent = D.brandName;
-    $("[data-brand=tag]").textContent = D.brandTag;
-    $("#orgName").textContent = D.academy;
+    $("[data-brand=tag]").textContent = brandCentre();
+    $("#orgName").textContent = brandName();
     $("#orgMeta").textContent = D.plan + " · " + STUDENTS.length + " " + D.common.students;
     $("#orgAv").textContent = I18n.lang === "ar" ? "ن" : "EA";
 
@@ -1767,7 +1795,7 @@ const App = {
     if ($("#suRole")) $("#suRole").textContent = roleName(me.role);
     if ($("#meAv")) $("#meAv").textContent = ini;
     if ($("#suOut")) $("#suOut").title = D.signOut;
-    if ($("#sideVer")) $("#sideVer").textContent = D.version + " · " + D.academy;
+    if ($("#sideVer")) $("#sideVer").textContent = D.version + " · " + brandName();
 
     $("#globalSearch").placeholder = I18n.t("students.searchPh");
     $$("#langSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
@@ -2453,18 +2481,18 @@ function buildMsg(s, tmpl){
 
   if (tmpl === "fees"){
     if (balance(s) === 0){
-      if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nنشكركم على سداد اشتراك شهر ${I18n.d.months[TODAY.getMonth()]} ${TODAY.getFullYear()} ${s.female?"للطالبة":"للطالب"} ${s.nameAr}\n${V("group")}: ${gname(g)}\nالمبلغ المسدد: ${money(s.paid)} من ${money(s.fee)}\n\nشاكرين تعاونكم،\nأكاديمية النخبة`;
-      return `Dear ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nThank you for settling the ${I18n.d.months[TODAY.getMonth()]} subscription for ${s.nameEn}\n${V("group")}: ${gname(g)}\nAmount paid: ${money(s.paid)} of ${money(s.fee)}\n\nElite Academy`;
+      if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nنشكركم على سداد اشتراك شهر ${I18n.d.months[TODAY.getMonth()]} ${TODAY.getFullYear()} ${s.female?"للطالبة":"للطالب"} ${s.nameAr}\n${V("group")}: ${gname(g)}\nالمبلغ المسدد: ${money(s.paid)} من ${money(s.fee)}\n\nشاكرين تعاونكم،\n${brandName()}`;
+      return `Dear ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nThank you for settling the ${I18n.d.months[TODAY.getMonth()]} subscription for ${s.nameEn}\n${V("group")}: ${gname(g)}\nAmount paid: ${money(s.paid)} of ${money(s.fee)}\n\n${brandName()}`;
     }
-    if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nتذكير بخصوص اشتراك شهر ${I18n.d.months[TODAY.getMonth()]} ${TODAY.getFullYear()} ${s.female?"للطالبة":"للطالب"} ${s.nameAr}\n${V("group")}: ${gname(g)}\nالمبلغ المستحق: ${money(balance(s))}\nتاريخ الاستحقاق: ${fmtDate(due)}\n\nشاكرين تعاونكم،\nأكاديمية النخبة`;
-    return `Good evening Mr. ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nA reminder about the ${I18n.d.months[TODAY.getMonth()]} subscription for ${s.nameEn}\n${V("group")}: ${gname(g)}\nOutstanding amount: ${money(balance(s))}\nDue date: ${fmtDate(due)}\n\nThank you for your cooperation,\nElite Academy`;
+    if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nتذكير بخصوص اشتراك شهر ${I18n.d.months[TODAY.getMonth()]} ${TODAY.getFullYear()} ${s.female?"للطالبة":"للطالب"} ${s.nameAr}\n${V("group")}: ${gname(g)}\nالمبلغ المستحق: ${money(balance(s))}\nتاريخ الاستحقاق: ${fmtDate(due)}\n\nشاكرين تعاونكم،\n${brandName()}`;
+    return `Good evening Mr. ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nA reminder about the ${I18n.d.months[TODAY.getMonth()]} subscription for ${s.nameEn}\n${V("group")}: ${gname(g)}\nOutstanding amount: ${money(balance(s))}\nDue date: ${fmtDate(due)}\n\nThank you for your cooperation,\n${brandName()}`;
   }
   if (tmpl === "att"){
-    if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nنود إبلاغكم بغياب ${s.female?"الطالبة":"الطالب"} ${s.nameAr} عن ${V("session")} ${gname(g)} يوم ${fmtDate(TODAY,true)}.\nنسبة الحضور هذا الشهر: ${pct}% (${attended} من ${total} حصص)\n\nيسعدنا استقباله في ${V("session")} تعويضية يوم الأربعاء الساعة ${fmtTime("18:00")}.\n\nأكاديمية النخبة`;
-    return `Dear ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nWe would like to let you know that ${s.nameEn} was absent from the ${gname(g)} ${V("session")} on ${fmtDate(TODAY,true)}.\nAttendance this month: ${pct}% (${attended} of ${total} sessions)\n\nWe would be glad to see him in the make-up session on Wednesday at ${fmtTime("18:00")}.\n\nElite Academy`;
+    if (ar) return `السلام عليكم أستاذ ${I18n.lang==="ar"?s.parentAr:s.parentEn}،\n\nنود إبلاغكم بغياب ${s.female?"الطالبة":"الطالب"} ${s.nameAr} عن ${V("session")} ${gname(g)} يوم ${fmtDate(TODAY,true)}.\nنسبة الحضور هذا الشهر: ${pct}% (${attended} من ${total} حصص)\n\nيسعدنا استقباله في ${V("session")} تعويضية يوم الأربعاء الساعة ${fmtTime("18:00")}.\n\n${brandName()}`;
+    return `Dear ${I18n.lang==="ar"?s.parentAr:s.parentEn},\n\nWe would like to let you know that ${s.nameEn} was absent from the ${gname(g)} ${V("session")} on ${fmtDate(TODAY,true)}.\nAttendance this month: ${pct}% (${attended} of ${total} sessions)\n\nWe would be glad to see him in the make-up session on Wednesday at ${fmtTime("18:00")}.\n\n${brandName()}`;
   }
-  if (ar) return `تقرير مستوى ${s.female?"الطالبة":"الطالب"} ${s.nameAr}\n\n${V("group")}: ${gname(g)}\n${V("teacher")}: ${gteacher(g)}\nنسبة الحضور: ${pct}%\nتقييم الشهر: ${score} / 100\n\nملاحظة المعلم: أداء جيد في المسائل التطبيقية، ويحتاج مزيداً من التدريب على الأسئلة المقالية قبل الامتحان.\n\nأكاديمية النخبة`;
-  return `Progress report — ${s.nameEn}\n\n${V("group")}: ${gname(g)}\n${V("teacher")}: ${gteacher(g)}\nAttendance: ${pct}%\nMonthly assessment: ${score} / 100\n\nTeacher note: solid work on applied problems; more practice on written answers is needed before the exam.\n\nElite Academy`;
+  if (ar) return `تقرير مستوى ${s.female?"الطالبة":"الطالب"} ${s.nameAr}\n\n${V("group")}: ${gname(g)}\n${V("teacher")}: ${gteacher(g)}\nنسبة الحضور: ${pct}%\nتقييم الشهر: ${score} / 100\n\nملاحظة المعلم: أداء جيد في المسائل التطبيقية، ويحتاج مزيداً من التدريب على الأسئلة المقالية قبل الامتحان.\n\n${brandName()}`;
+  return `Progress report — ${s.nameEn}\n\n${V("group")}: ${gname(g)}\n${V("teacher")}: ${gteacher(g)}\nAttendance: ${pct}%\nMonthly assessment: ${score} / 100\n\nTeacher note: solid work on applied problems; more practice on written answers is needed before the exam.\n\n${brandName()}`;
 }
 
 R.msg = function(){
@@ -2627,6 +2655,25 @@ R.settings = function(){
         <div class="type-t">${T2("أكاديمية رياضية","Sports academy")}</div>
         <div class="type-s">${T2("فريق · مدرب · رياضة · حصة تدريب","Team · Coach · Sport · Training session")}</div></button>
     </div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><div><div class="card-t">${D.set.identity}</div><div class="card-s">${D.set.identitySub}</div></div></div>
+    <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+      <div class="row-2">
+        <div class="field"><label>${D.set.nameAr}</label><input class="inp" id="brNameAr" value="${esc(App.brand.nameAr || DICT.ar.academy)}"></div>
+        <div class="field"><label>${D.set.nameEn}</label><input class="inp" id="brNameEn" dir="ltr" value="${esc(App.brand.nameEn || DICT.en.academy)}"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>${D.set.centreAr}</label><input class="inp" id="brCentreAr" value="${esc(App.brand.centreAr || DICT.ar.brandTag)}"></div>
+        <div class="field"><label>${D.set.centreEn}</label><input class="inp" id="brCentreEn" dir="ltr" value="${esc(App.brand.centreEn || DICT.en.brandTag)}"></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="App.saveBrand()">${IC.check}${D.set.saveName}</button>
+        <button class="btn btn-g" onclick="App.resetBrand()">${D.set.resetName}</button>
+        <div class="hint">${D.set.nameHint}</div>
+      </div>
+    </div>
   </div>
 
   <div class="card" style="margin-bottom:14px">
@@ -3060,6 +3107,27 @@ App.delUser = function(id){
   Store.save();
   App.toast(I18n.d.usr.okDel);
   R.users();
+};
+
+/* --- academy identity --- */
+App.saveBrand = function(){
+  if (!can("users.manage")) return;
+  const g = id => { const el = $("#" + id); return el ? el.value.trim() : ""; };
+  const nameAr = g("brNameAr"), nameEn = g("brNameEn"), centreAr = g("brCentreAr"), centreEn = g("brCentreEn");
+  if (!nameAr || !nameEn){ App.toast(T2("اكتب اسم الأكاديمية بالعربية والإنجليزية","Enter the academy name in both languages")); return; }
+  App.brand = { nameAr, nameEn, centreAr, centreEn };
+  Store.save();
+  App.renderAll();
+  App.go(canScreen(App.route) ? App.route : firstAllowed());
+  App.toast(T2("تم حفظ الاسم","Name saved"));
+};
+App.resetBrand = function(){
+  if (!can("users.manage")) return;
+  App.brand = { nameAr:"", nameEn:"", centreAr:"", centreEn:"" };
+  Store.save();
+  App.renderAll();
+  App.go(canScreen(App.route) ? App.route : firstAllowed());
+  App.toast(T2("تمت استعادة الاسم الافتراضي","Default name restored"));
 };
 
 /* --- sample data --- */
