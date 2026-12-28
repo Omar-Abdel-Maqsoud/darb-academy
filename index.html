@@ -877,6 +877,13 @@ html[data-theme="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-botto
 /* ===== switch row ===== */
 .switch-row{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.6;color:var(--ink-2);cursor:pointer}
 .switch-row input{width:16px;height:16px;accent-color:var(--brand);flex:none;margin-top:2px}
+
+/* ===== subscription packages ===== */
+.plan-block{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:6px;background:var(--surface-2)}
+.plan-title{font-size:12.6px;font-weight:700;color:var(--ink-2);margin-bottom:10px}
+.pkg-list{display:flex;flex-direction:column;gap:2px}
+.pkg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pkg-row:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -1485,7 +1492,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "2.4";
+const VERSION = "2.5";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1902,14 +1909,29 @@ const DB = {
     if (error) throw error;
     return Array.isArray(data) ? data : [];
   },
-  async operatorSetPlan(academyId, { days, start, paidUntil, gift, readOnly }){
+  async operatorSetPlan(academyId, { days, start, paidUntil, gift, readOnly, packageId, price }){
     const args = { p_academy: academyId };
+    args.p_package = packageId === undefined || packageId === null ? null : packageId;
+    args.p_price = price == null || price === "" ? null : Number(price);
     args.p_days = days == null ? null : days;
     args.p_start = start || null;
     args.p_paid_until = paidUntil || null;
     args.p_gift = gift == null ? null : gift;
     args.p_read_only = readOnly == null ? null : readOnly;
     const { data, error } = await sb.rpc("operator_plan", args);
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+  async operatorPackages(action, pkg){
+    const args = { p_action: action || null };
+    if (pkg){
+      args.p_id = pkg.id || null;
+      args.p_name = pkg.name || null;
+      args.p_months = pkg.months == null ? null : Number(pkg.months);
+      args.p_gift = pkg.gift == null ? null : Number(pkg.gift);
+      args.p_price = pkg.price == null || pkg.price === "" ? null : Number(pkg.price);
+    }
+    const { data, error } = await sb.rpc("operator_packages", args);
     if (error) throw error;
     return Array.isArray(data) ? data : [];
   },
@@ -4025,6 +4047,37 @@ R.operator = function(){
   App.loadOperator();
 };
 
+App.savePackage = async function(){
+  const btn = $("#pkgSave"), err = $("#pkgErr");
+  if (err) err.textContent = "";
+  const id = $("#pkgId") && $("#pkgId").value ? $("#pkgId").value : null;
+  const name = ($("#pkgName").value || "").trim();
+  const months = Number($("#pkgMonths").value || 0);
+  const gift = Number($("#pkgGift").value || 0);
+  const price = ($("#pkgPrice").value || "").trim();
+  if (!name){ if (err) err.textContent = T2("اكتب اسم الباقة","Enter a package name"); return; }
+  if (!(months > 0)){ if (err) err.textContent = T2("عدد الشهور لازم يكون أكبر من صفر","Months must be above zero"); return; }
+  busy(btn, true, T2("جارٍ الحفظ…","Saving…"));
+  try {
+    S.packages = await DB.operatorPackages("save", { id: id, name: name, months: months, gift: gift, price: price === "" ? null : price });
+    UI.closeModal();
+    toast(T2("تم حفظ الباقة","Package saved"));
+    await App.loadOperator();
+  } catch (e){
+    if (err) err.textContent = errText(e); else toast(errText(e), "err");
+  } finally {
+    busy(btn, false);
+  }
+};
+
+App.delPackage = async function(id){
+  try {
+    S.packages = await DB.operatorPackages("delete", { id: id });
+    toast(T2("تم حذف الباقة","Package deleted"));
+    await App.loadOperator();
+  } catch (e){ toast(errText(e), "err"); }
+};
+
 App.setPlan = async function(academyId, opts){
   const btn = $("#planSave"), err = $("#planErr");
   if (err) err.textContent = "";
@@ -4062,6 +4115,7 @@ App.loadOperator = async function(){
   let rows = [], err = null, del = [], pauses = [];
   try { const got = await DB.operatorAcademies(); rows = Array.isArray(got) ? got : []; } catch (e) { err = errText(e); }
   if (!err){ try { del = await DB.operatorDeletions(); } catch (e) { del = []; } }
+  try { S.packages = await DB.operatorPackages(); } catch (e) { S.packages = S.packages || []; }
   if (!err){
     try { pauses = await DB.operatorPlan(); }
     catch (e) { try { pauses = await DB.operatorPause(); } catch (e2) { pauses = []; } }
@@ -4129,6 +4183,10 @@ App.loadOperator = async function(){
               : soon
                 ? `<span class="pill p-gold"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`
                 : `<span class="pill p-green"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`;
+    const pkg = (S.packages || []).find(x => x.id === plan.package_id) || null;
+    const pkgNote = (pkg || plan.price != null)
+      ? `<div class="t-sub" style="margin-top:2px">${pkg ? esc(pkg.name_ar) : T2("باقة مخصّصة","Custom")}${plan.price != null ? " · " + money(plan.price) : ""}</div>`
+      : "";
     const giftNote = gift > 0
       ? `<div class="t-sub" style="margin-top:3px">${T2("منها ", "incl. ")}${arNum(gift)} ${T2("شهر هدية", "free months")}</div>`
       : "";
@@ -4149,7 +4207,7 @@ App.loadOperator = async function(){
           <button class="icon-sm" title="${paused ? T2("تشغيل الآن", "Resume now") : T2("إيقاف مؤقت", "Pause")}" onclick="UI.pauseAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${until ? esc(String(until)) : ""}')">${paused ? IC.check : IC.clock}</button>
           <button class="icon-sm danger" title="${T2("حذف الأكاديمية", "Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
         </div>
-        <div class="t-sub" style="margin-top:3px">${esc(typeLabel(r.type))}</div>${giftNote}</td>
+        <div class="t-sub" style="margin-top:3px">${esc(typeLabel(r.type))}</div>${giftNote}${pkgNote}</td>
     </tr>`;
   }).join("");
 
@@ -4159,6 +4217,24 @@ App.loadOperator = async function(){
       ${kpi(IC.students, T2("إجمالي ال{students}", "{Students} in total"), totalStudents, "", T2("في كل الأكاديميات", "across all academies"))}
       ${kpi(IC.users, T2("إجمالي الحسابات", "Accounts in total"), totalStaff, "", T2("مديرون وموظفون", "admins and staff"))}
     </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><div><div class="card-t">${T2("باقات الاشتراك","Subscription packages")}</div>
+        <div class="card-s">${T2("عرّفها مرة واحدة واستخدمها لكل عميل — المدة والهدية والسعر","Define once, reuse for every client — duration, gift and price")}</div></div>
+        <div class="card-a"><button class="btn btn-g btn-sm" onclick="UI.packageModal()">${IC.plus}${T2("باقة جديدة","New package")}</button></div></div>
+      <div class="card-b">
+        ${(S.packages || []).length ? `<div class="pkg-list">${(S.packages || []).map(k => `
+          <div class="pkg-row">
+            <div><div class="strong">${esc(k.name_ar)}</div>
+              <div class="t-sub">${arNum(k.months)} ${T2("شهر","months")}${Number(k.gift_months) ? " + " + arNum(k.gift_months) + " " + T2("هدية","free") : ""}${k.price != null ? " · " + money(k.price) : ""}</div></div>
+            <div class="rowline" style="gap:6px">
+              <button class="icon-sm" title="${T2("تعديل","Edit")}" onclick="UI.packageModal('${k.id}')">${IC.edit}</button>
+              <button class="icon-sm danger" title="${T2("حذف","Delete")}" onclick="App.delPackage('${k.id}')">${IC.trash}</button>
+            </div>
+          </div>`).join("")}</div>`
+        : `<div class="hint">${T2("مفيش باقات بعد. اعمل باقة زي \"سنة + شهر هدية\" واختارها وقت إنشاء أي أكاديمية.","No packages yet. Create one like \"a year + a free month\" and pick it when you create an academy.")}</div>`}
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-h"><div><div class="card-t">${T2("الأكاديميات", "Academies")}</div>
         <div class="card-s">${T2("أرسل رابط كل أكاديمية لصاحبها — يفتح صفحة دخول أكاديميته وحدها", "Send each academy's link to its owner — it opens that academy's sign-in page only")}</div></div>
@@ -4364,6 +4440,106 @@ App.saveStaff = async function(){
   }
 };
 
+
+/* ---------- shared subscription block (create + edit) ---------- */
+const NO_PKG = "00000000-0000-0000-0000-000000000000";
+function pkgOptions(selected){
+  const list = S.packages || [];
+  return [`<option value="none" ${!selected ? "selected" : ""}>${T2("بدون باقة","No package")}</option>`]
+    .concat(list.map(k => `<option value="${k.id}" ${k.id===selected?"selected":""}>${esc(k.name_ar)}${k.price != null ? " · " + money(k.price) : ""}</option>`)).join("");
+}
+function giftSelect(prefix, gift){
+  const g = Number(gift || 0);
+  const preset = [0,1,3,6].indexOf(g) >= 0;
+  return `<select class="inp" id="${prefix}Gift" onchange="UI.giftToggle('${prefix}');UI.planCalc('${prefix}')">
+    ${[0,1,3,6].map(m => `<option value="${m}" ${g===m?"selected":""}>${m===0 ? T2("بدون هدية","No gift") : arNum(m) + " " + T2("شهر هدية","free month(s)")}</option>`).join("")}
+    <option value="custom" ${!preset?"selected":""}>${T2("عدد تاني…","Other…")}</option>
+  </select>`;
+}
+function planBlock(prefix, cur){
+  const c = cur || {};
+  return `
+    <div class="plan-block">
+      <div class="plan-title">${T2("الاشتراك","Subscription")}</div>
+      <div class="field"><label>${T2("الباقة","Package")}</label>
+        <select class="inp" id="${prefix}Pkg" onchange="UI.planApply('${prefix}')">${pkgOptions(c.packageId)}</select></div>
+      <div class="row-2">
+        <div class="field"><label>${T2("تاريخ البداية","Start date")}</label>
+          <input class="inp" type="date" id="${prefix}Start" value="${c.start || todayISO()}" onchange="UI.planCalc('${prefix}')"></div>
+        <div class="field"><label>${T2("تاريخ النهاية المدفوع","Paid end date")}</label>
+          <input class="inp" type="date" id="${prefix}Paid" value="${c.paidUntil || ""}" onchange="UI.planCalc('${prefix}')"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>${T2("هدية","Gift")}</label>${giftSelect(prefix, c.gift)}</div>
+        <div class="field" id="${prefix}GiftWrap" style="display:none"><label>${T2("عدد شهور الهدية","Free months")}</label>
+          <input class="inp num" id="${prefix}GiftNum" inputmode="numeric" value="${[0,1,3,6].indexOf(Number(c.gift||0))<0?Number(c.gift||0):0}" oninput="UI.planCalc('${prefix}')"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>${T2("السعر (اختياري)","Price (optional)")}</label>
+          <input class="inp num" id="${prefix}Price" inputmode="decimal" value="${c.price != null ? c.price : ""}" placeholder="0"></div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <label class="switch-row"><input type="checkbox" id="${prefix}RO" ${c.readOnly?"checked":""}>
+            <span>${T2("قراءة فقط","Read-only")}</span></label></div>
+      </div>
+      <div class="hint" id="${prefix}Preview"></div>
+    </div>`;
+}
+UI.giftToggle = function(prefix){
+  const sel = $("#"+prefix+"Gift"), wrap = $("#"+prefix+"GiftWrap");
+  if (sel && wrap) wrap.style.display = sel.value === "custom" ? "" : "none";
+};
+UI.giftValue = function(prefix){
+  const sel = $("#"+prefix+"Gift");
+  if (!sel) return 0;
+  if (sel.value === "custom") return Math.max(0, Number(($("#"+prefix+"GiftNum")||{}).value || 0));
+  return Number(sel.value || 0);
+};
+UI.planCalc = function(prefix){
+  UI.giftToggle(prefix);
+  const el = $("#"+prefix+"Preview");
+  if (!el) return;
+  const paid = ($("#"+prefix+"Paid")||{}).value;
+  const start = ($("#"+prefix+"Start")||{}).value;
+  const gift = UI.giftValue(prefix);
+  if (!paid){ el.innerHTML = T2("بدون تاريخ نهاية = مفيش انتهاء للاشتراك.","No end date means the subscription does not expire."); return; }
+  const end = addMonths(paid, gift);
+  const bits = [T2("هيخلص في ","Ends on ") + "<b>" + esc(fmtDate(end)) + "</b>"];
+  if (gift > 0) bits.push(T2("منها ","incl. ") + arNum(gift) + " " + T2("شهر هدية","free month(s)"));
+  if (start && start > todayISO()) bits.push(T2("هيبدأ في ","Starts on ") + esc(fmtDate(start)));
+  el.innerHTML = bits.join(" · ");
+};
+UI.planApply = function(prefix){
+  const sel = $("#"+prefix+"Pkg");
+  if (!sel || sel.value === "none") return;
+  const k = (S.packages || []).find(x => x.id === sel.value);
+  if (!k) return;
+  const startEl = $("#"+prefix+"Start"), paidEl = $("#"+prefix+"Paid"), priceEl = $("#"+prefix+"Price");
+  if (startEl) startEl.value = todayISO();
+  if (paidEl) paidEl.value = addMonths(todayISO(), Number(k.months || 12));
+  if (priceEl && k.price != null) priceEl.value = k.price;
+  const g = $("#"+prefix+"Gift");
+  if (g){
+    const gift = Number(k.gift_months || 0);
+    if ([0,1,3,6].indexOf(gift) >= 0) g.value = String(gift);
+    else { g.value = "custom"; const n = $("#"+prefix+"GiftNum"); if (n) n.value = gift; }
+  }
+  UI.planCalc(prefix);
+};
+UI.planValues = function(prefix){
+  const start = ($("#"+prefix+"Start")||{}).value || null;
+  const paid = ($("#"+prefix+"Paid")||{}).value || null;
+  const pkgSel = ($("#"+prefix+"Pkg")||{}).value;
+  const price = ($("#"+prefix+"Price")||{}).value;
+  return {
+    start: start,
+    paidUntil: paid,
+    gift: UI.giftValue(prefix),
+    readOnly: !!($("#"+prefix+"RO")||{}).checked,
+    packageId: pkgSel === "none" ? NO_PKG : pkgSel,
+    price: price === "" ? null : Number(price)
+  };
+};
+
 /* ---------- operator: new academy ---------- */
 UI.newAcademy = function(){
   if (!(S.profile && S.profile.is_operator)) return;
@@ -4396,6 +4572,7 @@ UI.newAcademy = function(){
       <div class="field"><label>${T2("كلمة المرور الأولية", "Initial password")}</label>
         <input class="inp" id="naPass" dir="ltr" placeholder="${T2("٦ أحرف على الأقل", "at least 6 characters")}">
         <div class="hint">${T2("سلّمها للعميل مع الرابط — ويقدر يغيّرها بنفسه من إعداداته", "Give it to the client with the link — they can change it themselves from their settings")}</div></div>
+      ${planBlock("na", { start: todayISO(), gift: 0 })}
       <div class="auth-err" id="naErr"></div>
     </div>
     <div class="modal-f">
@@ -4431,6 +4608,8 @@ App.createAcademy = async function(){
   busy(btn, true, T2("جارٍ الإنشاء…", "Creating…"));
   try {
     const res = await DB.createAcademy({ nameAr, nameEn, slug, username, fullAr, fullEn: fullAr, password, type: S.naType });
+    const plan = UI.planValues("na");
+    try { await DB.operatorSetPlan(res.id || res.academy_id, plan); } catch (e) { toast(errText(e), "err"); }
     const l = App.linkFor(res.slug);
     UI.openModal(`
       <div class="modal-h"><div class="modal-t">${T2("تم إنشاء الأكاديمية", "Academy created")}</div>
@@ -4655,47 +4834,26 @@ UI.pauseValue = function(){
   return isNaN(d) ? null : d.toISOString();
 };
 
-/* ---------- subscription: start, end, gift ---------- */
+/* ---------- subscription: edit one academy ---------- */
 UI.planAcademy = function(id, name, startISO, paidISO, gift, readOnly){
-  const pad = n => String(n).padStart(2,"0");
-  const iso = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
-  const startDef = startISO || todayISO();
-  const base = paidISO && paidISO > todayISO() ? paidISO : todayISO();
-  const paidDef = (() => { const d = new Date(base + "T00:00:00"); d.setDate(d.getDate() + 30); return iso(d); })();
+  const cur = { start: startISO || todayISO(), paidUntil: paidISO || "", gift: Number(gift||0), readOnly: !!readOnly };
+  const rec = (S.opAcademies || []).find(x => x.id === id) || {};
+  cur.packageId = rec.package_id || null;
+  cur.price = rec.price;
   UI.openModal(`
     <div class="modal-h">
       <div class="modal-t">${T2("الاشتراك", "Subscription")}</div>
       <div class="modal-s">${esc(name || "")}</div>
     </div>
     <div class="modal-b">
-      <div class="row-2">
-        <div class="field"><label>${T2("تاريخ البداية", "Start date")}</label>
-          <input class="inp" type="date" id="planStart" value="${startDef}" onchange="UI.planPreview()"></div>
-        <div class="field"><label>${T2("تاريخ النهاية المدفوع", "Paid end date")}</label>
-          <input class="inp" type="date" id="planPaid" value="${paidDef}" onchange="UI.planPreview()"></div>
-      </div>
-      <div class="row-2" style="margin-top:10px">
-        <div class="field"><label>${T2("هدية", "Gift")}</label>
-          <select class="inp" id="planGift" onchange="UI.planPreview()">
-            ${[0,1,3,6].map(m => `<option value="${m}" ${Number(gift)===m?"selected":""}>${m===0 ? T2("بدون هدية","No gift") : (arNum(m) + " " + T2("شهر هدية","free month(s)"))}</option>`).join("")}
-            <option value="custom" ${[0,1,3,6].indexOf(Number(gift))<0 ? "selected":""}>${T2("عدد تاني…","Other…")}</option>
-          </select></div>
-        <div class="field" id="planGiftWrap" style="display:none"><label>${T2("عدد شهور الهدية", "Free months")}</label>
-          <input class="inp num" id="planGiftNum" inputmode="numeric" value="${[0,1,3,6].indexOf(Number(gift))<0 ? Number(gift||0) : 0}" oninput="UI.planPreview()"></div>
-      </div>
-      <div class="hint" id="planPreview" style="margin-top:8px"></div>
-      <label class="switch-row" style="margin-top:12px">
-        <input type="checkbox" id="planRO" ${readOnly ? "checked" : ""}>
-        <span>${T2("قراءة فقط — يشوف بياناته وميقدرش يضيف أو يعدّل", "Read-only — can see the data but cannot add or edit")}</span>
-      </label>
+      ${planBlock("ed", cur)}
       <div class="auth-err" id="planErr"></div>
     </div>
     <div class="modal-f">
       <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
       <button class="btn btn-p" id="planSave" onclick="UI.planSave('${id}')">${T2("حفظ", "Save")}</button>
     </div>`);
-  UI.planGiftToggle();
-  UI.planPreview();
+  UI.planCalc("ed");
 };
 
 UI.planGiftToggle = function(){
@@ -4728,13 +4886,38 @@ UI.planPreview = function(){
 };
 
 UI.planSave = function(id){
-  const start = $("#planStart") && $("#planStart").value;
-  const paid = $("#planPaid") && $("#planPaid").value;
-  const gift = UI.planGiftValue();
-  const ro = $("#planRO") && $("#planRO").checked;
-  if (!paid){ const e = $("#planErr"); if (e) e.textContent = T2("اكتب تاريخ النهاية", "Enter an end date"); return; }
-  if (start && paid && paid < start){ const e = $("#planErr"); if (e) e.textContent = T2("النهاية قبل البداية", "The end is before the start"); return; }
-  App.setPlan(id, { start: start || null, paidUntil: paid, gift: gift, readOnly: ro });
+  const v = UI.planValues("ed");
+  const e = $("#planErr");
+  if (v.start && v.paidUntil && v.paidUntil < v.start){ if (e) e.textContent = T2("النهاية قبل البداية", "The end is before the start"); return; }
+  App.setPlan(id, v);
+};
+
+/* ---------- package editor ---------- */
+UI.packageModal = function(id){
+  const k = id ? (S.packages || []).find(x => x.id === id) : null;
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${k ? T2("تعديل الباقة","Edit package") : T2("باقة جديدة","New package")}</div>
+      <div class="modal-s">${T2("المدة والهدية والسعر — تختارها بعد كده لكل أكاديمية","Duration, gift and price — then pick it for any academy")}</div>
+    </div>
+    <div class="modal-b">
+      <input type="hidden" id="pkgId" value="${k ? k.id : ""}">
+      <div class="field"><label>${T2("اسم الباقة","Package name")}</label>
+        <input class="inp" id="pkgName" value="${k ? esc(k.name_ar) : ""}" placeholder="${T2("سنة + شهر هدية","A year + a free month")}"></div>
+      <div class="row-2">
+        <div class="field"><label>${T2("عدد الشهور المدفوعة","Paid months")}</label>
+          <input class="inp num" id="pkgMonths" inputmode="numeric" value="${k ? k.months : 12}"></div>
+        <div class="field"><label>${T2("شهور هدية","Free months")}</label>
+          <input class="inp num" id="pkgGift" inputmode="numeric" value="${k ? k.gift_months : 0}"></div>
+      </div>
+      <div class="field"><label>${T2("السعر (اختياري)","Price (optional)")}</label>
+        <input class="inp num" id="pkgPrice" inputmode="decimal" value="${k && k.price != null ? k.price : ""}" placeholder="0"></div>
+      <div class="auth-err" id="pkgErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
+      <button class="btn btn-p" id="pkgSave" onclick="App.savePackage()">${T2("حفظ","Save")}</button>
+    </div>`);
 };
 
 /* =========================================================
