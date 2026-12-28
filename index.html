@@ -55,7 +55,8 @@ h1,h2,h3,h4,p{margin:0}
 button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 ::selection{background:var(--brand-100)}
-.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;white-space:nowrap}
+.only-sm{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ===== App frame ===== */
@@ -435,6 +436,10 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
   .kpi-v{font-size:22px}
   .dash-3{grid-template-columns:1fr}
   .hide-sm{display:none}
+  .only-sm{display:inline}
+  td.num,th.num{font-size:12.6px}
+  #s-fees th:last-child,#s-fees td:last-child{padding-inline:8px}
+  #s-fees td .btn-sm{padding:7px 9px;font-size:12px}
   .att-row{padding:9px 12px;gap:8px}
   .mark button{padding:5px 8px;font-size:11.6px}
   .card-h{padding:14px 14px}
@@ -1424,7 +1429,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "1.8";
+const VERSION = "1.9";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1570,7 +1575,8 @@ const S = {
   route: "dash", query: "", groupFilter: "all", academies: [],
   busy: false, online: true,
   support: null, supportState: null, spTimer: null, setupOpen: null, email: null, naType: "academy",
-  att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false }
+  att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false },
+  fees: { period: null, groupId: "all", rows: [], all: [], loading: false }
 };
 
 const NAV = [
@@ -1578,7 +1584,7 @@ const NAV = [
   { id:"students", icon:IC.students, soon:false },
   { id:"groups",   icon:IC.groups,   soon:false },
   { id:"att",      icon:IC.att,      soon:false },
-  { id:"fees",     icon:IC.fees,     soon:true },
+  { id:"fees",     icon:IC.fees,     soon:false },
   { id:"msg",      icon:IC.msg,      soon:true },
   { id:"users",    icon:IC.users,    soon:false },
   { id:"operator", icon:IC.groups,   soon:false },
@@ -1695,6 +1701,51 @@ const DB = {
     S.academy.terms = (data && data.terms) || terms;
     I18n._stamp = "";
   },
+  /* ---------- fees ---------- */
+  async loadFees(period){
+    const aid = S.profile.academy_id;
+    const cur = await sb.from("v_student_balance")
+      .select("student_id,fee_period_id,period,amount,due_on,paid,balance")
+      .eq("academy_id", aid).eq("period", period);
+    if (cur.error) throw cur.error;
+    const old = await sb.from("v_student_balance")
+      .select("student_id,fee_period_id,period,amount,due_on,paid,balance")
+      .eq("academy_id", aid).lt("period", period).gt("balance", 0);
+    if (old.error) throw old.error;
+    return { rows: cur.data || [], arrears: old.data || [] };
+  },
+  async generateFees(period, dueOn, list){
+    const aid = S.profile.academy_id;
+    if (!list.length) return 0;
+    const rows = list.map(x => ({
+      academy_id: aid, student_id: x.student_id, period: period,
+      amount: x.amount, due_on: dueOn
+    }));
+    const r = await sb.from("fee_periods").upsert(rows, { onConflict: "student_id,period", ignoreDuplicates: true });
+    if (r.error) throw r.error;
+    return rows.length;
+  },
+  async addPayments(list){
+    const aid = S.profile.academy_id;
+    if (!list.length) return;
+    const rows = list.map(p => ({
+      academy_id: aid, student_id: p.student_id, fee_period_id: p.fee_period_id,
+      amount: p.amount, method: p.method, note: p.note || null,
+      paid_at: p.paid_at, created_by: S.profile.id
+    }));
+    const r = await sb.from("payments").insert(rows);
+    if (r.error) throw r.error;
+  },
+  async studentPayments(studentId, limit){
+    const aid = S.profile.academy_id;
+    const q = await sb.from("payments")
+      .select("id,amount,method,note,paid_at,fee_period_id")
+      .eq("academy_id", aid).eq("student_id", studentId)
+      .order("paid_at", { ascending: false }).limit(limit || 12);
+    if (q.error) throw q.error;
+    return q.data || [];
+  },
+
   async supportGrant(){
     const { data, error } = await sb.rpc("support_grant");
     if (error) throw error;
@@ -2326,6 +2377,7 @@ const App = {
     else if (id === "users") R.users();
     else if (id === "operator") R.operator();
     else if (id === "att"){ R.att(); App.attLoad(); }
+    else if (id === "fees"){ R.fees(); App.feesLoad(); }
     else if (id === "settings") R.settings();
     else if (id === "support") R.support();
     else R.soon(id);
@@ -2655,6 +2707,264 @@ function todayISO(){
 
 R.dashToday = function(){
   return "";
+};
+
+/* ---------- fees ---------- */
+function monthStart(d){
+  const x = d ? new Date(d) : new Date();
+  return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-01";
+}
+function monthEnd(period){
+  const d = new Date(period + "T00:00:00");
+  d.setMonth(d.getMonth()+1);
+  return d.toISOString().slice(0,10);
+}
+function addDays(iso, n){
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10);
+}
+function monthLabel(period){
+  const d = new Date(period + "T00:00:00");
+  const m = I18n.d.months[d.getMonth()];
+  return (I18n.lang === "ar" ? m : m.slice(0,3)) + " " + d.getFullYear();
+}
+function feeMethodLabel(m){
+  return { cash:T2("كاش","Cash"), vodafone:T2("فودافون كاش","Vodafone Cash"),
+           insta:T2("إنستاباي","InstaPay"), bank:T2("تحويل بنكي","Bank transfer") }[m] || m;
+}
+const FEE_METHODS = ["cash","vodafone","insta","bank"];
+
+function feeRows(){
+  const F = S.fees;
+  const out = [];
+  const byStudent = {};
+  (F.rows || []).forEach(r => { byStudent[r.student_id] = r; });
+  Object.keys(byStudent).forEach(sid => {
+    const r = byStudent[sid];
+    const arr = (F.arrears || []).filter(a => a.student_id === sid).reduce((n,a) => n + Number(a.balance||0), 0);
+    out.push({
+      student: S.students.find(x => x.id === sid),
+      row: r,
+      due: Number(r.amount||0), paid: Number(r.paid||0), balance: Number(r.balance||0),
+      arrears: arr, total: Number(r.balance||0) + arr
+    });
+  });
+  out.sort((a,b) => (b.total - a.total) || String(a.student && a.student.name_ar || "").localeCompare(String(b.student && b.student.name_ar || ""), "ar"));
+  return out;
+}
+
+R.fees = function(){
+  const host = () => $("#s-fees");
+  if (!host()) return;
+  if (!S.students.length){
+    host().innerHTML = `
+      <div class="sec-head"><div><div class="sec-title">${T2("الاشتراكات", "Fees")}</div>
+        <div class="sec-sub">${T2("كل {student} له اشتراك شهري — التحصيل والمتأخرات في مكان واحد", "A monthly fee per {student}, with what is paid and what is late in one place")}</div></div></div>
+      ${emptyState(T2("لا يوجد {students} بعد", "No {students} yet"),
+        T2("الاشتراكات بتتحسب لكل {student}. ضيف {students} أولاً.", "Fees are per {student}. Add {students} first."),
+        T2("ال{students}", "{Students}"), "App.go('students')", IC.students)}`;
+    return;
+  }
+  const F = S.fees;
+  if (!F.period) F.period = monthStart();
+  const list = feeRows();
+  const shown = list.filter(x => x.student && (F.groupId === "all" || x.student.group_id === F.groupId));
+  const totalDue = shown.reduce((n,x) => n + x.due + x.arrears, 0);
+  const totalPaid = shown.reduce((n,x) => n + x.paid, 0);
+  const totalLeft = shown.reduce((n,x) => n + x.total, 0);
+  const lateCount = shown.filter(x => x.total > 0 && x.row && x.row.due_on < todayISO()).length;
+  const missing = (F.groupId === "all" ? S.students : studentsIn(F.groupId))
+    .filter(st => !(F.rows || []).some(r => r.student_id === st.id)).length;
+
+  const gOpts = [`<option value="all" ${F.groupId==="all"?"selected":""}>${T2("كل ال{groups}", "All {groups}")}</option>`]
+    .concat(S.groups.map(g => `<option value="${g.id}" ${g.id===F.groupId?"selected":""}>${esc(groupName(g))}</option>`)).join("");
+
+  const body = shown.map(x => {
+    const st = x.student;
+    const nm = esc(I18n.lang === "ar" ? (st.name_ar || st.name_en || "?") : (st.name_en || st.name_ar || "?"));
+    const grp = esc(groupName(S.groups.find(g => g.id === st.group_id)));
+    let pill = `<span class="pill p-grey"><i></i>${T2("مستحق", "Due")}</span>`;
+    if (x.total <= 0 && x.due > 0) pill = `<span class="pill p-green"><i></i>${T2("مدفوع", "Paid")}</span>`;
+    else if (x.balance > 0 && x.paid > 0) pill = `<span class="pill p-gold"><i></i>${T2("جزئي", "Partial")}</span>`;
+    else if (x.total > 0 && x.row && x.row.due_on < todayISO()) pill = `<span class="pill p-red"><i></i>${T2("متأخر", "Late")}</span>`;
+    const act = x.total > 0
+      ? `<button class="btn btn-g btn-sm" onclick="App.feePay('${st.id}')"><span class="hide-sm">${T2("تسجيل دفع", "Record a payment")}</span><span class="only-sm">${T2("دفع", "Pay")}</span></button>`
+      : `<button class="btn btn-g btn-sm" onclick="UI.feeHistory('${st.id}')"><span class="hide-sm">${T2("السجل", "History")}</span><span class="only-sm">${T2("السجل", "Log")}</span></button>`;
+    return `<tr>
+      <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((st.name_ar || st.name_en || "?").slice(0,2))}</div>
+        <div><div class="who-n">${nm}</div><div class="who-m">${grp}</div></div></div></td>
+      <td class="num hide-sm">${money(x.due)}</td>
+      <td class="num hide-sm">${money(x.paid)}</td>
+      <td class="num"${x.total > 0 ? ' style="font-weight:700"' : ""}>${x.total > 0 ? money(x.total) : "—"}</td>
+      <td>${pill}</td>
+      <td style="text-align:end">${act}</td>
+    </tr>`;
+  }).join("");
+
+  host().innerHTML = `
+    <div class="sec-head">
+      <div><div class="sec-title">${T2("الاشتراكات", "Fees")}</div>
+        <div class="sec-sub">${T2("اشتراك الشهر والمتأخرات — التحصيل بيتسجل في قاعدة البيانات", "This month's fee and what is owed before it, recorded in the database")}</div></div>
+      <div class="sec-actions">${reportBar("fees")}</div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-b">
+        <div class="att-controls">
+          <div class="field"><label>${T2("ال{group}", "{Group}")}</label>
+            <select class="inp" onchange="App.feesGroup(this.value)">${gOpts}</select></div>
+          <div class="field"><label>${T2("الشهر", "Month")}</label>
+            <input class="inp" type="month" value="${String(F.period).slice(0,7)}" onchange="App.feesMonth(this.value)"></div>
+          <div class="att-btns">
+            ${missing ? `<button class="btn btn-g" id="feeGen" onclick="App.feesGen()">${T2("توليد اشتراكات الشهر", "Create this month's fees")}${missing ? ` (${arNum(missing)})` : ""}</button>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpis" style="margin-bottom:14px">
+      ${kpi(IC.fees, T2("المستحق", "Due"), money(totalDue), "", `${arNum(shown.length)} ${T2("{student}", "{students}")} · ${esc(monthLabel(F.period))}`)}
+      ${kpi(IC.check, T2("المحصّل", "Collected"), money(totalPaid), "", totalDue ? `${arNum(Math.round(totalPaid/totalDue*100))}%` : "—")}
+      ${kpi(IC.alert, T2("المتبقي", "Still owed"), money(totalLeft), "", `${arNum(lateCount)} ${T2("متأخر", "late")}`)}
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div><div class="card-t">${esc(monthLabel(F.period))}</div>
+        <div class="card-s">${arNum(shown.length)} ${T2("{student}", "{students}")}</div></div>
+        <div class="card-a"><span class="pill ${totalLeft > 0 ? "p-gold" : "p-green"}"><i></i>${totalLeft > 0 ? T2("فيه متبقي", "Open balances") : T2("الكل محصّل", "All collected")}</span></div></div>
+      ${shown.length ? `<div class="tbl-wrap"><table>
+        <thead><tr><th>${T2("ال{student}", "{Student}")}</th><th class="hide-sm">${T2("المستحق", "Due")}</th><th class="hide-sm">${T2("المدفوع", "Paid")}</th>
+          <th>${T2("المتبقي", "Left")}</th><th>${T2("الحالة", "Status")}</th><th></th></tr></thead>
+        <tbody>${body}</tbody></table></div>`
+      : `<div class="card-b">${emptyState(T2("مفيش اشتراكات لهذا الشهر", "No fees for this month yet"),
+          T2("اضغط توليد اشتراكات الشهر وتتولّد لكل ال{students} بملبغ اشتراكهم.", "Use create this month's fees and every {student} gets their own amount."),
+          "", "", IC.fees)}</div>`}
+    </div>`;
+};
+
+App.feesLoad = async function(){
+  const F = S.fees;
+  F.loading = true;
+  try {
+    const d = await DB.loadFees(F.period || monthStart());
+    F.rows = d.rows; F.arrears = d.arrears;
+    F.loading = false;
+    if (S.route === "fees") R.fees();
+  } catch (e){
+    F.loading = false;
+    toast(errText(e), "err");
+  }
+};
+
+App.feesMonth = function(v){
+  S.fees.period = v ? v + "-01" : monthStart();
+  R.fees();
+  App.feesLoad();
+};
+
+App.feesGroup = function(v){
+  S.fees.groupId = v || "all";
+  R.fees();
+};
+
+App.feesGen = async function(){
+  const F = S.fees, btn = $("#feeGen");
+  const period = F.period || monthStart();
+  const pool = (F.groupId === "all" ? S.students : studentsIn(F.groupId));
+  const list = pool.filter(st => !(F.rows || []).some(r => r.student_id === st.id))
+    .map(st => {
+      const g = S.groups.find(x => x.id === st.group_id);
+      return { student_id: st.id, amount: Number(st.fee || (g && g.fee) || 0) };
+    })
+    .filter(x => x.amount > 0);
+  if (!list.length){
+    toast(T2("كل ال{students} عندهم اشتراك لهذا الشهر بالفعل", "Every {student} already has this month's fee"), "err");
+    return;
+  }
+  busy(btn, true, T2("جارٍ التوليد…", "Creating…"));
+  try {
+    await DB.generateFees(period, addDays(period, 6), list);
+    toast(T2("تم توليد اشتراكات الشهر", "This month's fees were created"));
+    await App.feesLoad();
+  } catch (e){
+    toast(errText(e), "err");
+  } finally {
+    busy(btn, false);
+  }
+};
+
+App.feePay = function(studentId){
+  const F = S.fees;
+  const st = S.students.find(x => x.id === studentId);
+  if (!st) return;
+  const mine = (F.rows || []).filter(r => r.student_id === studentId)
+    .concat((F.arrears || []).filter(r => r.student_id === studentId));
+  const total = mine.reduce((n,r) => n + Number(r.balance||0), 0);
+  const nm = I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar);
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("تسجيل دفع", "Record a payment")}</div>
+      <div class="modal-s">${esc(nm)} · ${T2("المتبقي", "Left")} ${money(total)}</div>
+    </div>
+    <div class="modal-b">
+      <div class="row-2">
+        <div class="field"><label>${T2("المبلغ", "Amount")}</label>
+          <input class="inp num" id="payAmt" inputmode="decimal" value="${total}"></div>
+        <div class="field"><label>${T2("طريقة الدفع", "Method")}</label>
+          <select class="inp" id="payMethod">${FEE_METHODS.map(m => `<option value="${m}">${feeMethodLabel(m)}</option>`).join("")}</select></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>${T2("التاريخ", "Date")}</label>
+          <input class="inp" type="date" id="payDate" value="${todayISO()}"></div>
+        <div class="field"><label>${T2("ملاحظة (اختياري)", "Note (optional)")}</label>
+          <input class="inp" id="payNote" placeholder="${T2("دفعة أولى", "First instalment")}"></div>
+      </div>
+      <div class="auth-err" id="payErr"></div>
+      <div class="hint">${T2("بيتخصم من أقدم شهر عليه متأخرات الأول.", "It goes to the oldest unpaid month first.")}</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="paySave" onclick="App.feeSave('${studentId}',${total})">${T2("حفظ الدفعة", "Save the payment")}</button>
+    </div>`);
+};
+
+App.feeSave = async function(studentId, cap){
+  const btn = $("#paySave"), err = $("#payErr");
+  if (err) err.textContent = "";
+  const amount = Number(String($("#payAmt").value || "").replace(/[^\d.]/g, ""));
+  const method = $("#payMethod").value;
+  const date = $("#payDate").value || todayISO();
+  const note = $("#payNote").value.trim();
+  if (!amount || amount <= 0){ if (err) err.textContent = T2("اكتب مبلغاً أكبر من صفر", "Enter an amount above zero"); return; }
+  if (amount > cap + 0.001){ if (err) err.textContent = T2("المبلغ أكبر من المتبقي", "The amount is more than what is owed"); return; }
+  const F = S.fees;
+  const mine = (F.rows || []).filter(r => r.student_id === studentId)
+    .concat((F.arrears || []).filter(r => r.student_id === studentId))
+    .filter(r => Number(r.balance) > 0)
+    .sort((a,b) => String(a.period).localeCompare(String(b.period)));
+  let left = amount;
+  const out = [];
+  mine.forEach(r => {
+    if (left <= 0) return;
+    const take = Math.min(left, Number(r.balance));
+    if (take > 0){
+      out.push({ student_id: studentId, fee_period_id: r.fee_period_id, amount: take, method: method, note: note, paid_at: date + "T12:00:00" });
+      left = Math.round((left - take) * 100) / 100;
+    }
+  });
+  if (!out.length){ if (err) err.textContent = T2("مفيش شهر عليه متبقي", "Nothing is owed"); return; }
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
+  try {
+    await DB.addPayments(out);
+    UI.closeModal();
+    toast(T2("تم تسجيل الدفعة", "Payment recorded"));
+    await App.feesLoad();
+  } catch (e){
+    if (err) err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
+  }
 };
 
 R.att = function(){
@@ -3675,6 +3985,38 @@ UI.attStudent = function(studentId){
     <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`);
 };
 
+/* ---------- fee history ---------- */
+UI.feeHistory = async function(studentId){
+  const st = S.students.find(x => x.id === studentId);
+  if (!st) return;
+  const nm = I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar);
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("سجل الدفعات", "Payment history")}</div>
+      <div class="modal-s">${esc(nm)}</div>
+    </div>
+    <div class="modal-b"><div class="muted">${T2("جارٍ التحميل…", "Loading…")}</div></div>
+    <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`);
+  let rows = [];
+  try { rows = await DB.studentPayments(studentId, 20); }
+  catch (e){ rows = []; }
+  const body = rows.length
+    ? `<div class="tbl-wrap"><table><thead><tr><th>${T2("التاريخ", "Date")}</th><th>${T2("المبلغ", "Amount")}</th>
+        <th>${T2("طريقة الدفع", "Method")}</th><th>${T2("ملاحظة", "Note")}</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td class="num">${esc(String(r.paid_at || "").slice(0,10))}</td>
+          <td class="num">${money(r.amount)}</td><td>${feeMethodLabel(r.method)}</td>
+          <td>${esc(r.note || "—")}</td></tr>`).join("")}
+        </tbody></table></div>`
+    : `<div class="muted">${T2("مفيش دفعات مسجّلة لهذا ال{student} بعد", "No payments recorded for this {student} yet")}</div>`;
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("سجل الدفعات", "Payment history")}</div>
+      <div class="modal-s">${esc(nm)}</div>
+    </div>
+    <div class="modal-b">${body}</div>
+    <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`);
+};
+
 /* =========================================================
    Reports — shared export / import module
    Every live section registers itself here; attendance, fees
@@ -3957,6 +4299,23 @@ RPT.register("groups", {
     (I18n.lang === "ar" ? (g.coach_ar || "") : (g.coach_en || g.coach_ar || "")) || "",
     Number(g.fee || 0), Number(g.capacity || 0), studentsIn(g.id).length
   ])
+});
+
+/* ---------- fees ---------- */
+RPT.register("fees", {
+  sheetName: () => T2("الاشتراكات", "Fees"),
+  headers: () => [T2("ال{student}", "{Student}"), T2("ال{group}", "{Group}"), T2("الشهر", "Month"),
+                  T2("المستحق", "Due"), T2("المدفوع", "Paid"), T2("المتبقي", "Left"),
+                  T2("متأخرات سابقة", "Earlier arrears"), T2("الحالة", "Status")],
+  rows: () => feeRows().map(x => {
+    const st = x.student || {};
+    const stName = I18n.lang === "ar" ? (st.name_ar || st.name_en || "") : (st.name_en || st.name_ar || "");
+    const g = S.groups.find(y => y.id === st.group_id);
+    const status = x.total <= 0 && x.due > 0 ? T2("مدفوع", "Paid")
+      : (x.paid > 0 ? T2("جزئي", "Partial")
+      : (x.row && x.row.due_on < todayISO() ? T2("متأخر", "Late") : T2("مستحق", "Due")));
+    return [stName, groupName(g), monthLabel(S.fees.period), x.due, x.paid, x.balance, x.arrears, status];
+  })
 });
 
 /* ---------- attendance ---------- */
