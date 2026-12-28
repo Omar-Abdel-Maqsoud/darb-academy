@@ -2430,8 +2430,12 @@ const App = {
     if (data.academy_id){
       let acRes = await sb.from("academies")
         .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_until,read_only").eq("id", data.academy_id).maybeSingle();
-      if (acRes.error && /terms|subscription_until|read_only/i.test(acRes.error.message || "")){
-        /* the wording SQL has not been run yet: load everything else */
+      /* the wording and plan SQL may not have been run yet: step down a column at a time */
+      if (acRes.error && /subscription_until|read_only/i.test(acRes.error.message || "")){
+        acRes = await sb.from("academies")
+          .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms").eq("id", data.academy_id).maybeSingle();
+      }
+      if (acRes.error && /terms/i.test(acRes.error.message || "")){
         acRes = await sb.from("academies")
           .select("id,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", data.academy_id).maybeSingle();
       }
