@@ -799,6 +799,27 @@ html[data-theme="dark"] .seg-att button.on-a{background:#8F3030;color:#FFE9E9}
 html[data-theme="dark"] .seg-att button.on-l{background:#7A5410;color:#FFF1D6}
 html[data-theme="dark"] .seg-att button.on-e{background:#2B5B9B;color:#EAF1FB}
 @media (max-width:760px){.att-controls{grid-template-columns:1fr}.att-btns{justify-content:flex-start}}
+
+/* ======================= terminology ======================= */
+.terms-grid{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.term-row{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:start;
+  padding:11px 0;border-top:1px solid var(--line)}
+.term-row:first-child{border-top:0;padding-top:2px}
+.term-head{font-size:13px;font-weight:700;color:var(--ink-2);padding-top:9px}
+.term-cells{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.term-cells.three{grid-template-columns:1fr 1fr 1fr}
+.term-cell label{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:5px}
+.term-inp{display:flex;gap:8px;align-items:center}
+.term-inp .inp{flex:1}
+.term-inp .icon-sm{flex:none;border:1px solid var(--line);color:var(--ink-3);background:var(--surface)}
+.term-inp .icon-sm:hover{border-color:#C8D6CE;color:var(--brand-700)}
+.term-inp .icon-sm{flex:none}
+@media (max-width:700px){
+  .term-row{grid-template-columns:1fr;gap:6px}
+  .term-head{padding-top:0}
+  .term-cells,.term-cells.three{grid-template-columns:1fr 1fr}
+  .term-cells.three .term-cell:last-child{grid-column:1 / -1}
+}
 </style>
 </head>
 <body>
@@ -993,22 +1014,22 @@ const DICT = {
     owner: "م. عمر عبد المقصود",
     navSection1: "الرئيسية",
     navSection2: "العمليات",
-    nav: { dash: "لوحة التحكم", students: "الطلاب", groups: "المجموعات", att: "الحضور", fees: "الاشتراكات", msg: "رسالة لولي الأمر" },
+    nav: { dash: "لوحة التحكم", students: "ال{{students}}", groups: "ال{{groups}}", att: "الحضور", fees: "الاشتراكات", msg: "رسالة لولي الأمر" },
     badgeAtt: "3",
     page: {
       dash: ["لوحة التحكم", "نظرة سريعة على اليوم"],
-      students: ["الطلاب", "كل الطلاب المسجلين في الأكاديمية"],
-      groups: ["المجموعات", "المجموعات الدراسية والجداول"],
-      att: ["الحضور والغياب", "تسجيل حضور المجموعات"],
+      students: ["ال{{students}}", "كل ال{{students}} المسجلين في الأكاديمية"],
+      groups: ["ال{{groups}}", "ال{{groups}} الدراسية والجداول"],
+      att: ["الحضور والغياب", "تسجيل حضور ال{{groups}}"],
       fees: ["الاشتراكات والمدفوعات", "متابعة تحصيل الاشتراكات الشهرية"],
-      msg: ["رسالة لولي الأمر", "رسالة جاهزة من سجل الطالب"]
+      msg: ["رسالة لولي الأمر", "رسالة جاهزة من سجل ال{{student}}"]
     },
     common: {
-      today: "اليوم", yesterday: "أمس", egp: "ج.م", students: "طالب", session: "حصة",
+      today: "اليوم", yesterday: "أمس", egp: "ج.م", students: "{{student}}", session: "{{session}}",
       viewAll: "عرض الكل", save: "حفظ", cancel: "إلغاء", close: "إغلاق", search: "بحث",
       all: "الكل", total: "الإجمالي", paid: "المدفوع", remaining: "المتبقي", actions: "",
-      of: "من", date: "التاريخ", time: "الوقت", room: "قاعة", teacher: "المعلم",
-      group: "المجموعة", student: "الطالب", phone: "الهاتف", parent: "ولي الأمر",
+      of: "من", date: "التاريخ", time: "الوقت", room: "قاعة", teacher: "ال{{teacher}}",
+      group: "ال{{group}}", student: "ال{{student}}", phone: "الهاتف", parent: "ولي الأمر",
       grade: "الصف", status: "الحالة", amount: "المبلغ", method: "طريقة الدفع",
       attendance: "الحضور", present: "حاضر", absent: "غائب", late: "متأخر",
       presentF: "حاضرة", absentF: "غائبة", lateF: "متأخرة",
@@ -1020,65 +1041,65 @@ const DICT = {
     dash: {
       hello: "أهلاً بك، أ. عمر",
       sub: "ملخص يومك في الأكاديمية",
-      kStudents: "الطلاب النشطون",
+      kStudents: "ال{{students}} النشطون",
       kStudentsF: "من إجمالي 246 مسجل",
       kCollected: "محصّل هذا الشهر",
       kCollectedF: "من أصل 186,400 ج.م مستحقة",
       kToday: "حضور اليوم",
-      kTodayF: "بعد تسجيل 5 من 8 مجموعات",
+      kTodayF: "بعد تسجيل 5 من 8 {{groups}}",
       kLate: "متأخرات مستحقة",
-      kLateF: "38 طالب عليهم متأخرات",
-      sessions: "حصص اليوم",
-      sessionsSub: "8 حصص · 3 قاعات",
+      kLateF: "38 {{student}} عليهم متأخرات",
+      sessions: "{{sessions}} اليوم",
+      sessionsSub: "8 {{sessions}} · 3 قاعات",
       attendanceWeek: "نسبة الحضور هذا الأسبوع",
-      attendanceWeekSub: "متوسط كل المجموعات",
+      attendanceWeekSub: "متوسط كل ال{{groups}}",
       collection: "تحصيل الشهر",
       collectionSub: "ديسمبر 2026",
       recentPay: "أحدث المدفوعات",
       recentPaySub: "آخر العمليات المسجلة",
-      followUp: "طلاب يحتاجون متابعة",
+      followUp: "{{students}} يحتاجون متابعة",
       followUpSub: "متأخرات أو غياب متكرر",
       started: "بدأت", live: "جارية الآن", upcoming: "لم تبدأ", done: "انتهت",
       reg: "تسجيل", dueNow: "مستحق",
       openAtt: "فتح الحضور", openFees: "فتح الاشتراكات"
     },
     students: {
-      title: "الطلاب",
-      sub: "28 طالباً في 7 مجموعات",
+      title: "ال{{students}}",
+      sub: "28 {{student}}اً في 7 {{groups}}",
       searchPh: "ابحث بالاسم أو رقم الهاتف…",
-      fAll: "كل الطلاب", fActive: "منتظم", fOwing: "عليه متأخرات", fTop: "حضور مرتفع",
-      cName: "الطالب", cGroup: "المجموعة", cGrade: "الصف", cParent: "ولي الأمر",
+      fAll: "كل ال{{students}}", fActive: "منتظم", fOwing: "عليه متأخرات", fTop: "حضور مرتفع",
+      cName: "ال{{student}}", cGroup: "ال{{group}}", cGrade: "الصف", cParent: "ولي الأمر",
       cPhone: "الهاتف", cAtt: "الحضور", cBalance: "المستحق", cStatus: "الحالة",
-      addStudent: "طالب جديد",
-      empty: "لا يوجد طالب مطابق",
+      addStudent: "{{student}} جديد",
+      empty: "لا يوجد {{student}} مطابق",
       emptySub: "جرّب كلمة بحث أخرى أو أزل التصفية"
     },
     groups: {
-      title: "المجموعات",
-      sub: "7 مجموعات نشطة · 4 معلمين",
-      cGroup: "المجموعة", cSubject: "المادة", cTeacher: "المعلم", cDays: "المواعيد",
-      cRoom: "القاعة", cCount: "عدد الطلاب", cFee: "الاشتراك الشهري", cAtt: "متوسط الحضور",
+      title: "ال{{groups}}",
+      sub: "7 {{groups}} نشطة · 4 معلمين",
+      cGroup: "ال{{group}}", cSubject: "المادة", cTeacher: "المعلم", cDays: "المواعيد",
+      cRoom: "القاعة", cCount: "عدد ال{{students}}", cFee: "الاشتراك الشهري", cAtt: "متوسط الحضور",
       seats: "مقعد",
-      addGroup: "مجموعة جديدة"
+      addGroup: "{{group}} جديدة"
     },
     att: {
       title: "الحضور والغياب",
-      sub: "اختر المجموعة وسجّل الحضور",
-      pickGroup: "المجموعة", pickDate: "التاريخ", markAll: "تحضير الكل",
-      reset: "إعادة تعيين", save: "حفظ الحضور", saved: "تم حفظ حضور الحصة",
+      sub: "اختر ال{{group}} وسجّل الحضور",
+      pickGroup: "ال{{group}}", pickDate: "التاريخ", markAll: "تحضير الكل",
+      reset: "إعادة تعيين", save: "حفظ الحضور", saved: "تم حفظ حضور ال{{session}}",
       sumP: "حاضر", sumA: "غائب", sumL: "متأخر", sumRate: "نسبة الحضور",
       notSaved: "لم يتم الحفظ", savedAt: "آخر حفظ",
       note: "التعديلات تُحدّث لوحة التحكم مباشرة",
-      rows: "طالب في هذه المجموعة"
+      rows: "{{student}} في هذه ال{{group}}"
     },
     fees: {
       title: "الاشتراكات والمدفوعات",
       sub: "متابعة تحصيل اشتراكات ديسمبر 2026",
-      kTotal: "إجمالي المستحق", kPaid: "المحصّل", kDue: "المتبقي", kOverdue: "متأخرات سابقة", kOwing: "طلاب عليهم متأخرات",
+      kTotal: "إجمالي المستحق", kPaid: "المحصّل", kDue: "المتبقي", kOverdue: "متأخرات سابقة", kOwing: "{{students}} عليهم متأخرات",
       fAll: "الكل", fPaid: "مدفوع", fPartial: "مدفوع جزئياً", fUnpaid: "غير مدفوع",
-      cStudent: "الطالب", cGroup: "المجموعة", cFee: "الاشتراك", cPaid: "المدفوع",
+      cStudent: "ال{{student}}", cGroup: "ال{{group}}", cFee: "الاشتراك", cPaid: "المدفوع",
       cBal: "المتبقي", cDue: "تاريخ الاستحقاق", cStatus: "الحالة", cAct: "",
-      pay: "تسجيل دفعة", recordPay: "تسجيل دفعة", paySub: "سيتم تحديث رصيد الطالب فوراً",
+      pay: "تسجيل دفعة", recordPay: "تسجيل دفعة", paySub: "سيتم تحديث رصيد ال{{student}} فوراً",
       amount: "المبلغ المدفوع", amountPh: "أدخل المبلغ",
       method: "طريقة الدفع", mCash: "نقداً", mVodafone: "فودافون كاش", mInsta: "إنستاباي", mBank: "تحويل بنكي",
       note: "ملاحظة (اختياري)", notePh: "مثال: دفعة شهر ديسمبر",
@@ -1089,15 +1110,15 @@ const DICT = {
     },
     msg: {
       title: "رسالة لولي الأمر",
-      sub: "اختر الطالب ونوع الرسالة، ثم انسخها أو أرسلها",
-      pickStudent: "اختر الطالب", templates: "نوع الرسالة",
+      sub: "اختر ال{{student}} ونوع الرسالة، ثم انسخها أو أرسلها",
+      pickStudent: "اختر ال{{student}}", templates: "نوع الرسالة",
       tFees: "تذكير بالاشتراك", tAtt: "متابعة الحضور", tProgress: "تقرير المستوى",
       preview: "معاينة الرسالة", to: "إلى", via: "عبر واتساب",
       copy: "نسخ الرسالة", copyLink: "نسخ رابط واتساب", send: "إرسال عبر واتساب",
       sent: "تم فتح واتساب مع الرسالة جاهزة",
       copiedOk: "تم نسخ الرسالة", linkOk: "تم نسخ رابط واتساب",
       edit: "يمكنك تعديل نص الرسالة قبل الإرسال",
-      placeholders: "الحقول تُملأ تلقائياً من سجل الطالب",
+      placeholders: "الحقول تُملأ تلقائياً من سجل ال{{student}}",
       regen: "تحديث الرسالة"
     },
     toast: {
@@ -1119,22 +1140,22 @@ const DICT = {
     owner: "Eng. Omar Abdel Maqsoud",
     navSection1: "Overview",
     navSection2: "Operations",
-    nav: { dash: "Dashboard", students: "Students", groups: "Groups", att: "Attendance", fees: "Fees", msg: "Parent message" },
+    nav: { dash: "Dashboard", students: "{Students}", groups: "{Groups}", att: "Attendance", fees: "Fees", msg: "Parent message" },
     badgeAtt: "3",
     page: {
       dash: ["Dashboard", "A quick look at today"],
-      students: ["Students", "Everyone enrolled at the academy"],
-      groups: ["Groups", "Classes, teachers and timetables"],
-      att: ["Attendance", "Take the register for a group"],
+      students: ["{Students}", "Everyone enrolled at the academy"],
+      groups: ["{Groups}", "Classes, {teachers} and timetables"],
+      att: ["Attendance", "Take the register for a {group}"],
       fees: ["Fees & payments", "Track this month's subscriptions"],
-      msg: ["Parent message", "A ready message built from the student record"]
+      msg: ["Parent message", "A ready message built from the {student} record"]
     },
     common: {
-      today: "Today", yesterday: "Yesterday", egp: "EGP", students: "students", session: "session",
+      today: "Today", yesterday: "Yesterday", egp: "EGP", students: "{students}", session: "{session}",
       viewAll: "View all", save: "Save", cancel: "Cancel", close: "Close", search: "Search",
       all: "All", total: "Total", paid: "Paid", remaining: "Remaining", actions: "",
-      of: "of", date: "Date", time: "Time", room: "Room", teacher: "Teacher",
-      group: "Group", student: "Student", phone: "Phone", parent: "Parent",
+      of: "of", date: "Date", time: "Time", room: "Room", teacher: "{Teacher}",
+      group: "{Group}", student: "{Student}", phone: "Phone", parent: "Parent",
       grade: "Grade", status: "Status", amount: "Amount", method: "Method",
       attendance: "Attendance", present: "Present", absent: "Absent", late: "Late",
       presentF: "Present", absentF: "Absent", lateF: "Late",
@@ -1146,65 +1167,65 @@ const DICT = {
     dash: {
       hello: "Welcome back, Omar",
       sub: "Here is how the academy is doing today",
-      kStudents: "Active students",
+      kStudents: "Active {students}",
       kStudentsF: "of 246 enrolled",
       kCollected: "Collected this month",
       kCollectedF: "out of EGP 186,400 due",
       kToday: "Attendance today",
-      kTodayF: "5 of 8 groups registered",
+      kTodayF: "5 of 8 {groups} registered",
       kLate: "Outstanding fees",
-      kLateF: "38 students behind",
-      sessions: "Today's sessions",
-      sessionsSub: "8 sessions · 3 rooms",
+      kLateF: "38 {students} behind",
+      sessions: "Today's {sessions}",
+      sessionsSub: "8 {sessions} · 3 rooms",
       attendanceWeek: "Attendance this week",
-      attendanceWeekSub: "All groups average",
+      attendanceWeekSub: "All {groups} average",
       collection: "Collection this month",
       collectionSub: "December 2026",
       recentPay: "Recent payments",
       recentPaySub: "Latest recorded transactions",
-      followUp: "Students to follow up",
+      followUp: "{Students} to follow up",
       followUpSub: "Late fees or repeated absence",
       started: "Started", live: "Live now", upcoming: "Upcoming", done: "Finished",
       reg: "Registered", dueNow: "Due",
       openAtt: "Open attendance", openFees: "Open fees"
     },
     students: {
-      title: "Students",
-      sub: "28 students across 7 groups",
+      title: "{Students}",
+      sub: "28 {students} across 7 {groups}",
       searchPh: "Search by name or phone…",
-      fAll: "All students", fActive: "Active", fOwing: "Owes fees", fTop: "High attendance",
-      cName: "Student", cGroup: "Group", cGrade: "Grade", cParent: "Parent",
+      fAll: "All {students}", fActive: "Active", fOwing: "Owes fees", fTop: "High attendance",
+      cName: "{Student}", cGroup: "{Group}", cGrade: "Grade", cParent: "Parent",
       cPhone: "Phone", cAtt: "Attendance", cBalance: "Balance", cStatus: "Status",
-      addStudent: "New student",
-      empty: "No matching students",
+      addStudent: "New {student}",
+      empty: "No matching {students}",
       emptySub: "Try another search term or clear the filters"
     },
     groups: {
-      title: "Groups",
-      sub: "7 active groups · 4 teachers",
-      cGroup: "Group", cSubject: "Subject", cTeacher: "Teacher", cDays: "Schedule",
-      cRoom: "Room", cCount: "Students", cFee: "Monthly fee", cAtt: "Attendance",
+      title: "{Groups}",
+      sub: "7 active {groups} · 4 {teachers}",
+      cGroup: "{Group}", cSubject: "Subject", cTeacher: "{Teacher}", cDays: "Schedule",
+      cRoom: "Room", cCount: "{Students}", cFee: "Monthly fee", cAtt: "Attendance",
       seats: "seats",
-      addGroup: "New group"
+      addGroup: "New {group}"
     },
     att: {
       title: "Attendance",
-      sub: "Pick a group and take the register",
-      pickGroup: "Group", pickDate: "Date", markAll: "Mark all present",
+      sub: "Pick a {group} and take the register",
+      pickGroup: "{Group}", pickDate: "Date", markAll: "Mark all present",
       reset: "Reset", save: "Save attendance", saved: "Attendance saved",
       sumP: "Present", sumA: "Absent", sumL: "Late", sumRate: "Attendance rate",
       notSaved: "Not saved", savedAt: "Last saved",
       note: "Changes update the dashboard instantly",
-      rows: "students in this group"
+      rows: "{students} in this {group}"
     },
     fees: {
       title: "Fees & payments",
       sub: "December 2026 subscriptions",
-      kTotal: "Total due", kPaid: "Collected", kDue: "Remaining", kOverdue: "Previous arrears", kOwing: "Students owing",
+      kTotal: "Total due", kPaid: "Collected", kDue: "Remaining", kOverdue: "Previous arrears", kOwing: "{Students} owing",
       fAll: "All", fPaid: "Paid", fPartial: "Partially paid", fUnpaid: "Unpaid",
-      cStudent: "Student", cGroup: "Group", cFee: "Fee", cPaid: "Paid",
+      cStudent: "{Student}", cGroup: "{Group}", cFee: "Fee", cPaid: "Paid",
       cBal: "Balance", cDue: "Due date", cStatus: "Status", cAct: "",
-      pay: "Record payment", recordPay: "Record a payment", paySub: "The student balance updates immediately",
+      pay: "Record payment", recordPay: "Record a payment", paySub: "The {student} balance updates immediately",
       amount: "Amount received", amountPh: "Enter amount",
       method: "Payment method", mCash: "Cash", mVodafone: "Vodafone Cash", mInsta: "InstaPay", mBank: "Bank transfer",
       note: "Note (optional)", notePh: "e.g. December payment",
@@ -1215,15 +1236,15 @@ const DICT = {
     },
     msg: {
       title: "Parent message",
-      sub: "Pick a student and a template, then copy or send",
-      pickStudent: "Choose student", templates: "Message type",
+      sub: "Pick a {student} and a template, then copy or send",
+      pickStudent: "Choose {student}", templates: "Message type",
       tFees: "Fee reminder", tAtt: "Attendance follow-up", tProgress: "Progress report",
       preview: "Message preview", to: "To", via: "via WhatsApp",
       copy: "Copy message", copyLink: "Copy WhatsApp link", send: "Send on WhatsApp",
       sent: "WhatsApp opened with the message ready",
       copiedOk: "Message copied", linkOk: "WhatsApp link copied",
       edit: "You can edit the text before sending",
-      placeholders: "Fields fill automatically from the student record",
+      placeholders: "Fields fill automatically from the {student} record",
       regen: "Regenerate"
     },
     toast: {
@@ -1289,29 +1310,29 @@ Object.assign(DICT.ar, {
   },
   bell: {
     title: "التنبيهات", empty: "لا توجد تنبيهات",
-    unsaved: "حصص لم يُسجّل حضورها", unsavedSub: "افتح الحضور وسجّل المجموعات المتبقية",
-    owing: "طلاب عليهم متأخرات", owingSub: "افتح الاشتراكات لمتابعة التحصيل",
-    lowAtt: "مجموعات حضورها أقل من ٨٥٪", lowAttSub: "راجع المجموعات",
-    allClear: "كل حصص اليوم مسجلة"
+    unsaved: "{{sessions}} لم يُسجّل حضورها", unsavedSub: "افتح الحضور وسجّل ال{{groups}} المتبقية",
+    owing: "{{students}} عليهم متأخرات", owingSub: "افتح الاشتراكات لمتابعة التحصيل",
+    lowAtt: "{{groups}} حضورها أقل من ٨٥٪", lowAttSub: "راجع ال{{groups}}",
+    allClear: "كل {{sessions}} اليوم مسجلة"
   },
   prof: {
-    title: "ملف الطالب", attendance: "نسبة الحضور", fee: "الاشتراك", paid: "المدفوع", balance: "المتبقي",
-    phone: "الهاتف", parent: "ولي الأمر", group: "المجموعة", joined: "تاريخ التسجيل",
+    title: "ملف ال{{student}}", attendance: "نسبة الحضور", fee: "الاشتراك", paid: "المدفوع", balance: "المتبقي",
+    phone: "الهاتف", parent: "ولي الأمر", group: "ال{{group}}", joined: "تاريخ التسجيل",
     history: "سجل المدفوعات", noHistory: "لا توجد مدفوعات مسجلة", pay: "تسجيل دفعة",
-    message: "رسالة لولي الأمر", close: "إغلاق", sessions: "حصة", none: "—"
+    message: "رسالة لولي الأمر", close: "إغلاق", sessions: "{{session}}", none: "—"
   },
   addStu: {
-    title: "إضافة طالب", nameAr: "الاسم بالعربية", nameEn: "الاسم بالإنجليزية (اختياري)",
-    parent: "اسم ولي الأمر", phone: "هاتف ولي الأمر", group: "المجموعة", fee: "الاشتراك الشهري",
-    gender: "النوع", male: "طالب", female: "طالبة", save: "إضافة الطالب",
-    errName: "أدخل اسم الطالب", errGroup: "اختر المجموعة", errFee: "أدخل اشتراكاً صحيحاً",
-    ok: "تمت إضافة الطالب", dupPhone: "رقم الهاتف مستعمل لطالب آخر"
+    title: "إضافة {{student}}", nameAr: "الاسم بالعربية", nameEn: "الاسم بالإنجليزية (اختياري)",
+    parent: "اسم ولي الأمر", phone: "هاتف ولي الأمر", group: "ال{{group}}", fee: "الاشتراك الشهري",
+    gender: "النوع", male: "{{student}}", female: "{{student}}ة", save: "إضافة ال{{student}}",
+    errName: "أدخل اسم ال{{student}}", errGroup: "اختر ال{{group}}", errFee: "أدخل اشتراكاً صحيحاً",
+    ok: "تمت إضافة ال{{student}}", dupPhone: "رقم الهاتف مستعمل ل{{student}} آخر"
   },
   addGrp: {
-    title: "مجموعة جديدة", nameAr: "اسم المجموعة بالعربية", nameEn: "الاسم بالإنجليزية (اختياري)",
-    teacher: "المعلم", fee: "الاشتراك الشهري", capacity: "السعة", time: "الموعد", days: "أيام الحصة",
-    room: "القاعة", save: "إنشاء المجموعة", errName: "أدخل اسم المجموعة", errFee: "أدخل اشتراكاً صحيحاً",
-    errDays: "اختر يوماً واحداً على الأقل", ok: "تم إنشاء المجموعة"
+    title: "{{group}} جديدة", nameAr: "اسم ال{{group}} بالعربية", nameEn: "الاسم بالإنجليزية (اختياري)",
+    teacher: "المعلم", fee: "الاشتراك الشهري", capacity: "السعة", time: "الموعد", days: "أيام ال{{session}}",
+    room: "القاعة", save: "إنشاء ال{{group}}", errName: "أدخل اسم ال{{group}}", errFee: "أدخل اشتراكاً صحيحاً",
+    errDays: "اختر يوماً واحداً على الأقل", ok: "تم إنشاء ال{{group}}"
   },
   exp: { ok: "تم تصدير الملف", empty: "لا توجد بيانات للتصدير" }
 });
@@ -1334,36 +1355,54 @@ Object.assign(DICT.en, {
   },
   bell: {
     title: "Notifications", empty: "Nothing to report",
-    unsaved: "Sessions not registered", unsavedSub: "Open attendance and finish the register",
-    owing: "Students with a balance", owingSub: "Open fees to follow up collection",
-    lowAtt: "Groups below 85% attendance", lowAttSub: "Review the groups",
-    allClear: "Every session today is registered"
+    unsaved: "{Sessions} not registered", unsavedSub: "Open attendance and finish the register",
+    owing: "{Students} with a balance", owingSub: "Open fees to follow up collection",
+    lowAtt: "{Groups} below 85% attendance", lowAttSub: "Review the {groups}",
+    allClear: "Every {session} today is registered"
   },
   prof: {
-    title: "Student record", attendance: "Attendance", fee: "Fee", paid: "Paid", balance: "Balance",
-    phone: "Phone", parent: "Parent", group: "Group", joined: "Joined",
+    title: "{Student} record", attendance: "Attendance", fee: "Fee", paid: "Paid", balance: "Balance",
+    phone: "Phone", parent: "Parent", group: "{Group}", joined: "Joined",
     history: "Payment history", noHistory: "No payments recorded", pay: "Record payment",
-    message: "Message parent", close: "Close", sessions: "sessions", none: "—"
+    message: "Message parent", close: "Close", sessions: "{sessions}", none: "—"
   },
   addStu: {
-    title: "Add student", nameAr: "Name in Arabic", nameEn: "Name in English (optional)",
-    parent: "Parent name", phone: "Parent phone", group: "Group", fee: "Monthly fee",
-    gender: "Gender", male: "Male", female: "Female", save: "Add student",
-    errName: "Enter the student name", errGroup: "Pick a group", errFee: "Enter a valid fee",
-    ok: "Student added", dupPhone: "That phone number is already used by another student"
+    title: "Add {student}", nameAr: "Name in Arabic", nameEn: "Name in English (optional)",
+    parent: "Parent name", phone: "Parent phone", group: "{Group}", fee: "Monthly fee",
+    gender: "Gender", male: "Male", female: "Female", save: "Add {student}",
+    errName: "Enter the {student} name", errGroup: "Pick a {group}", errFee: "Enter a valid fee",
+    ok: "{Student} added", dupPhone: "That phone number is already used by another {student}"
   },
   addGrp: {
-    title: "New group", nameAr: "Group name in Arabic", nameEn: "Name in English (optional)",
-    teacher: "Teacher", fee: "Monthly fee", capacity: "Capacity", time: "Time", days: "Session days",
-    room: "Room", save: "Create group", errName: "Enter the group name", errFee: "Enter a valid fee",
-    errDays: "Pick at least one day", ok: "Group created"
+    title: "New {group}", nameAr: "{Group} name in Arabic", nameEn: "Name in English (optional)",
+    teacher: "{Teacher}", fee: "Monthly fee", capacity: "Capacity", time: "Time", days: "{Session} days",
+    room: "Room", save: "Create {group}", errName: "Enter the {group} name", errFee: "Enter a valid fee",
+    errDays: "Pick at least one day", ok: "{Group} created"
   },
   exp: { ok: "File exported", empty: "Nothing to export" }
 });
 
+function deepTV(v){
+  if (typeof v === "string") return TV(v);
+  if (Array.isArray(v)) return v.map(deepTV);
+  if (v && typeof v === "object"){
+    const o = {};
+    for (const k in v) o[k] = deepTV(v[k]);
+    return o;
+  }
+  return v;
+}
+
 const I18n = {
   lang: "ar",
-  get d() { return DICT[this.lang]; },
+  _cache: null, _stamp: "",
+  /* the dictionary is walked once per language + vocabulary change, so a term
+     override reaches nav labels, page titles and every static string too */
+  get d() {
+    const stamp = this.lang + "|" + (typeof VOC !== "undefined" ? VOC.stamp() : "");
+    if (this._stamp !== stamp){ this._cache = deepTV(DICT[this.lang]); this._stamp = stamp; }
+    return this._cache;
+  },
   t(path) {
     const parts = path.split(".");
     let v = this.d;
@@ -1393,7 +1432,72 @@ let sbStaff = null;   // throwaway client used only to create staff accounts
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const T2 = (ar, en) => (I18n.lang === "ar" ? ar : en);
+/* ---------- vocabulary (terms per academy type, overridable per academy) ---------- */
+const VOCAB_DEFAULTS = {
+  ar: {
+    edu:     { student:"طالب", students:"طلاب", teacher:"مدرس", teachers:"مدرسين", group:"مجموعة", groups:"مجموعات", session:"حصة", sessions:"حصص", role_admin:"مدير", role_teacher:"مدرس", role_accountant:"محاسب" },
+    academy: { student:"طالب", students:"طلاب", teacher:"معلم", teachers:"معلمين", group:"مجموعة", groups:"مجموعات", session:"حصة", sessions:"حصص", role_admin:"مدير", role_teacher:"معلم", role_accountant:"محاسب" },
+    sport:   { student:"لاعب", students:"لاعبين", teacher:"مدرب", teachers:"مدربين", group:"فريق", groups:"فرق", session:"تدريب", sessions:"تدريبات", role_admin:"مدير فني", role_teacher:"مدرب", role_accountant:"محاسب" }
+  },
+  en: {
+    edu:     { student:"student", students:"students", teacher:"teacher", teachers:"teachers", group:"group", groups:"groups", session:"session", sessions:"sessions", role_admin:"administrator", role_teacher:"teacher", role_accountant:"accountant" },
+    academy: { student:"student", students:"students", teacher:"teacher", teachers:"teachers", group:"group", groups:"groups", session:"session", sessions:"sessions", role_admin:"administrator", role_teacher:"teacher", role_accountant:"accountant" },
+    sport:   { student:"player", students:"players", teacher:"coach", teachers:"coaches", group:"team", groups:"teams", session:"session", sessions:"sessions", role_admin:"director", role_teacher:"coach", role_accountant:"accountant" }
+  }
+};
+const VOC_KEYS = ["student","students","teacher","teachers","group","groups","session","sessions","role_admin","role_teacher","role_accountant"];
+
+const VOC = {
+  type(){
+    const t = (S.academy && S.academy.type) || "edu";
+    return VOCAB_DEFAULTS.ar[t] ? t : "edu";
+  },
+  overrides(){
+    const t = (S.academy && S.academy.terms) || {};
+    return { ar: (t.ar || {}), en: (t.en || {}) };
+  },
+  get(key, lang){
+    const L = lang || I18n.lang;
+    const set = (VOCAB_DEFAULTS[L] || VOCAB_DEFAULTS.ar)[this.type()];
+    const ov = this.overrides()[L] || {};
+    return ov[key] || set[key] || "";
+  },
+  defaults(lang){
+    const L = lang || I18n.lang;
+    return (VOCAB_DEFAULTS[L] || VOCAB_DEFAULTS.ar)[this.type()];
+  },
+  stamp(){ return this.type() + "|" + JSON.stringify(this.overrides()); },
+  label(key){
+    return {
+      student: T2("مفرد الطالب","Student (singular)"),
+      students: T2("جمع الطالب","Students (plural)"),
+      teacher: T2("مفرد المعلّم","Teacher (singular)"),
+      teachers: T2("جمع المعلّم","Teachers (plural)"),
+      group: T2("مفرد المجموعة","Group (singular)"),
+      groups: T2("جمع المجموعة","Groups (plural)"),
+      session: T2("مفرد الحصة","Session (singular)"),
+      sessions: T2("جمع الحصة","Sessions (plural)"),
+      role_admin: T2("دور المدير","Admin role"),
+      role_teacher: T2("دور المعلّم","Teacher role"),
+      role_accountant: T2("دور المحاسب","Accountant role")
+    }[key] || key;
+  }
+};
+
+/* every visible string goes through here, so one term change reaches
+   the screens, the nav, the empty states and the exports together */
+function TV(s){
+  if (typeof s !== "string" || s.indexOf("{") < 0) return s;
+  return s.replace(/\{\{?([A-Za-z_]+)\}\}?/g, (m, k) => {
+    const cap = k[0] === k[0].toUpperCase();
+    const key = k.toLowerCase();
+    if (VOC_KEYS.indexOf(key) < 0) return m;
+    const word = VOC.get(key);
+    return cap ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+  });
+}
+
+const T2 = (ar, en) => TV(I18n.lang === "ar" ? ar : en);
 function L(obj, base){ return I18n.lang === "ar" ? (obj[base + "Ar"] || "") : (obj[base + "En"] || obj[base + "Ar"] || ""); }
 function money(n){ const v = Number(n || 0).toLocaleString("en-US"); return I18n.lang === "ar" ? v + " ج.م" : "EGP " + v; }
 function fmtDate(d){
@@ -1418,6 +1522,7 @@ const IC = {
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h9a5 5 0 0 1 0 10H8"/><path d="m8 6-4 4 4 4"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4 16.5z"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -1437,7 +1542,7 @@ const ROLES = {
                 perms:["students.add","groups.add","att.edit","fees.view","fees.edit","export","users.manage"] },
   accountant: { ar:"محاسب",  en:"Accountant",    screens:["dash","students","fees","msg"],
                 perms:["fees.view","fees.edit","export"] },
-  teacher:    { ar:"مدرّس",  en:"Teacher",       screens:["dash","students","groups","att","msg"],
+  teacher:    { ar:"مدرس",  en:"Teacher",       screens:["dash","students","groups","att","msg"],
                 perms:["att.edit"] }
 };
 function can(p){ const r = S.profile && ROLES[S.profile.role]; return !!(r && r.perms.indexOf(p) >= 0); }
@@ -1452,7 +1557,11 @@ function canScreen(id){
   const r = S.profile && ROLES[S.profile.role];
   return !!(r && r.screens.indexOf(id) >= 0);
 }
-function roleName(role){ const r = ROLES[role]; return r ? (I18n.lang === "ar" ? r.ar : r.en) : role; }
+function roleName(role){
+  if (role === "admin" || role === "teacher" || role === "accountant") return VOC.get("role_" + role);
+  const r = ROLES[role];
+  return r ? (I18n.lang === "ar" ? r.ar : r.en) : role;
+}
 
 /* ---------- app state ---------- */
 const S = {
@@ -1579,6 +1688,13 @@ const DB = {
     if (mk.error) throw mk.error;
     return { sessions: ses.data || [], marks: mk.data || [] };
   },
+  async saveTerms(terms){
+    const { data, error } = await sb.from("academies").update({ terms })
+      .eq("id", S.profile.academy_id).select("id,terms").single();
+    if (error) throw error;
+    S.academy.terms = (data && data.terms) || terms;
+    I18n._stamp = "";
+  },
   async supportGrant(){
     const { data, error } = await sb.rpc("support_grant");
     if (error) throw error;
@@ -1621,7 +1737,7 @@ const DB = {
     const { data, error } = await sbStaff.auth.signUp({ email, password });
     if (error) throw error;
     const uid = data && data.user && data.user.id;
-    if (!uid) throw new Error(T2("تعذر إنشاء حساب العميل","Could not create the client account"));
+    if (!uid) throw new Error(T2("تعذر إنشاء حساب العميل", "Could not create the client account"));
     const { data: acId, error: e2 } = await sb.rpc("operator_create_academy", {
       p_name_ar: nameAr, p_name_en: nameEn, p_slug: slug, p_username: username,
       p_full_ar: fullAr || username, p_full_en: fullEn || fullAr || username, p_user_id: uid,
@@ -1711,29 +1827,30 @@ function typeLabel(t){
 /* ---------- helpers ---------- */
 function errText(e){
   const m = (e && (e.message || e.error_description || e.error)) || String(e || "");
-  if (/invalid login credentials|invalid_grant/i.test(m)) return T2("اسم المستخدم أو كلمة المرور غير صحيحة","Wrong username or password");
-  if (/already registered|already been registered|user already exists/i.test(m)) return T2("اسم المستخدم مستعمل بالفعل","That username is already taken");
-  if (/password should be at least|Password should contain/i.test(m)) return T2("كلمة المرور قصيرة — ٦ أحرف على الأقل","Password too short — at least 6 characters");
-  if (/rate limit|too many/i.test(m)) return T2("محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى","Too many attempts — wait a moment and try again");
-  if (/failed to fetch|networkerror|load failed/i.test(m)) return T2("تعذر الاتصال بالخادم — تحقق من الإنترنت","Cannot reach the server — check the internet");
-  if (/row-level security|permission denied/i.test(m)) return T2("ليس لديك صلاحية لهذا الإجراء","You do not have permission for this action");
-  if (/confirmation does not match/i.test(m)) return T2("الاسم المختصر غير مطابق — اكتبه بالظبط زي ما هو","That does not match the short name — type it exactly");
-  if (/you cannot delete your own academy/i.test(m)) return T2("مش ممكن تمسح أكاديميتك انت","You cannot delete your own academy");
-  if (/academy not found/i.test(m)) return T2("الأكاديمية غير موجودة","That academy does not exist");
-  if (/password too short/i.test(m)) return T2("كلمة المرور ٦ أحرف على الأقل","Password must be at least 6 characters");
-  if (/not in your academy|that account is not in your academy/i.test(m)) return T2("هذا الحساب ليس في أكاديميتك","That account is not in your academy");
-  if (/use your own password change/i.test(m)) return T2("غيّر كلمة مرورك من إعداداتك","Change your own password from your settings");
-  if (/admin only|academy admin only/i.test(m)) return T2("هذا الإجراء لمدير الأكاديمية فقط","Only the academy admin can do this");
-  if (/Invalid login credentials|invalid_grant/i.test(m)) return T2("كلمة المرور الحالية غير صحيحة","Your current password is not correct");
-  if (/support access is off/i.test(m)) return T2("الصلاحية مقفولة — الأكاديمية لم تسمح بالوصول أو انتهت المدة","Access is off — the academy has not allowed it, or it expired");
-  if (/support_grant|support_set|support_audit|operator_support|is_operator|operator_academies|operator_create_academy|operator only/i.test(m)) return T2("طبقة المشغّل غير مُفعّلة بعد — شغّل ملف darb-supabase-operator.sql في Supabase","Operator layer not installed yet — run darb-supabase-operator.sql in Supabase");
-  if (/duplicate key/i.test(m)) return T2("هذا السجل موجود بالفعل","That record already exists");
-  if (/operator only/i.test(m)) return T2("هذه العملية للمشغّل فقط","This action is for the operator only");
-  if (/slug already taken/i.test(m)) return T2("الرابط المختصر مستعمل بالفعل","That short link is already taken");
-  if (/already belongs to an academy/i.test(m)) return T2("هذا الحساب مرتبط بأكاديمية بالفعل","That account already belongs to an academy");
-  if (m === "need-policy") return T2("قاعدة البيانات تحتاج سياسة إضافة موظفين (انظر التقرير)","The database still needs the staff-insert policy (see report)");
-  if (m === "username-taken") return T2("اسم المستخدم مستعمل بالفعل","That username is already taken");
-  return m || T2("حدث خطأ غير متوقع","Something went wrong");
+  if (/invalid login credentials|invalid_grant/i.test(m)) return T2("اسم المستخدم أو كلمة المرور غير صحيحة", "Wrong username or password");
+  if (/already registered|already been registered|user already exists/i.test(m)) return T2("اسم المستخدم مستعمل بالفعل", "That username is already taken");
+  if (/password should be at least|Password should contain/i.test(m)) return T2("كلمة المرور قصيرة — ٦ أحرف على الأقل", "Password too short — at least 6 characters");
+  if (/rate limit|too many/i.test(m)) return T2("محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى", "Too many attempts — wait a moment and try again");
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return T2("تعذر الاتصال بالخادم — تحقق من الإنترنت", "Cannot reach the server — check the internet");
+  if (/row-level security|permission denied/i.test(m)) return T2("ليس لديك صلاحية لهذا الإجراء", "You do not have permission for this action");
+  if (/terms/i.test(m) && /column|schema cache/i.test(m)) return T2("مسميات الأكاديمية غير مُفعّلة بعد — شغّل ملف darb-step-terms.sql في Supabase","The wording column is not installed yet — run darb-step-terms.sql in Supabase");
+  if (/confirmation does not match/i.test(m)) return T2("الاسم المختصر غير مطابق — اكتبه بالظبط زي ما هو", "That does not match the short name — type it exactly");
+  if (/you cannot delete your own academy/i.test(m)) return T2("مش ممكن تمسح أكاديميتك انت", "You cannot delete your own academy");
+  if (/academy not found/i.test(m)) return T2("الأكاديمية غير موجودة", "That academy does not exist");
+  if (/password too short/i.test(m)) return T2("كلمة المرور ٦ أحرف على الأقل", "Password must be at least 6 characters");
+  if (/not in your academy|that account is not in your academy/i.test(m)) return T2("هذا الحساب ليس في أكاديميتك", "That account is not in your academy");
+  if (/use your own password change/i.test(m)) return T2("غيّر كلمة مرورك من إعداداتك", "Change your own password from your settings");
+  if (/admin only|academy admin only/i.test(m)) return T2("هذا الإجراء لمدير الأكاديمية فقط", "Only the academy admin can do this");
+  if (/Invalid login credentials|invalid_grant/i.test(m)) return T2("كلمة المرور الحالية غير صحيحة", "Your current password is not correct");
+  if (/support access is off/i.test(m)) return T2("الصلاحية مقفولة — الأكاديمية لم تسمح بالوصول أو انتهت المدة", "Access is off — the academy has not allowed it, or it expired");
+  if (/support_grant|support_set|support_audit|operator_support|is_operator|operator_academies|operator_create_academy|operator only/i.test(m)) return T2("طبقة المشغّل غير مُفعّلة بعد — شغّل ملف darb-supabase-operator.sql في Supabase", "Operator layer not installed yet — run darb-supabase-operator.sql in Supabase");
+  if (/duplicate key/i.test(m)) return T2("هذا السجل موجود بالفعل", "That record already exists");
+  if (/operator only/i.test(m)) return T2("هذه العملية للمشغّل فقط", "This action is for the operator only");
+  if (/slug already taken/i.test(m)) return T2("الرابط المختصر مستعمل بالفعل", "That short link is already taken");
+  if (/already belongs to an academy/i.test(m)) return T2("هذا الحساب مرتبط بأكاديمية بالفعل", "That account already belongs to an academy");
+  if (m === "need-policy") return T2("قاعدة البيانات تحتاج سياسة إضافة موظفين (انظر التقرير)", "The database still needs the staff-insert policy (see report)");
+  if (m === "username-taken") return T2("اسم المستخدم مستعمل بالفعل", "That username is already taken");
+  return m || T2("حدث خطأ غير متوقع", "Something went wrong");
 }
 function toast(msg, kind){
   const t = document.createElement("div");
@@ -2055,8 +2172,7 @@ const Auth = {
       return;
     }
     if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)){
-      err.textContent = T2("الرابط المختصر: حروف إنجليزية وأرقام وشرطات، من ٣ إلى ٤٠ حرفاً، ولا يبدأ أو ينتهي بشرطة",
-                           "Short link: lowercase letters, digits and dashes, 3–40 characters, no dash at either end");
+      err.textContent = T2("الرابط المختصر: حروف إنجليزية وأرقام وشرطات، من ٣ إلى ٤٠ حرفاً، ولا يبدأ أو ينتهي بشرطة", "Short link: lowercase letters, digits and dashes, 3–40 characters, no dash at either end");
       return;
     }
     if (!acAr){ err.textContent = T2("أدخل اسم الأكاديمية", "Enter the academy name"); return; }
@@ -2108,8 +2224,7 @@ const App = {
     }
     if (error) throw error;
     if (!data){
-      throw new Error(T2("هذا الحساب مش تابع لأي أكاديمية. لو أكاديميتك اتقفلت أو اتمسحت، مش هتقدر تدخل — تواصل مع مشغّل النظام.",
-                         "This account is not linked to any academy. If your academy was closed or deleted you cannot sign in — contact the system operator."));
+      throw new Error(T2("هذا الحساب مش تابع لأي أكاديمية. لو أكاديميتك اتقفلت أو اتمسحت، مش هتقدر تدخل — تواصل مع مشغّل النظام.", "This account is not linked to any academy. If your academy was closed or deleted you cannot sign in — contact the system operator."));
     }
     S.profile = data;
     S.students = []; S.groups = []; S.staff = [];
@@ -2119,10 +2234,15 @@ const App = {
     } catch (e) { S.email = null; }
     Theme.init();
     if (data.academy_id){
-      const { data: ac, error: e2 } = await sb.from("academies")
-        .select("id,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", data.academy_id).maybeSingle();
-      if (e2) throw e2;
-      S.academy = ac || { name_ar:"—", name_en:"—", type:"edu" };
+      let acRes = await sb.from("academies")
+        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms").eq("id", data.academy_id).maybeSingle();
+      if (acRes.error && /terms/i.test(acRes.error.message || "")){
+        /* the wording SQL has not been run yet: load everything else */
+        acRes = await sb.from("academies")
+          .select("id,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", data.academy_id).maybeSingle();
+      }
+      if (acRes.error) throw acRes.error;
+      S.academy = acRes.data || { name_ar:"—", name_en:"—", type:"edu" };
       await DB.loadAll();
     } else {
       S.academy = null;
@@ -2157,7 +2277,7 @@ const App = {
     $("#orgName").textContent = opNoAc ? T2("مشغّل النظام", "System operator") : App.academyName();
     $("#orgMeta").textContent = opNoAc
       ? T2("كل الأكاديميات", "Every academy")
-      : T2("الخطة الشهرية", "Monthly plan") + " · " + S.students.length + " " + T2("طالب","students");
+      : T2("الخطة الشهرية", "Monthly plan") + " · " + S.students.length + " " + T2("{student}", "{students}");
     const orgAv = $("#orgAv");
     if (orgAv){
       const acId = (!opNoAc && S.profile) ? S.profile.academy_id : null;
@@ -2170,7 +2290,7 @@ const App = {
     $("#suAv").textContent = ini; $("#suName").textContent = name;
     $("#suRole").textContent = opNoAc ? T2("مشغّل النظام", "Operator") : roleName(S.profile.role);
     $("#meAv").textContent = ini;
-    $("#sideVer").textContent = T2("الإصدار ","Version ") + VERSION + " · " +
+    $("#sideVer").textContent = T2("الإصدار ", "Version ") + VERSION + " · " +
       (opNoAc ? T2("مشغّل النظام", "Operator") : App.academyName());
     $$("#langSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
 
@@ -2184,7 +2304,7 @@ const App = {
   },
 
   go(id){
-    if (!canScreen(id)){ toast(T2("لا تملك صلاحية الوصول إلى هذه الشاشة","You do not have access to this screen"), "err"); id = hasAcademy() ? "dash" : "operator"; }
+    if (!canScreen(id)){ toast(T2("لا تملك صلاحية الوصول إلى هذه الشاشة", "You do not have access to this screen"), "err"); id = hasAcademy() ? "dash" : "operator"; }
     S.route = id;
     const n = NAV.find(x => x.id === id);
     $$(".screen").forEach(s => s.classList.remove("on"));
@@ -2215,7 +2335,7 @@ const App = {
 function navItem(n){
   const D = I18n.d;
   const label = D.nav[n.id] || n.id;
-  const soon = n.soon ? `<span class="soon">${T2("قريباً","soon")}</span>` : "";
+  const soon = n.soon ? `<span class="soon">${T2("قريباً", "soon")}</span>` : "";
   return `<button class="nav-item ${S.route===n.id?"on":""}" data-id="${n.id}" onclick="App.go('${n.id}')">
     ${n.icon}<span>${esc(label)}</span>${soon}</button>`;
 }
@@ -2224,8 +2344,7 @@ function navItem(n){
 document.addEventListener("DOMContentLoaded", async () => {
   if (!window.supabase){
     Auth.labels();
-    $("#loginErr").textContent = T2("تعذر تحميل مكتبة الاتصال — تحقق من الإنترنت ثم أعد تحميل الصفحة.",
-                                     "Could not load the connection library — check the internet and reload.");
+    $("#loginErr").textContent = T2("تعذر تحميل مكتبة الاتصال — تحقق من الإنترنت ثم أعد تحميل الصفحة.", "Could not load the connection library — check the internet and reload.");
     $("#loginBtn").disabled = true;
     return;
   }
@@ -2248,8 +2367,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (Auth.lockedSlug && !lockedOk){
       Auth.showLogin();
       const err = $("#loginErr");
-      if (err) err.textContent = T2("هذا الرابط لا يطابق أي أكاديمية. تحقق من الرابط أو اطلب من مدير الأكاديمية الرابط الصحيح.",
-                                    "This link does not match any academy. Check the link, or ask your admin for the right one.");
+      if (err) err.textContent = T2("هذا الرابط لا يطابق أي أكاديمية. تحقق من الرابط أو اطلب من مدير الأكاديمية الرابط الصحيح.", "This link does not match any academy. Check the link, or ask your admin for the right one.");
       const b2 = $("#loginBtn"); if (b2) b2.disabled = true;
       const u2 = $("#loginUser"); if (u2) u2.disabled = true;
       const p2 = $("#loginPass"); if (p2) p2.disabled = true;
@@ -2278,9 +2396,9 @@ function kpi(icon, label, value, unit, foot){
   </div>`;
 }
 function groupName(g){
-  if (!g) return T2("بدون مجموعة", "No group");
+  if (!g) return T2("بدون {group}", "No {group}");
   const v = I18n.lang === "ar" ? (S.academy && S.academy.type === "sport" ? (g.name_ar) : g.name_ar) : (g.name_en || g.name_ar);
-  return v || T2("بدون مجموعة", "No group");
+  return v || T2("بدون {group}", "No {group}");
 }
 function groupById(id){ return S.groups.find(g => g.id === id) || null; }
 function studentsIn(id){ return S.students.filter(s => s.group_id === id); }
@@ -2324,7 +2442,7 @@ R.dash = function(){
   <div class="sec-head">
     <div>
       <div class="sec-title">${D.dash.hello}</div>
-      <div class="sec-sub">${esc(App.academyName())} · <span class="conn ${S.online ? "" : "off"}"><i></i>${T2("متصل بقاعدة البيانات","Connected to the database")}</span></div>
+      <div class="sec-sub">${esc(App.academyName())} · <span class="conn ${S.online ? "" : "off"}"><i></i>${T2("متصل بقاعدة البيانات", "Connected to the database")}</span></div>
     </div>
     <div class="sec-actions">
       ${can("students.add") ? `<button class="btn btn-p" onclick="UI.studentModal()">${IC.plus}${D.students.addStudent}</button>` : ""}
@@ -2332,26 +2450,26 @@ R.dash = function(){
   </div>
 
   <div class="kpis">
-    ${kpi(IC.students, T2("الطلاب","Students"), S.students.length, T2("طالب","students"), `${S.groups.length} ${T2("مجموعة","groups")}`)}
-    ${kpi(IC.groups, T2("المجموعات","Groups"), S.groups.length, T2("مجموعة","groups"), `${noGroup} ${T2("طالب بدون مجموعة","students without a group")}`)}
-    ${can("users.manage") ? kpi(IC.users, T2("فريق العمل","Staff"), S.staff.length, T2("حساب","accounts"), T2("مدير · محاسب · مدرّس","admin · accountant · teacher")) : ""}
+    ${kpi(IC.students, T2("ال{students}", "{Students}"), S.students.length, T2("{student}", "{students}"), `${S.groups.length} ${T2("{group}", "{groups}")}`)}
+    ${kpi(IC.groups, T2("ال{groups}", "{Groups}"), S.groups.length, T2("{group}", "{groups}"), `${noGroup} ${T2("{student} بدون {group}", "{students} without a {group}")}`)}
+    ${can("users.manage") ? kpi(IC.users, T2("فريق العمل", "Staff"), S.staff.length, T2("حساب", "accounts"), T2("مدير · محاسب · {teacher}", "admin · accountant · {teacher}")) : ""}
   </div>
 
   <div class="dash" style="margin-bottom:14px">
     <div class="card">
-      <div class="card-h"><div><div class="card-t">${T2("أحدث الطلاب","Latest students")}</div>
-        <div class="card-s">${T2("آخر من أُضيف إلى الأكاديمية","Most recently added")}</div></div>
+      <div class="card-h"><div><div class="card-t">${T2("أحدث ال{students}", "Latest {students}")}</div>
+        <div class="card-s">${T2("آخر من أُضيف إلى الأكاديمية", "Most recently added")}</div></div>
         <div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('students')">${D.common.viewAll}</button></div></div>
-      ${rows || `<div class="card-b"><div class="hint">${T2("لا يوجد طلاب بعد","No students yet")}</div></div>`}
+      ${rows || `<div class="card-b"><div class="hint">${T2("لا يوجد {students} بعد", "No {students} yet")}</div></div>`}
     </div>
     <div class="card">
-      <div class="card-h"><div><div class="card-t">${T2("المجموعات","Groups")}</div>
-        <div class="card-s">${T2("عدد الطلاب في كل مجموعة","Students per group")}</div></div>
+      <div class="card-h"><div><div class="card-t">${T2("ال{groups}", "{Groups}")}</div>
+        <div class="card-s">${T2("عدد ال{students} في كل {group}", "{Students} per {group}")}</div></div>
         <div class="card-a"><button class="btn btn-g btn-sm" onclick="App.go('groups')">${D.common.viewAll}</button></div></div>
-      ${groupRows ? `<div class="tbl-wrap"><table><thead><tr><th>${T2("المجموعة","Group")}</th>
-        <th class="num">${T2("الطلاب","Students")}</th><th class="num hide-sm">${T2("السعة","Capacity")}</th></tr></thead>
+      ${groupRows ? `<div class="tbl-wrap"><table><thead><tr><th>${T2("ال{group}", "{Group}")}</th>
+        <th class="num">${T2("ال{students}", "{Students}")}</th><th class="num hide-sm">${T2("السعة", "Capacity")}</th></tr></thead>
         <tbody>${groupRows}</tbody></table></div>`
-      : `<div class="card-b"><div class="hint">${T2("لا توجد مجموعات بعد","No groups yet")}</div></div>`}
+      : `<div class="card-b"><div class="hint">${T2("لا توجد {groups} بعد", "No {groups} yet")}</div></div>`}
     </div>
   </div>
 
@@ -2381,8 +2499,8 @@ R.students = function(){
       <td class="hide-sm" dir="ltr">${esc(s.phone || "—")}</td>
       <td class="num">${money(s.fee)}</td>
       <td class="num">${can("students.add") ? `<div class="row-actions">
-        <button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل","Edit")}">${IC.edit}</button>
-        <button class="icon-sm danger" onclick="App.confirmDelete('${s.id}')" title="${T2("حذف","Delete")}">${IC.trash}</button>
+        <button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل", "Edit")}">${IC.edit}</button>
+        <button class="icon-sm danger" onclick="App.confirmDelete('${s.id}')" title="${T2("حذف", "Delete")}">${IC.trash}</button>
       </div>` : ""}</td>
     </tr>`;
   }).join("");
@@ -2390,16 +2508,15 @@ R.students = function(){
   $("#s-students").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.students.title}</div>
-      <div class="sec-sub">${S.students.length} ${T2("طالب","students")} · ${S.groups.length} ${T2("مجموعة","groups")}</div></div>
+      <div class="sec-sub">${S.students.length} ${T2("{student}", "{students}")} · ${S.groups.length} ${T2("{group}", "{groups}")}</div></div>
     <div class="sec-actions">
       ${reportBar("students")}
       ${can("students.add") ? `<button class="btn btn-p" onclick="UI.studentModal()">${IC.plus}${D.students.addStudent}</button>` : ""}
     </div>
   </div>
 
-  ${!S.students.length ? emptyState(T2("لا يوجد طلاب بعد","No students yet"),
-      T2("أضف أول طالب، وسيظهر فوراً على كل الأجهزة المسجّلة في الأكاديمية.",
-         "Add your first student and it appears on every device signed in to this academy."),
+  ${!S.students.length ? emptyState(T2("لا يوجد {students} بعد", "No {students} yet"),
+      T2("أضف أول {student}، وسيظهر فوراً على كل الأجهزة المسجّلة في الأكاديمية.", "Add your first {student} and it appears on every device signed in to this academy."),
       can("students.add") ? D.students.addStudent : "", "UI.studentModal()") : `
   <div class="card">
     <div class="card-h" style="gap:10px;flex-wrap:wrap">
@@ -2407,15 +2524,15 @@ R.students = function(){
         <input id="stSearch" value="${esc(S.query)}" placeholder="${D.students.searchPh}" oninput="App.search(this.value)"></div>
       <div class="card-a card-a-full">
         <select class="inp" style="width:200px" onchange="App.filterGroup(this.value)">
-          <option value="all" ${S.groupFilter==="all"?"selected":""}>${T2("كل المجموعات","All groups")}</option>
-          <option value="none" ${S.groupFilter==="none"?"selected":""}>${T2("بدون مجموعة","No group")}</option>
+          <option value="all" ${S.groupFilter==="all"?"selected":""}>${T2("كل ال{groups}", "All {groups}")}</option>
+          <option value="none" ${S.groupFilter==="none"?"selected":""}>${T2("بدون {group}", "No {group}")}</option>
           ${groupOpts}
         </select>
       </div>
     </div>
     <div class="tbl-wrap"><table>
       <thead><tr><th>${D.students.cName}</th><th class="hide-sm">${D.students.cGroup}</th>
-        <th class="hide-sm">${D.students.cParent}</th><th class="num">${T2("الاشتراك","Fee")}</th><th></th></tr></thead>
+        <th class="hide-sm">${D.students.cParent}</th><th class="num">${T2("الاشتراك", "Fee")}</th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="5"><div class="empty"><b>${D.students.empty}</b>${D.students.emptySub}</div></td></tr>`}</tbody>
     </table></div>
     <div class="card-b" style="border-top:1px solid var(--line-2)">
@@ -2445,18 +2562,17 @@ R.groups = function(){
   $("#s-groups").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.groups.title}</div>
-      <div class="sec-sub">${S.groups.length} ${T2("مجموعة","groups")} · ${T2("للقراءة فقط في هذه المرحلة","read-only in this stage")}</div></div>
+      <div class="sec-sub">${S.groups.length} ${T2("{group}", "{groups}")} · ${T2("للقراءة فقط في هذه المرحلة", "read-only in this stage")}</div></div>
     <div class="sec-actions">${reportBar("groups")}</div>
   </div>
   ${S.groups.length ? `<div class="card">
     <div class="tbl-wrap"><table>
-      <thead><tr><th>${T2("المجموعة","Group")}</th><th class="hide-sm">${T2("المادة","Subject")}</th>
-        <th class="hide-sm">${T2("المعلم","Teacher")}</th><th class="num">${T2("الطلاب","Students")}</th>
-        <th class="num hide-sm">${T2("الاشتراك","Fee")}</th></tr></thead>
+      <thead><tr><th>${T2("ال{group}", "{Group}")}</th><th class="hide-sm">${T2("المادة", "Subject")}</th>
+        <th class="hide-sm">${T2("المعلم", "{Teacher}")}</th><th class="num">${T2("ال{students}", "{Students}")}</th>
+        <th class="num hide-sm">${T2("الاشتراك", "Fee")}</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-  </div>` : emptyState(T2("لا توجد مجموعات بعد","No groups yet"),
-      T2("المجموعات تُدار من قاعدة البيانات. إضافة المجموعات من التطبيق تأتي في المرحلة القادمة، ويمكن إنشاؤها الآن من لوحة Supabase.",
-         "Groups live in the database. Creating them from the app arrives in the next stage; for now they can be added from the Supabase dashboard."))}`;
+  </div>` : emptyState(T2("لا توجد {groups} بعد", "No {groups} yet"),
+      T2("ال{groups} تُدار من قاعدة البيانات. إضافة ال{groups} من التطبيق تأتي في المرحلة القادمة، ويمكن إنشاؤها الآن من لوحة Supabase.", "{Groups} live in the database. Creating them from the app arrives in the next stage; for now they can be added from the Supabase dashboard."))}`;
 };
 
 /* ---------- staff (admin) ---------- */
@@ -2467,27 +2583,26 @@ R.users = function(){
     return `<tr>
       <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((u.name_ar||u.username||"?").slice(0,2))}</div>
         <div><div class="who-n">${esc(I18n.lang==="ar" ? (u.name_ar||u.username) : (u.name_en||u.name_ar||u.username))}
-          ${me ? `<span class="pill p-green" style="font-size:10px"><i></i>${T2("أنت","you")}</span>` : ""}</div>
+          ${me ? `<span class="pill p-green" style="font-size:10px"><i></i>${T2("أنت", "you")}</span>` : ""}</div>
         <div class="who-m" dir="ltr">${esc(u.username)}</div></div></div></td>
       <td><span class="pill ${u.role==="admin"?"p-green":u.role==="accountant"?"p-gold":"p-grey"}"><i></i>${roleName(u.role)}</span></td>
       <td class="hide-sm">${fmtDate((u.created_at||"").slice(0,10))}</td>
       <td class="num">${(!me && can("users.manage"))
-        ? `<button class="btn btn-g btn-sm" onclick="UI.staffPassModal('${u.id}','${esc((I18n.lang==="ar"?(u.name_ar||u.username):(u.name_en||u.name_ar||u.username))).replace(/'/g,"")}')">${T2("كلمة المرور","Password")}</button>`
-        : `<span class="t-sub">${me ? T2("من إعداداتك","From your settings") : ""}</span>`}</td>
+        ? `<button class="btn btn-g btn-sm" onclick="UI.staffPassModal('${u.id}','${esc((I18n.lang==="ar"?(u.name_ar||u.username):(u.name_en||u.name_ar||u.username))).replace(/'/g,"")}')">${T2("كلمة المرور", "Password")}</button>`
+        : `<span class="t-sub">${me ? T2("من إعداداتك", "From your settings") : ""}</span>`}</td>
     </tr>`;
   }).join("");
 
   $("#s-users").innerHTML = `
   <div class="sec-head">
-    <div><div class="sec-title">${D.usr.title}</div><div class="sec-sub">${T2("كل من يستطيع الدخول إلى أكاديميتك","Everyone who can sign in to your academy")}</div></div>
+    <div><div class="sec-title">${D.usr.title}</div><div class="sec-sub">${T2("كل من يستطيع الدخول إلى أكاديميتك", "Everyone who can sign in to your academy")}</div></div>
     <div class="sec-actions">${can("users.manage") ? `<button class="btn btn-p" onclick="UI.staffModal()">${IC.plus}${D.usr.add}</button>` : ""}</div>
   </div>
   <div class="card" style="margin-bottom:14px">
     <div class="card-h">
-      <div><div class="card-t">${T2("رابط الأكاديمية","Your academy link")}</div>
-        <div class="card-s">${T2("شارك هذا الرابط مع فريقك: يفتح صفحة دخول أكاديميتك وحدها دون قائمة الأكاديميات",
-                                "Share this with your staff: it opens your academy's sign-in page without the academy list")}</div></div>
-      <div class="card-a"><button class="btn btn-p btn-sm" onclick="App.copyAcademyLink()">${T2("نسخ الرابط","Copy link")}</button></div>
+      <div><div class="card-t">${T2("رابط الأكاديمية", "Your academy link")}</div>
+        <div class="card-s">${T2("شارك هذا الرابط مع فريقك: يفتح صفحة دخول أكاديميتك وحدها دون قائمة الأكاديميات", "Share this with your staff: it opens your academy's sign-in page without the academy list")}</div></div>
+      <div class="card-a"><button class="btn btn-p btn-sm" onclick="App.copyAcademyLink()">${T2("نسخ الرابط", "Copy link")}</button></div>
     </div>
     <div class="card-b"><div class="link-box" id="acLink" dir="ltr">${esc(App.academyLink())}</div></div>
   </div>
@@ -2495,30 +2610,27 @@ R.users = function(){
   <div class="card">
     <div class="tbl-wrap"><table>
       <thead><tr><th>${D.usr.cName}</th><th>${D.usr.cRole}</th><th class="hide-sm">${D.usr.cCreated}</th><th></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="4"><div class="empty">${T2("لا يوجد موظفون بعد","No staff yet")}</div></td></tr>`}</tbody>
+      <tbody>${rows || `<tr><td colspan="4"><div class="empty">${T2("لا يوجد موظفون بعد", "No staff yet")}</div></td></tr>`}</tbody>
     </table></div>
   </div>
-  <div class="hint" style="margin-top:10px">${T2("كل موظف يدخل باسمه وكلمة مروره. المدير يرى كل الشاشات، المحاسب يرى الطلاب والاشتراكات، والمدرّس يرى المجموعات والحضور.",
-    "Each staff member signs in with their own username and password. Admin sees everything, the accountant sees students and fees, the teacher sees groups and attendance.")}</div>`;
+  <div class="hint" style="margin-top:10px">${T2("كل موظف يدخل باسمه وكلمة مروره. المدير يرى كل الشاشات، المحاسب يرى ال{students} والاشتراكات، وال{teacher} يرى ال{groups} والحضور.", "Each staff member signs in with their own username and password. Admin sees everything, the accountant sees {students} and fees, the {teacher} sees {groups} and attendance.")}</div>`;
 };
 
 /* ---------- coming next ---------- */
 R.soon = function(id){
   const D = I18n.d;
   const titles = {
-    att: [T2("الحضور والغياب","Attendance"), T2("تسجيل الحضور لكل حصة ومشاركته بين الأجهزة","Marking attendance per session, shared across devices")],
-    fees: [T2("الاشتراكات والمدفوعات","Fees and payments"), T2("تحصيل الاشتراك الشهري وتسجيل الدفعات","Monthly collection and payment records")],
-    msg: [T2("رسالة لولي الأمر","Parent message"), T2("رسائل جاهزة من سجل الطالب مع سجل ما أُرسل","Ready messages from the student record, with a log of what was sent")],
-    settings: [T2("الإعدادات","Settings"), T2("تغيير اسم الأكاديمية ونوعها من داخل التطبيق","Editing the academy name and type from inside the app")]
+    att: [T2("الحضور والغياب", "Attendance"), T2("تسجيل الحضور لكل {session} ومشاركته بين الأجهزة", "Marking attendance per {session}, shared across devices")],
+    fees: [T2("الاشتراكات والمدفوعات", "Fees and payments"), T2("تحصيل الاشتراك الشهري وتسجيل الدفعات", "Monthly collection and payment records")],
+    msg: [T2("رسالة لولي الأمر", "Parent message"), T2("رسائل جاهزة من سجل ال{student} مع سجل ما أُرسل", "Ready messages from the {student} record, with a log of what was sent")],
+    settings: [T2("الإعدادات", "Settings"), T2("تغيير اسم الأكاديمية ونوعها من داخل التطبيق", "Editing the academy name and type from inside the app")]
   };
-  const t = titles[id] || [T2("قريباً","Coming next"), ""];
+  const t = titles[id] || [T2("قريباً", "Coming next"), ""];
   $("#s-" + id).innerHTML = `
     <div class="sec-head"><div><div class="sec-title">${esc(t[0])}</div></div></div>
-    ${soonCard(t[0], t[1] + " — " + T2("هذه الشاشة غير موصولة بقاعدة البيانات بعد، ولن تُعرض بيانات وهمية.",
-                                       "This screen is not connected to the database yet, and nothing is faked in its place."))}
+    ${soonCard(t[0], t[1] + " — " + T2("هذه الشاشة غير موصولة بقاعدة البيانات بعد، ولن تُعرض بيانات وهمية.", "This screen is not connected to the database yet, and nothing is faked in its place."))}
     <div class="card" style="margin-top:14px"><div class="card-b">
-      <div class="hint">${T2("المرحلة الأولى تشمل: تسجيل الدخول، إعداد الأكاديمية، فريق العمل، الطلاب، والمجموعات. المرحلة الثانية: الحضور ثم الاشتراكات.",
-        "Stage one covers sign-in, academy setup, staff, students and groups. Stage two adds attendance, then fees.")}</div>
+      <div class="hint">${T2("المرحلة الأولى تشمل: تسجيل الدخول، إعداد الأكاديمية، فريق العمل، ال{students}، وال{groups}. المرحلة الثانية: الحضور ثم الاشتراكات.", "Stage one covers sign-in, academy setup, staff, {students} and {groups}. Stage two adds attendance, then fees.")}</div>
     </div></div>`;
 };
 
@@ -2550,11 +2662,11 @@ R.att = function(){
   if (!host()) return;
   if (!S.groups.length){
     host().innerHTML = `
-      <div class="sec-head"><div><div class="sec-title">${T2("الحضور والغياب","Attendance")}</div>
-        <div class="sec-sub">${T2("سجّل حضور كل حصة — محفوظ في قاعدة البيانات","Mark each session — stored in the database")}</div></div></div>
-      ${emptyState(T2("لا توجد مجموعات بعد","No groups yet"),
-        T2("الحضور بيتسجل لكل مجموعة. اعمل مجموعة أولاً وضيف فيها طلاب.","Attendance is recorded per group. Create a group first and add students to it."),
-        T2("المجموعات","Groups"), "App.go('groups')", IC.groups)}`;
+      <div class="sec-head"><div><div class="sec-title">${T2("الحضور والغياب", "Attendance")}</div>
+        <div class="sec-sub">${T2("سجّل حضور كل {session} — محفوظ في قاعدة البيانات", "Mark each {session} — stored in the database")}</div></div></div>
+      ${emptyState(T2("لا توجد {groups} بعد", "No {groups} yet"),
+        T2("الحضور بيتسجل لكل {group}. اعمل {group} أولاً وضيف فيها {students}.", "Attendance is recorded per {group}. Create a {group} first and add {students} to it."),
+        T2("ال{groups}", "{Groups}"), "App.go('groups')", IC.groups)}`;
     return;
   }
   const A = S.att;
@@ -2571,7 +2683,7 @@ R.att = function(){
       <td><div class="who" style="cursor:pointer" onclick="UI.attStudent('${s.id}')">
         <div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((s.name_ar || s.name_en || "?").slice(0,2))}</div>
         <div><div class="who-n">${esc(I18n.lang === "ar" ? (s.name_ar || s.name_en) : (s.name_en || s.name_ar))}</div>
-          <div class="who-m">${esc(s.grade_ar || "")} · ${T2("السجل","history")}</div></div></div></td>
+          <div class="who-m">${esc(s.grade_ar || "")} · ${T2("السجل", "history")}</div></div></div></td>
       <td><div class="seg seg-att">
         ${ATT_STATES.map(k => `<button class="${cur === k ? "on on-" + k : ""}" onclick="App.attMark('${s.id}','${k}')">${attLabel(k)}</button>`).join("")}
       </div></td>
@@ -2586,43 +2698,43 @@ R.att = function(){
 
   host().innerHTML = `
     <div class="sec-head">
-      <div><div class="sec-title">${T2("الحضور والغياب","Attendance")}</div>
-        <div class="sec-sub">${T2("سجّل الحضور لكل حصة، والمجموعة كلها بضغطة واحدة","Mark a whole group in one tap, then adjust")}</div></div>
+      <div><div class="sec-title">${T2("الحضور والغياب", "Attendance")}</div>
+        <div class="sec-sub">${T2("سجّل الحضور لكل {session}، وال{group} كلها بضغطة واحدة", "Mark a whole {group} in one tap, then adjust")}</div></div>
       <div class="sec-actions">${reportBar("att")}</div>
     </div>
 
     <div class="card" style="margin-bottom:14px">
       <div class="card-b">
         <div class="att-controls">
-          <div class="field"><label>${T2("المجموعة","Group")}</label>
+          <div class="field"><label>${T2("ال{group}", "{Group}")}</label>
             <select class="inp" onchange="App.attPick(this.value)">${opts}</select></div>
-          <div class="field"><label>${T2("تاريخ الحصة","Session date")}</label>
+          <div class="field"><label>${T2("تاريخ ال{session}", "{Session} date")}</label>
             <input class="inp" type="date" value="${A.date}" max="${todayISO()}" onchange="App.attDate(this.value)"></div>
           <div class="att-btns">
-            <button class="btn btn-g" onclick="App.attAll()">${IC.check}${T2("الكل حاضر","All present")}</button>
-            <button class="btn btn-p" id="attSave" onclick="App.attSave()">${T2("حفظ الحضور","Save attendance")}</button>
+            <button class="btn btn-g" onclick="App.attAll()">${IC.check}${T2("الكل حاضر", "All present")}</button>
+            <button class="btn btn-p" id="attSave" onclick="App.attSave()">${T2("حفظ الحضور", "Save attendance")}</button>
           </div>
         </div>
-        ${A.session && A.session.saved ? `<div class="hint" style="margin-top:8px">${T2("الحصة دي محفوظة بالفعل — أي تعديل هيتحفظ من جديد","This session is already saved — any change is saved again")}</div>` : ""}
+        ${A.session && A.session.saved ? `<div class="hint" style="margin-top:8px">${T2("ال{session} دي محفوظة بالفعل — أي تعديل هيتحفظ من جديد", "This {session} is already saved — any change is saved again")}</div>` : ""}
       </div>
     </div>
 
     <div class="kpis" style="margin-bottom:14px">
-      ${kpi(IC.check, T2("نسبة الحضور","Attendance rate"), arNum(rate) + "%", "", `${arNum(total)} ${T2("تسجيل في","records in")} ${esc(groupName(group))}`)}
-      ${kpi(IC.att, T2("حاضر / متأخر","Present / late"), arNum(counts.p) + " / " + arNum(counts.l), "", T2("على مدار آخر الحصص","across the recent sessions"))}
-      ${kpi(IC.alert, T2("غائب / بعذر","Absent / excused"), arNum(counts.a) + " / " + arNum(counts.e), "", T2("في نفس الفترة","in the same period"))}
+      ${kpi(IC.check, T2("نسبة الحضور", "Attendance rate"), arNum(rate) + "%", "", `${arNum(total)} ${T2("تسجيل في", "records in")} ${esc(groupName(group))}`)}
+      ${kpi(IC.att, T2("حاضر / متأخر", "Present / late"), arNum(counts.p) + " / " + arNum(counts.l), "", T2("على مدار آخر ال{sessions}", "across the recent {sessions}"))}
+      ${kpi(IC.alert, T2("غائب / بعذر", "Absent / excused"), arNum(counts.a) + " / " + arNum(counts.e), "", T2("في نفس الفترة", "in the same period"))}
     </div>
 
     <div class="card">
       <div class="card-h"><div><div class="card-t">${esc(groupName(group))}</div>
-        <div class="card-s">${arNum(kids.length)} ${T2("طالب","students")} · ${esc(A.date)}</div></div>
-        <div class="card-a"><span class="pill ${Object.keys(A.marks).length ? "p-green" : "p-grey"}"><i></i>${arNum(Object.keys(A.marks).length)} ${T2("مُسجَّل","marked")}</span></div></div>
+        <div class="card-s">${arNum(kids.length)} ${T2("{student}", "{students}")} · ${esc(A.date)}</div></div>
+        <div class="card-a"><span class="pill ${Object.keys(A.marks).length ? "p-green" : "p-grey"}"><i></i>${arNum(Object.keys(A.marks).length)} ${T2("مُسجَّل", "marked")}</span></div></div>
       ${kids.length ? `<div class="tbl-wrap"><table>
-        <thead><tr><th>${T2("الطالب","Student")}</th><th>${T2("الحالة","Status")}</th></tr></thead>
+        <thead><tr><th>${T2("ال{student}", "{Student}")}</th><th>${T2("الحالة", "Status")}</th></tr></thead>
         <tbody>${rows}</tbody></table></div>`
-      : `<div class="card-b">${emptyState(T2("لا يوجد طلاب في هذه المجموعة","No students in this group"),
-          T2("ضيف طلاب للمجموعة من شاشة الطلاب.","Add students to this group from the students screen."),
-          T2("الطلاب","Students"), "App.go('students')", IC.students)}</div>`}
+      : `<div class="card-b">${emptyState(T2("لا يوجد {students} في هذه ال{group}", "No {students} in this {group}"),
+          T2("ضيف {students} لل{group} من شاشة ال{students}.", "Add {students} to this {group} from the {students} screen."),
+          T2("ال{students}", "{Students}"), "App.go('students')", IC.students)}</div>`}
     </div>`;
 };
 
@@ -2664,7 +2776,7 @@ App.attMark = function(studentId, status){
 App.attAll = function(){
   studentsIn(S.att.groupId).forEach(s => { S.att.marks[s.id] = "p"; });
   R.att();
-  toast(T2("تم تعليم الكل حاضر — عدّل اللي تحب","Everyone marked present — adjust as needed"));
+  toast(T2("تم تعليم الكل حاضر — عدّل اللي تحب", "Everyone marked present — adjust as needed"));
 };
 
 App.attSave = async function(){
@@ -2672,13 +2784,13 @@ App.attSave = async function(){
   const kids = studentsIn(A.groupId);
   if (!kids.length) return;
   if (!Object.keys(A.marks).length){
-    toast(T2("سجّل حالة طالب واحد على الأقل","Mark at least one student"), "err");
+    toast(T2("سجّل حالة {student} واحد على الأقل", "Mark at least one {student}"), "err");
     return;
   }
-  busy(btn, true, T2("جارٍ الحفظ…","Saving…"));
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
   try {
     await DB.saveAttendance(A.groupId, A.date, A.marks);
-    toast(T2("تم حفظ الحضور","Attendance saved"));
+    toast(T2("تم حفظ الحضور", "Attendance saved"));
     await App.attLoad();
   } catch (e){
     toast(errText(e), "err");
@@ -2713,21 +2825,21 @@ R.settings = function(){
   const initials = (S.academy && (I18n.lang === "ar" ? S.academy.name_ar : (S.academy.name_en || S.academy.name_ar)) || "—").trim().slice(0, 2);
 
   $("#s-settings").innerHTML = `
-    <div class="sec-head"><div><div class="sec-title">${T2("الإعدادات","Settings")}</div>
-      <div class="sec-sub">${hasAc ? T2("هوية أكاديميتك، كلمة المرور، وصلاحية الدعم","Your academy identity, your password, and support access")
-                                   : T2("حساب المشغّل — كلمة المرور والمظهر","Your operator account — password and appearance")}</div></div></div>
+    <div class="sec-head"><div><div class="sec-title">${T2("الإعدادات", "Settings")}</div>
+      <div class="sec-sub">${hasAc ? T2("هوية أكاديميتك، كلمة المرور، وصلاحية الدعم", "Your academy identity, your password, and support access")
+                                   : T2("حساب المشغّل — كلمة المرور والمظهر", "Your operator account — password and appearance")}</div></div></div>
 
     ${hasAc ? `
     <div class="card">
-      <div class="card-h"><div><div class="card-t">${T2("شعار الأكاديمية","Academy logo")}</div>
-        <div class="card-s">${T2("يظهر في القائمة الجانبية وشاشة الدخول ولوحة المشغّل","Shown in the sidebar, on the sign-in screen and in the operator dashboard")}</div></div></div>
+      <div class="card-h"><div><div class="card-t">${T2("شعار الأكاديمية", "Academy logo")}</div>
+        <div class="card-s">${T2("يظهر في القائمة الجانبية وشاشة الدخول ولوحة المشغّل", "Shown in the sidebar, on the sign-in screen and in the operator dashboard")}</div></div></div>
       <div class="card-b">
         <div class="logo-row">
           <div class="logo-prev" id="logoPrev">${logoMarkup(S.profile.academy_id, initials)}</div>
           <div style="min-width:0">
             <input type="file" id="logoFile" class="hide" accept="image/png,image/jpeg,image/webp" onchange="App.pickLogo(this)">
-            <button class="btn btn-g" id="logoBtn" onclick="document.getElementById('logoFile').click()">${T2("اختيار صورة","Choose an image")}</button>
-            <div class="hint">${T2("PNG أو JPG أو WebP، أقصى حجم ٢ ميجابايت. الصورة المربّعة تظهر أفضل.","PNG, JPG or WebP, up to 2 MB. A square image looks best.")}</div>
+            <button class="btn btn-g" id="logoBtn" onclick="document.getElementById('logoFile').click()">${T2("اختيار صورة", "Choose an image")}</button>
+            <div class="hint">${T2("PNG أو JPG أو WebP، أقصى حجم ٢ ميجابايت. الصورة المربّعة تظهر أفضل.", "PNG, JPG or WebP, up to 2 MB. A square image looks best.")}</div>
             <div class="auth-err" id="logoErr"></div>
           </div>
         </div>
@@ -2735,53 +2847,99 @@ R.settings = function(){
     </div>
 
     <div class="card" style="margin-top:14px">
-      <div class="card-h"><div><div class="card-t">${T2("نوع الأكاديمية","Academy type")}</div>
-        <div class="card-s">${T2("يحدد المفردات المستخدمة في كل الشاشات","It decides the wording used across every screen")}</div></div></div>
+      <div class="card-h"><div><div class="card-t">${T2("نوع الأكاديمية", "Academy type")}</div>
+        <div class="card-s">${T2("يحدد المفردات المستخدمة في كل الشاشات", "It decides the wording used across every screen")}</div></div></div>
       <div class="card-b"><div class="rowline">
         <span class="pill p-green"><i></i>${esc(typeLabel(S.academy && S.academy.type))}</span>
-        <span class="hint">${T2("يُحدَّد عند الإنشاء ولا يتغيّر بعدها","Set when the academy is created; it does not change afterwards")}</span>
+        <span class="hint">${T2("يُحدَّد عند الإنشاء ولا يتغيّر بعدها", "Set when the academy is created; it does not change afterwards")}</span>
       </div></div>
     </div>` : ""}
 
     <div class="card" style="margin-top:14px">
-      <div class="card-h"><div><div class="card-t">${T2("كلمة المرور","Password")}</div>
-        <div class="card-s">${T2("غيّر كلمة مرورك في أي وقت","Change your password at any time")}</div></div></div>
+      <div class="card-h"><div><div class="card-t">${T2("المسميات","Wording")}</div>
+        <div class="card-s">${T2("الكلمات اللي بتظهر في الشاشات والتقارير — غيّرها على مزاج أكاديميتك","The words used across the screens and the exports — change them to fit your academy")}</div></div></div>
       <div class="card-b">
-        <div class="field"><label>${T2("كلمة المرور الحالية","Current password")}</label>
+        <div class="terms-grid">
+          ${[["student","students"],["teacher","teachers"],["group","groups"],["session","sessions"]].map(([one,many]) => {
+            const head = VOC.defaults()[one] || "";
+            return `<div class="term-row">
+              <div class="term-head">${esc(head)}</div>
+              <div class="term-cells">
+                ${[one,many].map(k => {
+                  const cur = VOC.get(k);
+                  const def = VOC.defaults()[k];
+                  const isOv = (VOC.overrides()[I18n.lang] || {})[k];
+                  return `<div class="term-cell">
+                    <label>${T2("المفرد","Singular") === "" ? "" : (k === one ? T2("المفرد","Singular") : T2("الجمع","Plural"))}${isOv ? ` <span class="pill p-gold" style="font-size:9.5px"><i></i>${T2("مخصّص","custom")}</span>` : ""}</label>
+                    <div class="term-inp">
+                      <input class="inp" id="term_${k}" value="${esc(cur)}" placeholder="${esc(def)}">
+                      <button class="icon-sm" type="button" title="${T2("استعادة الافتراضي","Back to default")}" onclick="App.termReset('${k}')">${IC.undo}</button>
+                    </div>
+                  </div>`;
+                }).join("")}
+              </div>
+            </div>`;
+          }).join("")}
+          <div class="term-row">
+            <div class="term-head">${esc(VOC.defaults().role_admin ? T2("الأدوار","Roles") : "")}</div>
+            <div class="term-cells three">
+              ${["role_admin","role_teacher","role_accountant"].map(k => {
+                const cur = VOC.get(k);
+                const def = VOC.defaults()[k];
+                const isOv = (VOC.overrides()[I18n.lang] || {})[k];
+                return `<div class="term-cell">
+                  <label>${esc(def)}${isOv ? ` <span class="pill p-gold" style="font-size:9.5px"><i></i>${T2("مخصّص","custom")}</span>` : ""}</label>
+                  <div class="term-inp">
+                    <input class="inp" id="term_${k}" value="${esc(cur)}" placeholder="${esc(def)}">
+                    <button class="icon-sm" type="button" title="${T2("استعادة الافتراضي","Back to default")}" onclick="App.termReset('${k}')">${IC.undo}</button>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="auth-err" id="termsErr"></div>
+        <button class="btn btn-p" id="termsSave" onclick="App.saveTerms()">${IC.check}${T2("حفظ المسميات","Save the wording")}</button>
+        <div class="hint" style="margin-top:10px">${T2("ده بيغيّر الكلمات بس — الصلاحيات والبيانات زي ما هي. الافتراضي بيتحدد من نوع الأكاديمية.","This changes words only — permissions and data stay as they are. The default comes from the academy type.")}</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><div><div class="card-t">${T2("كلمة المرور", "Password")}</div>
+        <div class="card-s">${T2("غيّر كلمة مرورك في أي وقت", "Change your password at any time")}</div></div></div>
+      <div class="card-b">
+        <div class="field"><label>${T2("كلمة المرور الحالية", "Current password")}</label>
           <input class="inp" id="pwCur" type="password" autocomplete="current-password"></div>
         <div class="row-2">
-          <div class="field"><label>${T2("كلمة المرور الجديدة","New password")}</label>
+          <div class="field"><label>${T2("كلمة المرور الجديدة", "New password")}</label>
             <input class="inp" id="pwNew" type="password" autocomplete="new-password"></div>
-          <div class="field"><label>${T2("تأكيد كلمة المرور","Confirm the new password")}</label>
+          <div class="field"><label>${T2("تأكيد كلمة المرور", "Confirm the new password")}</label>
             <input class="inp" id="pwNew2" type="password" autocomplete="new-password"></div>
         </div>
         <div class="auth-err" id="pwErr"></div>
-        <button class="btn btn-p" id="pwSave" onclick="App.changePassword()">${IC.check}${T2("حفظ كلمة المرور","Save the new password")}</button>
+        <button class="btn btn-p" id="pwSave" onclick="App.changePassword()">${IC.check}${T2("حفظ كلمة المرور", "Save the new password")}</button>
         <div class="hint" style="margin-top:10px">${hasAc
-          ? T2("لو أُغلقت أكاديميتك من مشغّل النظام، بيتوقف دخولك وتُحذف بياناتها نهائياً. نزّل نسخة من بياناتك من تصدير التقارير في أي وقت تحب.",
-               "If the system operator closes your academy, sign-in stops and its data is deleted. Export a copy of your data at any time from the reports export.")
+          ? T2("لو أُغلقت أكاديميتك من مشغّل النظام، بيتوقف دخولك وتُحذف بياناتها نهائياً. نزّل نسخة من بياناتك من تصدير التقارير في أي وقت تحب.", "If the system operator closes your academy, sign-in stops and its data is deleted. Export a copy of your data at any time from the reports export.")
           : ""}</div>
         <div class="hint" style="margin-top:6px">${hasAc
-          ? T2("لا توجد استعادة بكلمة المرور عبر البريد — كل الحسابات على بريد داخلي. لو نسيت كلمة مرورك، مدير الأكاديمية يعمل لك واحدة جديدة من شاشة المستخدمين.",
-               "There is no email password reset — every account uses an internal address. If you forget your password, your academy admin sets a new one from the users screen.")
-          : T2("لو نسيت كلمة المرور الرئيسية، غيّرها من لوحة Supabase: Authentication ← Users ← حسابك ← Reset password.",
-               "If you lose the master password, change it in the Supabase dashboard: Authentication → Users → your account → Reset password.")}</div>
+          ? T2("لا توجد استعادة بكلمة المرور عبر البريد — كل الحسابات على بريد داخلي. لو نسيت كلمة مرورك، مدير الأكاديمية يعمل لك واحدة جديدة من شاشة المستخدمين.", "There is no email password reset — every account uses an internal address. If you forget your password, your academy admin sets a new one from the users screen.")
+          : T2("لو نسيت كلمة المرور الرئيسية، غيّرها من لوحة Supabase: Authentication ← Users ← حسابك ← Reset password.", "If you lose the master password, change it in the Supabase dashboard: Authentication → Users → your account → Reset password.")}</div>
       </div>
     </div>
 
     ${hasAc ? `
     <div class="card" style="margin-top:14px">
       <div class="card-h">
-        <div><div class="card-t">${T2("اسمح للدعم يشوف بياناتي","Let support see my data")}</div>
-          <div class="card-s">${T2("صلاحية مؤقتة، للقراءة فقط، وتقدر تقفلها في أي وقت","Temporary, read-only, and you can turn it off at any time")}</div></div>
+        <div><div class="card-t">${T2("اسمح للدعم يشوف بياناتي", "Let support see my data")}</div>
+          <div class="card-s">${T2("صلاحية مؤقتة، للقراءة فقط، وتقدر تقفلها في أي وقت", "Temporary, read-only, and you can turn it off at any time")}</div></div>
         <div class="card-a" id="spPill"></div>
       </div>
-      <div class="card-b" id="spBody"><div class="hint">${T2("جارٍ التحميل…","Loading…")}</div></div>
+      <div class="card-b" id="spBody"><div class="hint">${T2("جارٍ التحميل…", "Loading…")}</div></div>
     </div>
     <div class="card" style="margin-top:14px">
-      <div class="card-h"><div><div class="card-t">${T2("سجل الدخول على بياناتك","Access log")}</div>
-        <div class="card-s">${T2("كل مرة يفتح فيها الدعم بيانات أكاديميتك تُسجَّل هنا، وتشوفها بنفسك","Every time support opens your academy's data it is recorded here, where you can see it")}</div></div></div>
-      <div id="spAudit"><div class="card-b"><div class="hint">${T2("جارٍ التحميل…","Loading…")}</div></div></div>
+      <div class="card-h"><div><div class="card-t">${T2("سجل الدخول على بياناتك", "Access log")}</div>
+        <div class="card-s">${T2("كل مرة يفتح فيها الدعم بيانات أكاديميتك تُسجَّل هنا، وتشوفها بنفسك", "Every time support opens your academy's data it is recorded here, where you can see it")}</div></div></div>
+      <div id="spAudit"><div class="card-b"><div class="hint">${T2("جارٍ التحميل…", "Loading…")}</div></div></div>
     </div>` : ""}`;
 
   if (hasAc) App.loadSupport();
@@ -2800,11 +2958,11 @@ App.changePassword = async function(){
   const err = $("#pwErr"), btn = $("#pwSave");
   const cur = ($("#pwCur").value || ""), n1 = ($("#pwNew").value || ""), n2 = ($("#pwNew2").value || "");
   err.textContent = "";
-  if (!cur){ err.textContent = T2("أدخل كلمة المرور الحالية","Enter your current password"); return; }
-  if (n1.length < 6){ err.textContent = T2("كلمة المرور الجديدة ٦ أحرف على الأقل","The new password must be at least 6 characters"); return; }
-  if (n1 !== n2){ err.textContent = T2("كلمتا المرور الجديدتان غير متطابقتين","The two new passwords do not match"); return; }
-  if (n1 === cur){ err.textContent = T2("كلمة المرور الجديدة مثل الحالية","The new password is the same as the current one"); return; }
-  busy(btn, true, T2("جارٍ الحفظ…","Saving…"));
+  if (!cur){ err.textContent = T2("أدخل كلمة المرور الحالية", "Enter your current password"); return; }
+  if (n1.length < 6){ err.textContent = T2("كلمة المرور الجديدة ٦ أحرف على الأقل", "The new password must be at least 6 characters"); return; }
+  if (n1 !== n2){ err.textContent = T2("كلمتا المرور الجديدتان غير متطابقتين", "The two new passwords do not match"); return; }
+  if (n1 === cur){ err.textContent = T2("كلمة المرور الجديدة مثل الحالية", "The new password is the same as the current one"); return; }
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
   try {
     const email = App.currentEmail();
     const re = await sb.auth.signInWithPassword({ email, password: cur });
@@ -2812,11 +2970,44 @@ App.changePassword = async function(){
     const up = await sb.auth.updateUser({ password: n1 });
     if (up.error) throw up.error;
     ["pwCur","pwNew","pwNew2"].forEach(id => { const el = $("#" + id); if (el) el.value = ""; });
-    toast(T2("تم تغيير كلمة المرور","Password changed"));
+    toast(T2("تم تغيير كلمة المرور", "Password changed"));
   } catch (e){
     err.textContent = (e && e.message === "bad-current")
-      ? T2("كلمة المرور الحالية غير صحيحة","Your current password is not correct")
+      ? T2("كلمة المرور الحالية غير صحيحة", "Your current password is not correct")
       : errText(e);
+  } finally {
+    busy(btn, false);
+  }
+};
+
+App.termReset = function(k){
+  const el = $("#term_" + k); if (!el) return;
+  el.value = VOC.defaults()[k] || "";
+  el.focus();
+};
+
+App.saveTerms = async function(){
+  const btn = $("#termsSave"), err = $("#termsErr");
+  if (err) err.textContent = "";
+  const lang = I18n.lang;
+  const cur = VOC.overrides();
+  const next = { ar: Object.assign({}, cur.ar), en: Object.assign({}, cur.en) };
+  const defs = VOC.defaults(lang);
+  VOC_KEYS.forEach(k => {
+    const el = $("#term_" + k);
+    if (!el) return;
+    const v = String(el.value || "").trim();
+    if (!v || v === defs[k]) delete next[lang][k];
+    else next[lang][k] = v;
+  });
+  busy(btn, true, T2("جارٍ الحفظ…","Saving…"));
+  try {
+    await DB.saveTerms(next);
+    toast(T2("تم حفظ المسميات","Wording saved"));
+    App.renderAll();
+    R.settings();
+  } catch (e){
+    if (err) err.textContent = errText(e);
   } finally {
     busy(btn, false);
   }
@@ -2829,20 +3020,20 @@ App.pickLogo = async function(input){
   const f = input && input.files && input.files[0];
   if (!f) return;
   const okType = ["image/png","image/jpeg","image/webp"].indexOf(f.type) >= 0;
-  if (!okType){ err.textContent = T2("الصورة لازم تكون PNG أو JPG أو WebP","The image must be a PNG, JPG or WebP"); input.value = ""; return; }
-  if (f.size > 2 * 1024 * 1024){ err.textContent = T2("الصورة أكبر من ٢ ميجابايت — اختر صورة أصغر","The image is larger than 2 MB — pick a smaller one"); input.value = ""; return; }
-  busy(btn, true, T2("جارٍ الرفع…","Uploading…"));
+  if (!okType){ err.textContent = T2("الصورة لازم تكون PNG أو JPG أو WebP", "The image must be a PNG, JPG or WebP"); input.value = ""; return; }
+  if (f.size > 2 * 1024 * 1024){ err.textContent = T2("الصورة أكبر من ٢ ميجابايت — اختر صورة أصغر", "The image is larger than 2 MB — pick a smaller one"); input.value = ""; return; }
+  busy(btn, true, T2("جارٍ الرفع…", "Uploading…"));
   try {
     const url = await DB.uploadLogo(f);
     const prev = $("#logoPrev");
     if (prev){ prev.innerHTML = logoMarkup(S.profile.academy_id, (S.academy && (S.academy.name_ar || "").trim().slice(0,2)) || ""); }
     App.renderAll();
-    toast(T2("تم تحديث الشعار","Logo updated"));
+    toast(T2("تم تحديث الشعار", "Logo updated"));
   } catch (e){
     const m = String((e && (e.message || e.error)) || "");
     err.textContent = /Bucket not found|bucket/i.test(m)
-      ? T2("مخزن الصور غير مُفعّل — شغّل ملف SQL الخاص بالشعارات","The logo bucket is not set up — run the logo SQL")
-      : (/exceeded|too large|maximum/i.test(m) ? T2("الصورة أكبر من المسموح","The image is too large") : errText(e));
+      ? T2("مخزن الصور غير مُفعّل — شغّل ملف SQL الخاص بالشعارات", "The logo bucket is not set up — run the logo SQL")
+      : (/exceeded|too large|maximum/i.test(m) ? T2("الصورة أكبر من المسموح", "The image is too large") : errText(e));
   } finally {
     busy(btn, false);
     if (input) input.value = "";
@@ -2864,34 +3055,33 @@ App.loadSupport = async function(){
   S.supportState = st;
   const active = !!st.active;
   $("#spPill").innerHTML = active
-    ? `<span class="pill p-green"><i></i>${T2("مفتوح","Open")}</span>`
-    : `<span class="pill p-grey"><i></i>${T2("مقفول","Off")}</span>`;
+    ? `<span class="pill p-green"><i></i>${T2("مفتوح", "Open")}</span>`
+    : `<span class="pill p-grey"><i></i>${T2("مقفول", "Off")}</span>`;
 
   body.innerHTML = `
-    <p class="sup-note">${T2("لما تفتح الزرار ده، بيقدر مشغّل النظام يشوف بيانات أكاديميتك — الطلاب والمجموعات — لمدة ٢٤ ساعة، وبعدها بيقفل لوحده. هو مش بيقدر يعدّل ولا يمسح أي حاجة، ومش بيشوف أي أكاديمية تانية، وتقدر تلغي الصلاحية في أي لحظة.",
-      "Turning this on lets the system operator see your academy's data — students and groups — for 24 hours, after which it closes by itself. They cannot edit or delete anything, they see no other academy, and you can turn it off at any moment.")}</p>
+    <p class="sup-note">${T2("لما تفتح الزرار ده، بيقدر مشغّل النظام يشوف بيانات أكاديميتك — ال{students} وال{groups} — لمدة ٢٤ ساعة، وبعدها بيقفل لوحده. هو مش بيقدر يعدّل ولا يمسح أي حاجة، ومش بيشوف أي أكاديمية تانية، وتقدر تلغي الصلاحية في أي لحظة.", "Turning this on lets the system operator see your academy's data — {students} and {groups} — for 24 hours, after which it closes by itself. They cannot edit or delete anything, they see no other academy, and you can turn it off at any moment.")}</p>
     ${active ? `
       <div class="sup-live">
-        <div class="sup-live-t">${T2("الصلاحية مفتوحة الآن","Access is open right now")}</div>
-        <div class="sup-live-s">${T2("متبقي","Time left")}: <b id="spLeft">${fmtLeft(st.seconds_left)}</b> · ${T2("تنتهي","ends")} ${fmtClock(st.expires_at)}</div>
+        <div class="sup-live-t">${T2("الصلاحية مفتوحة الآن", "Access is open right now")}</div>
+        <div class="sup-live-s">${T2("متبقي", "Time left")}: <b id="spLeft">${fmtLeft(st.seconds_left)}</b> · ${T2("تنتهي", "ends")} ${fmtClock(st.expires_at)}</div>
       </div>
-      <button class="btn btn-g" onclick="App.supportSet(false)">${T2("اقفل الصلاحية الآن","Turn it off now")}</button>`
-    : `<button class="btn btn-p" onclick="App.supportSet(true)">${T2("اسمح لمدة ٢٤ ساعة","Allow for 24 hours")}</button>`}`;
+      <button class="btn btn-g" onclick="App.supportSet(false)">${T2("اقفل الصلاحية الآن", "Turn it off now")}</button>`
+    : `<button class="btn btn-p" onclick="App.supportSet(true)">${T2("اسمح لمدة ٢٤ ساعة", "Allow for 24 hours")}</button>`}`;
 
   const au = $("#spAudit");
   if (!au) return;
-  const label = a => a === "view" ? T2("فتح عرض الدعم","Opened the support view")
-    : a === "grant" ? T2("فعّل الصلاحية","Turned access on")
-    : a === "revoke" ? T2("ألغى الصلاحية","Turned access off") : a;
+  const label = a => a === "view" ? T2("فتح عرض الدعم", "Opened the support view")
+    : a === "grant" ? T2("فعّل الصلاحية", "Turned access on")
+    : a === "revoke" ? T2("ألغى الصلاحية", "Turned access off") : a;
   au.innerHTML = rows.length
     ? `<div class="tbl-wrap"><table><thead><tr>
-        <th>${T2("الحدث","Event")}</th><th>${T2("بواسطة","By")}</th><th>${T2("الوقت","When")}</th></tr></thead><tbody>
+        <th>${T2("الحدث", "Event")}</th><th>${T2("بواسطة", "By")}</th><th>${T2("الوقت", "When")}</th></tr></thead><tbody>
         ${rows.map(r => `<tr>
           <td><span class="pill ${r.action === "view" ? "p-blue" : (r.action === "grant" ? "p-green" : "p-grey")}"><i></i>${esc(label(r.action))}</span></td>
           <td>${esc(r.actor_name || "—")}</td>
           <td class="t-sub" style="white-space:nowrap">${esc(new Date(r.created_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
         </tr>`).join("")}</tbody></table></div>`
-    : `<div class="card-b"><div class="hint">${T2("لا يوجد أي دخول على بيانات أكاديميتك حتى الآن.","Nobody has opened your academy's data so far.")}</div></div>`;
+    : `<div class="card-b"><div class="hint">${T2("لا يوجد أي دخول على بيانات أكاديميتك حتى الآن.", "Nobody has opened your academy's data so far.")}</div></div>`;
 
   if (S.spTimer){ clearInterval(S.spTimer); S.spTimer = null; }
   if (active){
@@ -2910,8 +3100,8 @@ App.supportSet = async function(on){
   S.busy = true;
   try {
     await DB.supportSet(on);
-    toast(on ? T2("الصلاحية مفتوحة لمدة ٢٤ ساعة","Access is open for 24 hours")
-             : T2("تم إلغاء صلاحية الدعم","Support access is off"));
+    toast(on ? T2("الصلاحية مفتوحة لمدة ٢٤ ساعة", "Access is open for 24 hours")
+             : T2("تم إلغاء صلاحية الدعم", "Support access is off"));
   } catch (e){
     toast(errText(e), "err");
   }
@@ -2939,16 +3129,16 @@ R.support = function(){
   const host = () => $("#s-support");
   if (!host()) return;
   if (!S.profile || !S.profile.is_operator){
-    host().innerHTML = `<div class="sec-head"><div><div class="sec-title">${T2("عرض الدعم","Support view")}</div></div></div>
-      ${soonCard(T2("هذه الشاشة للمشغّل فقط","Operator only"),
-        T2("حسابك ليس حساب مشغّل.","Your account is not an operator account."))}`;
+    host().innerHTML = `<div class="sec-head"><div><div class="sec-title">${T2("عرض الدعم", "Support view")}</div></div></div>
+      ${soonCard(T2("هذه الشاشة للمشغّل فقط", "Operator only"),
+        T2("حسابك ليس حساب مشغّل.", "Your account is not an operator account."))}`;
     return;
   }
   const d = S.support;
   if (!d){
-    host().innerHTML = `<div class="sec-head"><div><div class="sec-title">${T2("عرض الدعم","Support view")}</div></div></div>
-      ${soonCard(T2("اختر أكاديمية من لوحة المشغّل","Pick an academy from the operator dashboard"),
-        T2("الدعم يفتح فقط الأكاديميات التي سمحت بالوصول، ولمدة محدودة.","Support can only open academies that have allowed access, and only for a limited time."))}`;
+    host().innerHTML = `<div class="sec-head"><div><div class="sec-title">${T2("عرض الدعم", "Support view")}</div></div></div>
+      ${soonCard(T2("اختر أكاديمية من لوحة المشغّل", "Pick an academy from the operator dashboard"),
+        T2("الدعم يفتح فقط الأكاديميات التي سمحت بالوصول، ولمدة محدودة.", "Support can only open academies that have allowed access, and only for a limited time."))}`;
     return;
   }
   const nm = I18n.lang === "ar" ? (d.academy.name_ar || d.academy.name_en) : (d.academy.name_en || d.academy.name_ar);
@@ -2959,44 +3149,43 @@ R.support = function(){
   const students = d.students || [], groups = d.groups || [];
   host().innerHTML = `
     <div class="sup-banner">
-      <div class="sup-banner-t">${IC.alert}${T2("عرض دعم — للقراءة فقط","Support view — read only")}</div>
-      <div class="sup-banner-s">${T2("بموافقة","With the permission of")} <b>${esc(nm)}</b>. ${T2("الصلاحية تنتهي بعد","Access ends in")} <b id="spvLeft">${fmtLeft(d.seconds_left)}</b> (${fmtClock(d.expires_at)}). ${T2("لا يمكن التعديل أو الحذف من هنا.","Nothing can be edited or deleted from here.")}</div>
-      <button class="btn btn-g" onclick="App.go('operator')">${T2("رجوع للوحة المشغّل","Back to the dashboard")}</button>
+      <div class="sup-banner-t">${IC.alert}${T2("عرض دعم — للقراءة فقط", "Support view — read only")}</div>
+      <div class="sup-banner-s">${T2("بموافقة", "With the permission of")} <b>${esc(nm)}</b>. ${T2("الصلاحية تنتهي بعد", "Access ends in")} <b id="spvLeft">${fmtLeft(d.seconds_left)}</b> (${fmtClock(d.expires_at)}). ${T2("لا يمكن التعديل أو الحذف من هنا.", "Nothing can be edited or deleted from here.")}</div>
+      <button class="btn btn-g" onclick="App.go('operator')">${T2("رجوع للوحة المشغّل", "Back to the dashboard")}</button>
     </div>
     <div class="kpis" style="margin-bottom:14px">
-      ${kpi(IC.students, T2("الطلاب","Students"), arNum(students.length), "", T2("في هذه الأكاديمية","in this academy"))}
-      ${kpi(IC.groups, T2("المجموعات","Groups"), arNum(groups.length), "", T2("مجموعة مسجلة","registered groups"))}
+      ${kpi(IC.students, T2("ال{students}", "{Students}"), arNum(students.length), "", T2("في هذه الأكاديمية", "in this academy"))}
+      ${kpi(IC.groups, T2("ال{groups}", "{Groups}"), arNum(groups.length), "", T2("{group} مسجلة", "registered {groups}"))}
     </div>
     <div class="card">
-      <div class="card-h"><div><div class="card-t">${T2("الطلاب","Students")}</div>
-        <div class="card-s">${T2("قراءة فقط — هذا ما تراه الأكاديمية نفسها","Read only — the same rows the academy sees")}</div></div></div>
+      <div class="card-h"><div><div class="card-t">${T2("ال{students}", "{Students}")}</div>
+        <div class="card-s">${T2("قراءة فقط — هذا ما تراه الأكاديمية نفسها", "Read only — the same rows the academy sees")}</div></div></div>
       ${students.length ? `<div class="tbl-wrap"><table><thead><tr>
-          <th>${T2("الطالب","Student")}</th><th class="hide-sm">${T2("المجموعة","Group")}</th>
-          <th class="hide-sm">${T2("الهاتف","Phone")}</th><th class="num">${T2("الاشتراك","Fee")}</th></tr></thead><tbody>
+          <th>${T2("ال{student}", "{Student}")}</th><th class="hide-sm">${T2("ال{group}", "{Group}")}</th>
+          <th class="hide-sm">${T2("الهاتف", "Phone")}</th><th class="num">${T2("الاشتراك", "Fee")}</th></tr></thead><tbody>
         ${students.map(s => `<tr>
           <td><div class="strong">${esc(I18n.lang === "ar" ? (s.name_ar || s.name_en) : (s.name_en || s.name_ar))}</div>
             <div class="t-sub">${esc(s.grade_ar || "")}</div></td>
           <td class="hide-sm">${esc(grpName(s.group_id))}</td>
           <td class="hide-sm" dir="ltr">${esc(s.phone || "—")}</td>
-          <td class="num">${s.fee ? arNum(s.fee) + " " + T2("ج.م","EGP") : "—"}</td>
+          <td class="num">${s.fee ? arNum(s.fee) + " " + T2("ج.م", "EGP") : "—"}</td>
         </tr>`).join("")}</tbody></table></div>`
-      : `<div class="card-b"><div class="hint">${T2("لا يوجد طلاب مسجلون في هذه الأكاديمية بعد.","This academy has no students yet.")}</div></div>`}
+      : `<div class="card-b"><div class="hint">${T2("لا يوجد {students} مسجلون في هذه الأكاديمية بعد.", "This academy has no {students} yet.")}</div></div>`}
     </div>
     <div class="card" style="margin-top:14px">
-      <div class="card-h"><div><div class="card-t">${T2("المجموعات","Groups")}</div></div></div>
+      <div class="card-h"><div><div class="card-t">${T2("ال{groups}", "{Groups}")}</div></div></div>
       ${groups.length ? `<div class="tbl-wrap"><table><thead><tr>
-          <th>${T2("المجموعة","Group")}</th><th class="hide-sm">${T2("الكود","Code")}</th>
-          <th class="num">${T2("الاشتراك","Fee")}</th><th class="num hide-sm">${T2("السعة","Capacity")}</th></tr></thead><tbody>
+          <th>${T2("ال{group}", "{Group}")}</th><th class="hide-sm">${T2("الكود", "Code")}</th>
+          <th class="num">${T2("الاشتراك", "Fee")}</th><th class="num hide-sm">${T2("السعة", "Capacity")}</th></tr></thead><tbody>
         ${groups.map(g => `<tr>
           <td class="strong">${esc(I18n.lang === "ar" ? (g.name_ar || g.name_en) : (g.name_en || g.name_ar))}</td>
           <td class="hide-sm" dir="ltr">${esc(g.code || "—")}</td>
-          <td class="num">${g.fee ? arNum(g.fee) + " " + T2("ج.م","EGP") : "—"}</td>
+          <td class="num">${g.fee ? arNum(g.fee) + " " + T2("ج.م", "EGP") : "—"}</td>
           <td class="num hide-sm">${g.capacity ? arNum(g.capacity) : "—"}</td>
         </tr>`).join("")}</tbody></table></div>`
-      : `<div class="card-b"><div class="hint">${T2("لا توجد مجموعات بعد.","No groups yet.")}</div></div>`}
+      : `<div class="card-b"><div class="hint">${T2("لا توجد {groups} بعد.", "No {groups} yet.")}</div></div>`}
     </div>
-    <div class="hint" style="margin-top:10px">${T2("هذه الزيارة مسجلة في سجل الأكاديمية. لو ألغت الصلاحية الآن، تتقفل الشاشة فوراً ولا يمكن فتحها مرة أخرى.",
-      "This visit is recorded in the academy's log. If they turn access off now, this screen closes immediately and cannot be reopened.")}</div>`;
+    <div class="hint" style="margin-top:10px">${T2("هذه الزيارة مسجلة في سجل الأكاديمية. لو ألغت الصلاحية الآن، تتقفل الشاشة فوراً ولا يمكن فتحها مرة أخرى.", "This visit is recorded in the academy's log. If they turn access off now, this screen closes immediately and cannot be reopened.")}</div>`;
 
   if (S.spTimer){ clearInterval(S.spTimer); S.spTimer = null; }
   S.spTimer = setInterval(() => {
@@ -3017,19 +3206,18 @@ R.support = function(){
 R.operator = function(){
   if (!S.profile || !S.profile.is_operator){
     $("#s-operator").innerHTML = `
-      <div class="sec-head"><div><div class="sec-title">${T2("لوحة المشغّل","Operator")}</div></div></div>
-      ${soonCard(T2("هذه اللوحة للمشغّل فقط","Operator only"),
-        T2("حسابك ليس حساب مشغّل، لذلك لا تظهر هذه اللوحة.","Your account is not an operator account, so this dashboard is not available."))}`;
+      <div class="sec-head"><div><div class="sec-title">${T2("لوحة المشغّل", "Operator")}</div></div></div>
+      ${soonCard(T2("هذه اللوحة للمشغّل فقط", "Operator only"),
+        T2("حسابك ليس حساب مشغّل، لذلك لا تظهر هذه اللوحة.", "Your account is not an operator account, so this dashboard is not available."))}`;
     return;
   }
   $("#s-operator").innerHTML = `
     <div class="sec-head">
-      <div><div class="sec-title">${T2("لوحة المشغّل","Operator")}</div>
-        <div class="sec-sub">${T2("كل الأكاديميات تحت إدارتك — بياناتها المجمّعة فقط، دون الدخول إلى طلابها أو مدفوعاتها",
-                                 "Every academy you manage — aggregate figures only, never their students or payments")}</div></div>
-      <div class="sec-actions"><button class="btn btn-p" onclick="UI.newAcademy()">${IC.plus}${T2("أكاديمية جديدة","New academy")}</button></div>
+      <div><div class="sec-title">${T2("لوحة المشغّل", "Operator")}</div>
+        <div class="sec-sub">${T2("كل الأكاديميات تحت إدارتك — بياناتها المجمّعة فقط، دون الدخول إلى {students}ها أو مدفوعاتها", "Every academy you manage — aggregate figures only, never their {students} or payments")}</div></div>
+      <div class="sec-actions"><button class="btn btn-p" onclick="UI.newAcademy()">${IC.plus}${T2("أكاديمية جديدة", "New academy")}</button></div>
     </div>
-    <div id="opBody"><div class="card"><div class="card-b"><div class="hint">${T2("جارٍ التحميل…","Loading…")}</div></div></div></div>`;
+    <div id="opBody"><div class="card"><div class="card-b"><div class="hint">${T2("جارٍ التحميل…", "Loading…")}</div></div></div></div>`;
   App.loadOperator();
 };
 
@@ -3041,7 +3229,7 @@ App.loadOperator = async function(){
   S.opDeletions = del;
   if (!host()) return;
   if (err){
-    host().innerHTML = soonCard(T2("تعذر تحميل الأكاديميات","Could not load the academies"), err);
+    host().innerHTML = soonCard(T2("تعذر تحميل الأكاديميات", "Could not load the academies"), err);
     return;
   }
   S.opAcademies = rows;
@@ -3063,15 +3251,15 @@ App.loadOperator = async function(){
       <td><div class="who"><div class="ava ava-sm">${logoMarkup(r.id, esc(nm).slice(0,2))}</div>
         <div><div class="strong">${esc(nm)}</div><div class="t-sub" dir="ltr">${esc(r.slug)}</div></div></div></td>
       <td class="hide-sm"><div class="link-mini" dir="ltr">?a=${esc(r.slug)}</div>
-        <button class="linkish" onclick="App.copyText('${esc(link(r.slug))}')">${T2("نسخ الرابط","Copy link")}</button></td>
+        <button class="linkish" onclick="App.copyText('${esc(link(r.slug))}')">${T2("نسخ الرابط", "Copy link")}</button></td>
       <td class="num">${r.staff_count}</td>
       <td class="num">${r.student_count}</td>
-      <td><span class="pill ${r.support_active ? "p-green" : "p-grey"}"><i></i>${r.support_active ? T2("مفتوح","Open") : T2("مقفول","Off")}</span>
-        ${r.support_active ? `<button class="linkish" onclick="App.openSupport('${r.id}')">${T2("عرض","Open")}</button>` : ""}</td>
+      <td><span class="pill ${r.support_active ? "p-green" : "p-grey"}"><i></i>${r.support_active ? T2("مفتوح", "Open") : T2("مقفول", "Off")}</span>
+        ${r.support_active ? `<button class="linkish" onclick="App.openSupport('${r.id}')">${T2("عرض", "Open")}</button>` : ""}</td>
       <td class="hide-sm">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
       <td><div class="rowline" style="gap:8px;flex-wrap:nowrap">
-          <span class="pill ${fresh ? "p-grey" : "p-green"}"><i></i>${fresh ? T2("جديدة","New") : T2("نشطة","Active")}</span>
-          <button class="icon-sm danger" title="${T2("حذف الأكاديمية","Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
+          <span class="pill ${fresh ? "p-grey" : "p-green"}"><i></i>${fresh ? T2("جديدة", "New") : T2("نشطة", "Active")}</span>
+          <button class="icon-sm danger" title="${T2("حذف الأكاديمية", "Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
         </div>
         <div class="t-sub" style="margin-top:3px">${esc(typeLabel(r.type))}</div></td>
     </tr>`;
@@ -3079,31 +3267,30 @@ App.loadOperator = async function(){
 
   host().innerHTML = `
     <div class="kpis" style="margin-bottom:14px">
-      ${kpi(IC.groups, T2("الأكاديميات","Academies"), rows.length, "", T2("تحت إدارتك","under your management"))}
-      ${kpi(IC.students, T2("إجمالي الطلاب","Students in total"), totalStudents, "", T2("في كل الأكاديميات","across all academies"))}
-      ${kpi(IC.users, T2("إجمالي الحسابات","Accounts in total"), totalStaff, "", T2("مديرون وموظفون","admins and staff"))}
+      ${kpi(IC.groups, T2("الأكاديميات", "Academies"), rows.length, "", T2("تحت إدارتك", "under your management"))}
+      ${kpi(IC.students, T2("إجمالي ال{students}", "{Students} in total"), totalStudents, "", T2("في كل الأكاديميات", "across all academies"))}
+      ${kpi(IC.users, T2("إجمالي الحسابات", "Accounts in total"), totalStaff, "", T2("مديرون وموظفون", "admins and staff"))}
     </div>
     <div class="card">
-      <div class="card-h"><div><div class="card-t">${T2("الأكاديميات","Academies")}</div>
-        <div class="card-s">${T2("أرسل رابط كل أكاديمية لصاحبها — يفتح صفحة دخول أكاديميته وحدها","Send each academy's link to its owner — it opens that academy's sign-in page only")}</div></div></div>
+      <div class="card-h"><div><div class="card-t">${T2("الأكاديميات", "Academies")}</div>
+        <div class="card-s">${T2("أرسل رابط كل أكاديمية لصاحبها — يفتح صفحة دخول أكاديميته وحدها", "Send each academy's link to its owner — it opens that academy's sign-in page only")}</div></div></div>
       ${rows.length ? `<div class="tbl-wrap"><table>
-        <thead><tr><th>${T2("الأكاديمية","Academy")}</th><th class="hide-sm">${T2("الرابط","Link")}</th>
-          <th class="num">${T2("الحسابات","Staff")}</th><th class="num">${T2("الطلاب","Students")}</th>
-          <th>${T2("الدعم","Support")}</th>
-          <th class="hide-sm">${T2("تاريخ الإنشاء","Created")}</th><th>${T2("الحالة","Status")}</th></tr></thead>
+        <thead><tr><th>${T2("الأكاديمية", "Academy")}</th><th class="hide-sm">${T2("الرابط", "Link")}</th>
+          <th class="num">${T2("الحسابات", "Staff")}</th><th class="num">${T2("ال{students}", "{Students}")}</th>
+          <th>${T2("الدعم", "Support")}</th>
+          <th class="hide-sm">${T2("تاريخ الإنشاء", "Created")}</th><th>${T2("الحالة", "Status")}</th></tr></thead>
         <tbody>${tableRows}</tbody></table></div>`
-      : `<div class="card-b">${emptyState(T2("لا توجد أكاديميات بعد","No academies yet"),
-          T2("أنشئ أول أكاديمية لعميل، وحدد له اسم المستخدم وكلمة المرور، ثم أرسل له الرابط.",
-             "Create the first academy for a client, set their username and password, then send them the link."),
-          T2("أكاديمية جديدة","New academy"), "UI.newAcademy()", IC.groups)}</div>`}
+      : `<div class="card-b">${emptyState(T2("لا توجد أكاديميات بعد", "No academies yet"),
+          T2("أنشئ أول أكاديمية لعميل، وحدد له اسم المستخدم وكلمة المرور، ثم أرسل له الرابط.", "Create the first academy for a client, set their username and password, then send them the link."),
+          T2("أكاديمية جديدة", "New academy"), "UI.newAcademy()", IC.groups)}</div>`}
     </div>
     ${(S.opDeletions && S.opDeletions.length) ? `
     <div class="card" style="margin-top:14px">
-      <div class="card-h"><div><div class="card-t">${T2("أكاديميات تم حذفها","Deleted academies")}</div>
-        <div class="card-s">${T2("سجل بالحذف — البيانات اتمسحت نهائياً، والسجل ده بيفضل","A record of deletions — the data is gone for good, this log stays")}</div></div></div>
+      <div class="card-h"><div><div class="card-t">${T2("أكاديميات تم حذفها", "Deleted academies")}</div>
+        <div class="card-s">${T2("سجل بالحذف — البيانات اتمسحت نهائياً، والسجل ده بيفضل", "A record of deletions — the data is gone for good, this log stays")}</div></div></div>
       <div class="tbl-wrap"><table><thead><tr>
-        <th>${T2("الأكاديمية","Academy")}</th><th class="num">${T2("الحسابات","Accounts")}</th>
-        <th class="num">${T2("الطلاب","Students")}</th><th>${T2("بواسطة","By")}</th><th>${T2("الوقت","When")}</th></tr></thead><tbody>
+        <th>${T2("الأكاديمية", "Academy")}</th><th class="num">${T2("الحسابات", "Accounts")}</th>
+        <th class="num">${T2("ال{students}", "{Students}")}</th><th>${T2("بواسطة", "By")}</th><th>${T2("الوقت", "When")}</th></tr></thead><tbody>
         ${S.opDeletions.map(d => `<tr>
           <td><div class="strong">${esc(I18n.lang === "ar" ? (d.name_ar || d.name_en || d.slug) : (d.name_en || d.name_ar || d.slug))}</div>
             <div class="t-sub" dir="ltr">${esc(d.slug)}</div></td>
@@ -3112,12 +3299,11 @@ App.loadOperator = async function(){
           <td class="t-sub" style="white-space:nowrap">${esc(new Date(d.created_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
         </tr>`).join("")}</tbody></table></div>
     </div>` : ""}
-    <div class="hint" style="margin-top:10px">${T2("لا ترى هنا طلاب أي أكاديمية ولا مدفوعاتها — الأرقام مجمّعة فقط. عمود «الدعم» يوضّح الأكاديميات التي سمحت لك بالاطلاع، ولمدة محدودة، ولو فتحت واحدة بيظهر لك تنبيه أنها قراءة فقط.",
-      "You cannot see any academy's students or payments here — these are counts only. The Support column shows which academies have allowed you a look, for a limited time; opening one shows a read-only notice.")}</div>`;
+    <div class="hint" style="margin-top:10px">${T2("لا ترى هنا {students} أي أكاديمية ولا مدفوعاتها — الأرقام مجمّعة فقط. عمود «الدعم» يوضّح الأكاديميات التي سمحت لك بالاطلاع، ولمدة محدودة، ولو فتحت واحدة بيظهر لك تنبيه أنها قراءة فقط.", "You cannot see any academy's {students} or payments here — these are counts only. The Support column shows which academies have allowed you a look, for a limited time; opening one shows a read-only notice.")}</div>`;
 };
 
 App.copyText = function(text){
-  const done = () => toast(T2("تم النسخ","Copied"));
+  const done = () => toast(T2("تم النسخ", "Copied"));
   try {
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
@@ -3140,7 +3326,7 @@ App.academyLink = function(){
 
 App.copyAcademyLink = function(){
   const link = App.academyLink();
-  const done = () => toast(T2("تم نسخ الرابط","Link copied"));
+  const done = () => toast(T2("تم نسخ الرابط", "Link copied"));
   try {
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopy(link, done));
@@ -3160,36 +3346,36 @@ function fallbackCopy(txt, done){
 UI.studentModal = function(id){
   if (!can("students.add")) return;
   const s = id ? S.students.find(x => x.id === id) : null;
-  const gOpts = [`<option value="">${T2("بدون مجموعة","No group")}</option>`]
+  const gOpts = [`<option value="">${T2("بدون {group}", "No {group}")}</option>`]
     .concat(S.groups.map(g => `<option value="${g.id}" ${s && s.group_id===g.id?"selected":""}>${esc(groupName(g))}</option>`)).join("");
   UI.openModal(`
     <div class="modal-h">
-      <div class="modal-t">${s ? T2("تعديل طالب","Edit student") : T2("إضافة طالب","Add student")}</div>
-      <div class="modal-s">${T2("يُحفظ في قاعدة البيانات ويظهر على كل الأجهزة","Saved to the database and shown on every device")}</div>
+      <div class="modal-t">${s ? T2("تعديل {student}", "Edit {student}") : T2("إضافة {student}", "Add {student}")}</div>
+      <div class="modal-s">${T2("يُحفظ في قاعدة البيانات ويظهر على كل الأجهزة", "Saved to the database and shown on every device")}</div>
     </div>
     <div class="modal-b">
-      <div class="field"><label>${T2("الاسم بالعربية","Name in Arabic")}</label><input class="inp" id="stNameAr" value="${esc(s?s.name_ar:"")}"></div>
-      <div class="field"><label>${T2("الاسم بالإنجليزية (اختياري)","Name in English (optional)")}</label><input class="inp" id="stNameEn" dir="ltr" value="${esc(s?(s.name_en||""):"")}"></div>
+      <div class="field"><label>${T2("الاسم بالعربية", "Name in Arabic")}</label><input class="inp" id="stNameAr" value="${esc(s?s.name_ar:"")}"></div>
+      <div class="field"><label>${T2("الاسم بالإنجليزية (اختياري)", "Name in English (optional)")}</label><input class="inp" id="stNameEn" dir="ltr" value="${esc(s?(s.name_en||""):"")}"></div>
       <div class="row-2">
-        <div class="field"><label>${T2("ولي الأمر","Parent")}</label><input class="inp" id="stParent" value="${esc(s?(s.parent_ar||""):"")}"></div>
-        <div class="field"><label>${T2("الهاتف","Phone")}</label><input class="inp" id="stPhone" dir="ltr" value="${esc(s?(s.phone||""):"")}"></div>
+        <div class="field"><label>${T2("ولي الأمر", "Parent")}</label><input class="inp" id="stParent" value="${esc(s?(s.parent_ar||""):"")}"></div>
+        <div class="field"><label>${T2("الهاتف", "Phone")}</label><input class="inp" id="stPhone" dir="ltr" value="${esc(s?(s.phone||""):"")}"></div>
       </div>
       <div class="row-2">
-        <div class="field"><label>${T2("المجموعة","Group")}</label><select class="inp" id="stGroup">${gOpts}</select></div>
-        <div class="field"><label>${T2("الاشتراك الشهري","Monthly fee")}</label><input class="inp num" id="stFee" type="number" min="0" value="${s?Number(s.fee||0):0}"></div>
+        <div class="field"><label>${T2("ال{group}", "{Group}")}</label><select class="inp" id="stGroup">${gOpts}</select></div>
+        <div class="field"><label>${T2("الاشتراك الشهري", "Monthly fee")}</label><input class="inp num" id="stFee" type="number" min="0" value="${s?Number(s.fee||0):0}"></div>
       </div>
       <div class="auth-err" id="stErr"></div>
     </div>
     <div class="modal-f">
-      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
-      <button class="btn btn-p" id="stSave" onclick="App.saveStudent('${s?s.id:""}')">${IC.check}${s ? T2("حفظ","Save") : T2("إضافة","Add")}</button>
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="stSave" onclick="App.saveStudent('${s?s.id:""}')">${IC.check}${s ? T2("حفظ", "Save") : T2("إضافة", "Add")}</button>
     </div>`);
 };
 
 App.saveStudent = async function(id){
   const btn = $("#stSave"), err = $("#stErr");
   const nameAr = ($("#stNameAr").value || "").trim();
-  if (!nameAr){ err.textContent = T2("أدخل اسم الطالب","Enter the student name"); return; }
+  if (!nameAr){ err.textContent = T2("أدخل اسم ال{student}", "Enter the {student} name"); return; }
   const payload = {
     name_ar: nameAr,
     name_en: ($("#stNameEn").value || "").trim() || nameAr,
@@ -3198,13 +3384,13 @@ App.saveStudent = async function(id){
     group_id: $("#stGroup").value || null,
     fee: Number($("#stFee").value || 0)
   };
-  busy(btn, true, T2("جارٍ الحفظ…","Saving…"));
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
   try {
     if (id) await DB.updateStudent(id, payload);
     else await DB.addStudent({ ...payload, joined_on: todayISO() });
     UI.closeModal();
     R.students(); R.dash();
-    toast(T2("تم الحفظ","Saved"));
+    toast(T2("تم الحفظ", "Saved"));
   } catch (e) {
     err.textContent = errText(e);
   } finally {
@@ -3216,11 +3402,11 @@ App.confirmDelete = async function(id){
   if (!can("students.add")) return;
   const s = S.students.find(x => x.id === id); if (!s) return;
   const nm = I18n.lang === "ar" ? s.name_ar : (s.name_en || s.name_ar);
-  if (!confirm(T2("حذف الطالب: ","Delete student: ") + nm + "؟")) return;
+  if (!confirm(T2("حذف ال{student}: ", "Delete {student}: ") + nm + "؟")) return;
   try {
     await DB.deleteStudent(id);
     R.students(); R.dash();
-    toast(T2("تم الحذف","Deleted"));
+    toast(T2("تم الحذف", "Deleted"));
   } catch (e) { toast(errText(e), "err"); }
 };
 
@@ -3229,21 +3415,21 @@ UI.staffModal = function(){
   const roles = Object.keys(ROLES).map(r => `<option value="${r}">${roleName(r)}</option>`).join("");
   UI.openModal(`
     <div class="modal-h">
-      <div class="modal-t">${T2("موظف جديد","New staff member")}</div>
-      <div class="modal-s">${T2("يدخل باسمه وكلمة مروره، ويرى ما تسمح به صلاحيته فقط","Signs in with their own username and password, and sees only what the role allows")}</div>
+      <div class="modal-t">${T2("موظف جديد", "New staff member")}</div>
+      <div class="modal-s">${T2("يدخل باسمه وكلمة مروره، ويرى ما تسمح به صلاحيته فقط", "Signs in with their own username and password, and sees only what the role allows")}</div>
     </div>
     <div class="modal-b">
-      <div class="field"><label>${T2("الاسم","Name")}</label><input class="inp" id="sfName" placeholder="${T2("أ. هدى عبد العال","Hoda Abdel Aal")}"></div>
+      <div class="field"><label>${T2("الاسم", "Name")}</label><input class="inp" id="sfName" placeholder="${T2("أ. هدى عبد العال", "Hoda Abdel Aal")}"></div>
       <div class="row-2">
-        <div class="field"><label>${T2("اسم المستخدم","Username")}</label><input class="inp" id="sfUser" dir="ltr" placeholder="hoda" spellcheck="false"></div>
-        <div class="field"><label>${T2("كلمة المرور","Password")}</label><input class="inp" id="sfPass" type="password" placeholder="${T2("٦ أحرف على الأقل","at least 6 characters")}"></div>
+        <div class="field"><label>${T2("اسم المستخدم", "Username")}</label><input class="inp" id="sfUser" dir="ltr" placeholder="hoda" spellcheck="false"></div>
+        <div class="field"><label>${T2("كلمة المرور", "Password")}</label><input class="inp" id="sfPass" type="password" placeholder="${T2("٦ أحرف على الأقل", "at least 6 characters")}"></div>
       </div>
-      <div class="field"><label>${T2("الدور","Role")}</label><select class="inp" id="sfRole">${roles}</select></div>
+      <div class="field"><label>${T2("الدور", "Role")}</label><select class="inp" id="sfRole">${roles}</select></div>
       <div class="auth-err" id="sfErr"></div>
     </div>
     <div class="modal-f">
-      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
-      <button class="btn btn-p" id="sfSave" onclick="App.saveStaff()">${IC.check}${T2("إنشاء الحساب","Create account")}</button>
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="sfSave" onclick="App.saveStaff()">${IC.check}${T2("إنشاء الحساب", "Create account")}</button>
     </div>`);
 };
 
@@ -3253,14 +3439,14 @@ App.saveStaff = async function(){
   const username = ($("#sfUser").value || "").trim().toLowerCase();
   const password = $("#sfPass").value || "";
   const role = $("#sfRole").value;
-  if (!/^[a-z0-9._-]{3,}$/.test(username)){ err.textContent = T2("اسم المستخدم: حروف إنجليزية وأرقام، ٣ أحرف على الأقل","Username: letters and digits, at least 3"); return; }
-  if (password.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل","Password must be at least 6 characters"); return; }
-  busy(btn, true, T2("جارٍ الإنشاء…","Creating…"));
+  if (!/^[a-z0-9._-]{3,}$/.test(username)){ err.textContent = T2("اسم المستخدم: حروف إنجليزية وأرقام، ٣ أحرف على الأقل", "Username: letters and digits, at least 3"); return; }
+  if (password.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل", "Password must be at least 6 characters"); return; }
+  busy(btn, true, T2("جارٍ الإنشاء…", "Creating…"));
   try {
     await DB.addStaff({ username, password, role, nameAr: name || username, nameEn: name || username });
     UI.closeModal();
     R.users(); R.dash();
-    toast(T2("تم إنشاء الحساب","Account created"));
+    toast(T2("تم إنشاء الحساب", "Account created"));
   } catch (e) {
     err.textContent = errText(e);
   } finally {
@@ -3274,37 +3460,37 @@ UI.newAcademy = function(){
   S.naType = "academy";
   UI.openModal(`
     <div class="modal-h">
-      <div class="modal-t">${T2("أكاديمية جديدة","New academy")}</div>
-      <div class="modal-s">${T2("تُنشأ أكاديمية مستقلة بحساب مدير واحد، وتظهر في لوحتك فوراً","Creates a separate academy with one admin account, and appears in your dashboard at once")}</div>
+      <div class="modal-t">${T2("أكاديمية جديدة", "New academy")}</div>
+      <div class="modal-s">${T2("تُنشأ أكاديمية مستقلة بحساب مدير واحد، وتظهر في لوحتك فوراً", "Creates a separate academy with one admin account, and appears in your dashboard at once")}</div>
     </div>
     <div class="modal-b">
-      <div class="field"><label>${T2("اسم الأكاديمية بالعربية","Academy name in Arabic")}</label><input class="inp" id="naAr" placeholder="أكاديمية النخبة"></div>
-      <div class="field"><label>${T2("الاسم بالإنجليزية","Name in English")}</label><input class="inp" id="naEn" dir="ltr" placeholder="Elite Academy" oninput="UI.suggestSlug2()"></div>
-      <div class="field"><label>${T2("الرابط المختصر","Short link")}</label>
+      <div class="field"><label>${T2("اسم الأكاديمية بالعربية", "Academy name in Arabic")}</label><input class="inp" id="naAr" placeholder="أكاديمية النخبة"></div>
+      <div class="field"><label>${T2("الاسم بالإنجليزية", "Name in English")}</label><input class="inp" id="naEn" dir="ltr" placeholder="Elite Academy" oninput="UI.suggestSlug2()"></div>
+      <div class="field"><label>${T2("الرابط المختصر", "Short link")}</label>
         <input class="inp" id="naSlug" dir="ltr" placeholder="elite-academy" oninput="UI.slug2Touched=true">
-        <div class="hint">${T2("يظهر في رابط الأكاديمية ولا يتغير بعد الإنشاء","Part of the academy link; it cannot change after creation")}</div></div>
-      <div class="field"><label>${T2("النوع","Type")}</label>
+        <div class="hint">${T2("يظهر في رابط الأكاديمية ولا يتغير بعد الإنشاء", "Part of the academy link; it cannot change after creation")}</div></div>
+      <div class="field"><label>${T2("النوع", "Type")}</label>
         <div class="type-grid type-grid-3">
           <button type="button" class="type-card on" data-ntype="academy" onclick="UI.pickNaType('academy')">
-            <div class="type-t">${T2("أكاديمية","Academy")}</div><div class="type-s">${T2("تعليمية","Teaching")}</div></button>
+            <div class="type-t">${T2("أكاديمية", "Academy")}</div><div class="type-s">${T2("تعليمية", "Teaching")}</div></button>
           <button type="button" class="type-card" data-ntype="edu" onclick="UI.pickNaType('edu')">
-            <div class="type-t">${T2("سنتر تعليمي","Centre")}</div><div class="type-s">${T2("مجموعات وحصص","Groups and lessons")}</div></button>
+            <div class="type-t">${T2("سنتر تعليمي", "Centre")}</div><div class="type-s">${T2("{groups} و{sessions}", "{Groups} and lessons")}</div></button>
           <button type="button" class="type-card" data-ntype="sport" onclick="UI.pickNaType('sport')">
-            <div class="type-t">${T2("أكاديمية رياضية","Sports")}</div><div class="type-s">${T2("فرق وتدريبات","Teams and training")}</div></button>
+            <div class="type-t">${T2("أكاديمية رياضية", "Sports")}</div><div class="type-s">${T2("فرق وتدريبات", "Teams and training")}</div></button>
         </div>
-        <div class="hint">${T2("يحدد المفردات في شاشات العميل ولا يتغيّر بعد الإنشاء","Sets the client's wording; it does not change after creation")}</div></div>
+        <div class="hint">${T2("يحدد المفردات في شاشات العميل ولا يتغيّر بعد الإنشاء", "Sets the client's wording; it does not change after creation")}</div></div>
       <div class="row-2">
-        <div class="field"><label>${T2("اسم مدير الأكاديمية","Client admin name")}</label><input class="inp" id="naFull" placeholder="أ. محمد سامي"></div>
-        <div class="field"><label>${T2("اسم المستخدم","Username")}</label><input class="inp" id="naUser" dir="ltr" placeholder="mohamed" spellcheck="false"></div>
+        <div class="field"><label>${T2("اسم مدير الأكاديمية", "Client admin name")}</label><input class="inp" id="naFull" placeholder="أ. محمد سامي"></div>
+        <div class="field"><label>${T2("اسم المستخدم", "Username")}</label><input class="inp" id="naUser" dir="ltr" placeholder="mohamed" spellcheck="false"></div>
       </div>
-      <div class="field"><label>${T2("كلمة المرور الأولية","Initial password")}</label>
-        <input class="inp" id="naPass" dir="ltr" placeholder="${T2("٦ أحرف على الأقل","at least 6 characters")}">
-        <div class="hint">${T2("سلّمها للعميل مع الرابط — ويقدر يغيّرها بنفسه من إعداداته","Give it to the client with the link — they can change it themselves from their settings")}</div></div>
+      <div class="field"><label>${T2("كلمة المرور الأولية", "Initial password")}</label>
+        <input class="inp" id="naPass" dir="ltr" placeholder="${T2("٦ أحرف على الأقل", "at least 6 characters")}">
+        <div class="hint">${T2("سلّمها للعميل مع الرابط — ويقدر يغيّرها بنفسه من إعداداته", "Give it to the client with the link — they can change it themselves from their settings")}</div></div>
       <div class="auth-err" id="naErr"></div>
     </div>
     <div class="modal-f">
-      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
-      <button class="btn btn-p" id="naSave" onclick="App.createAcademy()">${IC.check}${T2("إنشاء الأكاديمية","Create academy")}</button>
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="naSave" onclick="App.createAcademy()">${IC.check}${T2("إنشاء الأكاديمية", "Create academy")}</button>
     </div>`);
 };
 UI.pickNaType = function(t){
@@ -3328,28 +3514,27 @@ App.createAcademy = async function(){
   const fullAr = ($("#naFull").value || "").trim();
   const username = ($("#naUser").value || "").trim().toLowerCase();
   const password = $("#naPass").value || "";
-  if (!nameAr){ err.textContent = T2("أدخل اسم الأكاديمية","Enter the academy name"); return; }
-  if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)){ err.textContent = T2("الرابط المختصر: حروف إنجليزية وأرقام وشرطات، ٣ إلى ٤٠ حرفاً","Short link: lowercase letters, digits and dashes, 3–40 characters"); return; }
-  if (!/^[a-z0-9._-]{3,}$/.test(username)){ err.textContent = T2("اسم المستخدم: حروف إنجليزية وأرقام، ٣ أحرف على الأقل","Username: letters and digits, at least 3"); return; }
-  if (password.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل","Password must be at least 6 characters"); return; }
-  busy(btn, true, T2("جارٍ الإنشاء…","Creating…"));
+  if (!nameAr){ err.textContent = T2("أدخل اسم الأكاديمية", "Enter the academy name"); return; }
+  if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)){ err.textContent = T2("الرابط المختصر: حروف إنجليزية وأرقام وشرطات، ٣ إلى ٤٠ حرفاً", "Short link: lowercase letters, digits and dashes, 3–40 characters"); return; }
+  if (!/^[a-z0-9._-]{3,}$/.test(username)){ err.textContent = T2("اسم المستخدم: حروف إنجليزية وأرقام، ٣ أحرف على الأقل", "Username: letters and digits, at least 3"); return; }
+  if (password.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل", "Password must be at least 6 characters"); return; }
+  busy(btn, true, T2("جارٍ الإنشاء…", "Creating…"));
   try {
     const res = await DB.createAcademy({ nameAr, nameEn, slug, username, fullAr, fullEn: fullAr, password, type: S.naType });
     const l = App.linkFor(res.slug);
     UI.openModal(`
-      <div class="modal-h"><div class="modal-t">${T2("تم إنشاء الأكاديمية","Academy created")}</div>
+      <div class="modal-h"><div class="modal-t">${T2("تم إنشاء الأكاديمية", "Academy created")}</div>
         <div class="modal-s">${esc(nameAr)} · ${esc(slug)}</div></div>
       <div class="modal-b">
-        <div class="field"><label>${T2("رابط الأكاديمية","Academy link")}</label>
+        <div class="field"><label>${T2("رابط الأكاديمية", "Academy link")}</label>
           <div class="link-box" dir="ltr">${esc(l)}</div></div>
-        <div class="field"><label>${T2("بيانات الدخول للعميل","Client sign-in")}</label>
+        <div class="field"><label>${T2("بيانات الدخول للعميل", "Client sign-in")}</label>
           <div class="link-box" dir="ltr">${esc(username)} · ${esc(password)}</div></div>
-        <div class="hint">${T2("أرسل الرابط وبيانات الدخول للعميل. يقدر يغيّر كلمة المرور من إعداداته، ومدير الأكاديمية يقدر يعمل كلمة مرور جديدة لأي موظف عنده.",
-          "Send the link and credentials to the client. They can change their password in settings, and their admin can reset any staff password.")}</div>
+        <div class="hint">${T2("أرسل الرابط وبيانات الدخول للعميل. يقدر يغيّر كلمة المرور من إعداداته، ومدير الأكاديمية يقدر يعمل كلمة مرور جديدة لأي موظف عنده.", "Send the link and credentials to the client. They can change their password in settings, and their admin can reset any staff password.")}</div>
       </div>
       <div class="modal-f">
-        <button class="btn btn-g" onclick="UI.closeModal();App.loadOperator()">${T2("إغلاق","Close")}</button>
-        <button class="btn btn-p" onclick="App.copyText('${esc(l)}')">${T2("نسخ الرابط","Copy link")}</button>
+        <button class="btn btn-g" onclick="UI.closeModal();App.loadOperator()">${T2("إغلاق", "Close")}</button>
+        <button class="btn btn-p" onclick="App.copyText('${esc(l)}')">${T2("نسخ الرابط", "Copy link")}</button>
       </div>`);
     App.loadOperator();
   } catch (e) {
@@ -3371,21 +3556,20 @@ UI.staffPassModal = function(id, name){
   if (!can("users.manage")) return;
   UI.openModal(`
     <div class="modal-h">
-      <div class="modal-t">${T2("كلمة مرور جديدة","New password")}</div>
+      <div class="modal-t">${T2("كلمة مرور جديدة", "New password")}</div>
       <div class="modal-s">${esc(name || "")}</div>
     </div>
     <div class="modal-b">
-      <div class="field"><label>${T2("كلمة المرور الجديدة","New password")}</label>
+      <div class="field"><label>${T2("كلمة المرور الجديدة", "New password")}</label>
         <input class="inp" id="spPass" type="password" dir="ltr" autocomplete="new-password"></div>
-      <div class="field"><label>${T2("تأكيد كلمة المرور","Confirm the new password")}</label>
+      <div class="field"><label>${T2("تأكيد كلمة المرور", "Confirm the new password")}</label>
         <input class="inp" id="spPass2" type="password" dir="ltr" autocomplete="new-password"></div>
-      <div class="hint">${T2("سلّمها للموظف بنفسك. الجلسة المفتوحة عنده تفضل شغالة لحد ما تنتهي وحدها (حوالي ساعة)، وبعدها يدخل بالجديدة.",
-        "Hand it to the staff member yourself. Any session already open on their device keeps working until it expires (about an hour), then they sign in with the new one.")}</div>
+      <div class="hint">${T2("سلّمها للموظف بنفسك. الجلسة المفتوحة عنده تفضل شغالة لحد ما تنتهي وحدها (حوالي ساعة)، وبعدها يدخل بالجديدة.", "Hand it to the staff member yourself. Any {session} already open on their device keeps working until it expires (about an hour), then they sign in with the new one.")}</div>
       <div class="auth-err" id="spPassErr"></div>
     </div>
     <div class="modal-f">
-      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
-      <button class="btn btn-p" id="spPassSave" onclick="App.resetStaffPassword('${id}')">${IC.check}${T2("حفظ","Save")}</button>
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="spPassSave" onclick="App.resetStaffPassword('${id}')">${IC.check}${T2("حفظ", "Save")}</button>
     </div>`);
 };
 
@@ -3393,13 +3577,13 @@ App.resetStaffPassword = async function(id){
   const err = $("#spPassErr"), btn = $("#spPassSave");
   const p1 = ($("#spPass").value || ""), p2 = ($("#spPass2").value || "");
   err.textContent = "";
-  if (p1.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل","Password must be at least 6 characters"); return; }
-  if (p1 !== p2){ err.textContent = T2("كلمتا المرور غير متطابقتين","The two passwords do not match"); return; }
-  busy(btn, true, T2("جارٍ الحفظ…","Saving…"));
+  if (p1.length < 6){ err.textContent = T2("كلمة المرور ٦ أحرف على الأقل", "Password must be at least 6 characters"); return; }
+  if (p1 !== p2){ err.textContent = T2("كلمتا المرور غير متطابقتين", "The two passwords do not match"); return; }
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
   try {
     await DB.adminSetStaffPassword(id, p1);
     UI.closeModal();
-    toast(T2("تم تغيير كلمة مرور الموظف","Staff password changed"));
+    toast(T2("تم تغيير كلمة مرور الموظف", "Staff password changed"));
   } catch (e){
     err.textContent = errText(e);
   } finally {
@@ -3412,25 +3596,25 @@ UI.deleteAcademy = function(id, slug, name, staffCount, studentCount){
   if (!(S.profile && S.profile.is_operator)) return;
   UI.openModal(`
     <div class="modal-h">
-      <div class="modal-t">${T2("حذف الأكاديمية","Delete the academy")}</div>
+      <div class="modal-t">${T2("حذف الأكاديمية", "Delete the academy")}</div>
       <div class="modal-s">${esc(name || slug)} · ${esc(slug)}</div>
     </div>
     <div class="modal-b">
       <div class="warn-box">
-        <div class="warn-t">${IC.alert}${T2("هذا الحذف نهائي","This cannot be undone")}</div>
+        <div class="warn-t">${IC.alert}${T2("هذا الحذف نهائي", "This cannot be undone")}</div>
         <ul class="warn-list">
-          <li>${T2("الأكاديمية نفسها وكل بياناتها:","The academy itself and all of its data:")} ${arNum(studentCount || 0)} ${T2("طالب","students")}, ${T2("وكل المجموعات والحضور والاشتراكات.","every group, attendance record and fee.")}</li>
-          <li>${arNum(staffCount || 0)} ${T2("حساب دخول — مدير وموظفون — هيتمسحوا ومش هيقدروا يدخلوا تاني.","sign-in accounts — admin and staff — are removed and can no longer sign in.")}</li>
-          <li>${T2("رابط الأكاديمية هيبقى مش شغال، والشعار هيتمسح.","The academy link stops working, and its logo is removed.")}</li>
+          <li>${T2("الأكاديمية نفسها وكل بياناتها:", "The academy itself and all of its data:")} ${arNum(studentCount || 0)} ${T2("{student}", "{students}")}, ${T2("وكل ال{groups} والحضور والاشتراكات.", "every {group}, attendance record and fee.")}</li>
+          <li>${arNum(staffCount || 0)} ${T2("حساب دخول — مدير وموظفون — هيتمسحوا ومش هيقدروا يدخلوا تاني.", "sign-in accounts — admin and staff — are removed and can no longer sign in.")}</li>
+          <li>${T2("رابط الأكاديمية هيبقى مش شغال، والشعار هيتمسح.", "The academy link stops working, and its logo is removed.")}</li>
         </ul>
       </div>
-      <div class="field"><label>${T2("للتأكيد، اكتب الاسم المختصر","To confirm, type the short name")} <b dir="ltr">${esc(slug)}</b></label>
+      <div class="field"><label>${T2("للتأكيد، اكتب الاسم المختصر", "To confirm, type the short name")} <b dir="ltr">${esc(slug)}</b></label>
         <input class="inp" id="delSlug" dir="ltr" placeholder="${esc(slug)}" autocomplete="off" spellcheck="false"></div>
       <div class="auth-err" id="delErr"></div>
     </div>
     <div class="modal-f">
-      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
-      <button class="btn btn-danger" id="delBtn" onclick="App.deleteAcademy('${id}','${esc(slug)}')">${IC.trash}${T2("حذف نهائي","Delete for good")}</button>
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-danger" id="delBtn" onclick="App.deleteAcademy('${id}','${esc(slug)}')">${IC.trash}${T2("حذف نهائي", "Delete for good")}</button>
     </div>`);
   setTimeout(() => { const el = $("#delSlug"); if (el) el.focus(); }, 50);
 };
@@ -3443,12 +3627,12 @@ App.deleteAcademy = async function(id, slug){
     err.textContent = T2("الاسم المختصر غير مطابق — اكتبه زي ما هو: " + slug, "That does not match — type it exactly: " + slug);
     return;
   }
-  busy(btn, true, T2("جارٍ الحذف…","Deleting…"));
+  busy(btn, true, T2("جارٍ الحذف…", "Deleting…"));
   try {
     await DB.deleteAcademy(id, slug);
     try { await sb.storage.from("academy-logos").remove([id + "/logo"]); } catch (e) {}
     UI.closeModal();
-    toast(T2("تم حذف الأكاديمية نهائياً","Academy deleted"));
+    toast(T2("تم حذف الأكاديمية نهائياً", "Academy deleted"));
     App.loadOperator();
   } catch (e){
     err.textContent = errText(e);
@@ -3473,22 +3657,22 @@ UI.attStudent = function(studentId){
   UI.openModal(`
     <div class="modal-h">
       <div class="modal-t">${esc(I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar))}</div>
-      <div class="modal-s">${T2("سجل الحضور","Attendance history")} · ${arNum(total)} ${T2("تسجيل","records")}</div>
+      <div class="modal-s">${T2("سجل الحضور", "Attendance history")} · ${arNum(total)} ${T2("تسجيل", "records")}</div>
     </div>
     <div class="modal-b">
       ${total ? `
       <div class="kpis" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px">
-        ${kpi(IC.check, T2("النسبة","Rate"), arNum(rate) + "%", "", T2("حاضر + متأخر","present + late"))}
-        ${kpi(IC.att, T2("حاضر","Present"), arNum(counts.p), "", T2("من","of") + " " + arNum(total))}
-        ${kpi(IC.alert, T2("غائب","Absent"), arNum(counts.a), "", T2("بعذر","excused") + ": " + arNum(counts.e))}
+        ${kpi(IC.check, T2("النسبة", "Rate"), arNum(rate) + "%", "", T2("حاضر + متأخر", "present + late"))}
+        ${kpi(IC.att, T2("حاضر", "Present"), arNum(counts.p), "", T2("من", "of") + " " + arNum(total))}
+        ${kpi(IC.alert, T2("غائب", "Absent"), arNum(counts.a), "", T2("بعذر", "excused") + ": " + arNum(counts.e))}
       </div>
-      <div class="tbl-wrap"><table><thead><tr><th>${T2("التاريخ","Date")}</th><th>${T2("الحالة","Status")}</th></tr></thead>
+      <div class="tbl-wrap"><table><thead><tr><th>${T2("التاريخ", "Date")}</th><th>${T2("الحالة", "Status")}</th></tr></thead>
         <tbody>${mine.slice(0, 40).map(m => `<tr><td class="num">${esc(when[m.session_id] || "—")}</td><td>${attPill(m.status)}</td></tr>`).join("")}</tbody>
       </table></div>
-      ${mine.length > 40 ? `<div class="hint" style="margin-top:8px">${T2("يتم عرض آخر ٤٠ تسجيلاً","Showing the latest 40 records")}</div>` : ""}`
-      : `<div class="hint">${T2("لا يوجد سجل حضور لهذا الطالب بعد.","No attendance recorded for this student yet.")}</div>`}
+      ${mine.length > 40 ? `<div class="hint" style="margin-top:8px">${T2("يتم عرض آخر ٤٠ تسجيلاً", "Showing the latest 40 records")}</div>` : ""}`
+      : `<div class="hint">${T2("لا يوجد سجل حضور لهذا ال{student} بعد.", "No attendance recorded for this {student} yet.")}</div>`}
     </div>
-    <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق","Close")}</button></div>`);
+    <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`);
 };
 
 /* =========================================================
@@ -3528,7 +3712,7 @@ const RPT = {
     const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
     const csv = "\uFEFF" + [head].concat(rows).map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
     this.download(new Blob([csv], { type: "text/csv;charset=utf-8;" }), this.fileBase(kind) + ".csv");
-    toast(T2("تم تصدير ملف CSV","CSV exported"));
+    toast(T2("تم تصدير ملف CSV", "CSV exported"));
   },
 
   exportXlsx(kind){
@@ -3541,39 +3725,39 @@ const RPT = {
     wb.Workbook = { Views: [{ RTL: I18n.lang === "ar" }] };
     XLSX.utils.book_append_sheet(wb, ws, c.sheetName ? c.sheetName() : kind);
     XLSX.writeFile(wb, this.fileBase(kind) + ".xlsx");
-    toast(T2("تم تصدير ملف Excel","Excel exported"));
+    toast(T2("تم تصدير ملف Excel", "Excel exported"));
   },
 
   exportMenu(kind){
     const c = this.cfg(kind);
     UI.openModal(`
-      <div class="modal-h"><div class="modal-t">${T2("تصدير","Export")}</div>
-        <div class="modal-s">${T2("ملف واحد بكل الأعمدة، جاهز لـ Excel","One file with every column, ready for Excel")}</div></div>
+      <div class="modal-h"><div class="modal-t">${T2("تصدير", "Export")}</div>
+        <div class="modal-s">${T2("ملف واحد بكل الأعمدة، جاهز لـ Excel", "One file with every column, ready for Excel")}</div></div>
       <div class="modal-b">
-        <button class="btn btn-p" style="justify-content:center" onclick="UI.closeModal();RPT.exportXlsx('${kind}')">${T2("تنزيل Excel (.xlsx)","Download Excel (.xlsx)")}</button>
-        <button class="btn btn-g" style="justify-content:center" onclick="UI.closeModal();RPT.exportCsv('${kind}')">${T2("تنزيل CSV (.csv)","Download CSV (.csv)")}</button>
-        <div class="hint">${T2("الملف يحتوي على","The file contains")} <b class="num">${c.rows().length}</b> ${T2("صفاً","rows")} · ${esc((S.academy && S.academy.slug) || "")}</div>
+        <button class="btn btn-p" style="justify-content:center" onclick="UI.closeModal();RPT.exportXlsx('${kind}')">${T2("تنزيل Excel (.xlsx)", "Download Excel (.xlsx)")}</button>
+        <button class="btn btn-g" style="justify-content:center" onclick="UI.closeModal();RPT.exportCsv('${kind}')">${T2("تنزيل CSV (.csv)", "Download CSV (.csv)")}</button>
+        <div class="hint">${T2("الملف يحتوي على", "The file contains")} <b class="num">${c.rows().length}</b> ${T2("صفاً", "rows")} · ${esc((S.academy && S.academy.slug) || "")}</div>
       </div>
-      <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق","Close")}</button></div>`);
+      <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`);
   },
 
   /* ---------- template ---------- */
   template(kind){
     const c = this.cfg(kind);
-    if (!c.importCfg){ toast(T2("لا يوجد استيراد لهذا القسم","This section has no import"), "err"); return; }
+    if (!c.importCfg){ toast(T2("لا يوجد استيراد لهذا القسم", "This section has no import"), "err"); return; }
     const head = c.importCfg.headers();
     if (window.XLSX){
       const ws = XLSX.utils.aoa_to_sheet([head]);
       ws["!cols"] = head.map(h => ({ wch: Math.max(14, String(h).length + 4) }));
       const wb = XLSX.utils.book_new();
       wb.Workbook = { Views: [{ RTL: I18n.lang === "ar" }] };
-      XLSX.utils.book_append_sheet(wb, ws, T2("قالب","Template"));
+      XLSX.utils.book_append_sheet(wb, ws, T2("قالب", "Template"));
       XLSX.writeFile(wb, "template-" + kind + "-" + ((S.academy && S.academy.slug) || "academy") + ".xlsx");
     } else {
       const csv = "\uFEFF" + head.map(h => '"' + h + '"').join(",") + "\r\n";
       this.download(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "template-" + kind + ".csv");
     }
-    toast(T2("تم تنزيل القالب","Template downloaded"));
+    toast(T2("تم تنزيل القالب", "Template downloaded"));
   },
 
   /* ---------- import ---------- */
@@ -3600,10 +3784,10 @@ const RPT = {
         const text = new TextDecoder("utf-8").decode(buf).replace(/^\uFEFF/, "");
         rows = this.parseCsv(text);
       }
-      if (!rows.length){ toast(T2("الملف فارغ أو غير مقروء","The file is empty or unreadable"), "err"); return; }
+      if (!rows.length){ toast(T2("الملف فارغ أو غير مقروء", "The file is empty or unreadable"), "err"); return; }
       this.preview(kind, rows);
     } catch (e) {
-      toast(T2("تعذر قراءة الملف — تأكد أنه Excel أو CSV","Could not read the file — make sure it is Excel or CSV"), "err");
+      toast(T2("تعذر قراءة الملف — تأكد أنه Excel أو CSV", "Could not read the file — make sure it is Excel or CSV"), "err");
     }
   },
 
@@ -3646,43 +3830,43 @@ const RPT = {
       <td>${esc(r.preview.name || "—")}</td>
       <td class="hide-sm">${esc(r.preview.group || "—")}</td>
       <td class="num">${esc(r.preview.fee == null ? "—" : r.preview.fee)}</td>
-      <td>${r.ok ? `<span class="pill p-green"><i></i>${T2("سيُضاف","will be added")}</span>`
+      <td>${r.ok ? `<span class="pill p-green"><i></i>${T2("سيُضاف", "will be added")}</span>`
                  : `<span class="pill p-red"><i></i>${esc(r.error)}</span>`}</td>
     </tr>`).join("");
 
     UI.openModal(`
-      <div class="modal-h"><div class="modal-t">${T2("مراجعة الاستيراد","Review the import")}</div>
-        <div class="modal-s">${T2("لن يُضاف أي صف قبل تأكيدك","Nothing is added before you confirm")}</div></div>
+      <div class="modal-h"><div class="modal-t">${T2("مراجعة الاستيراد", "Review the import")}</div>
+        <div class="modal-s">${T2("لن يُضاف أي صف قبل تأكيدك", "Nothing is added before you confirm")}</div></div>
       <div class="modal-b">
         <div class="imp-sum">
-          <div class="it"><div class="v" style="color:#136B48">${ok.length}</div><div class="k">${T2("جاهز للإضافة","ready")}</div></div>
-          <div class="it"><div class="v" style="color:#97352F">${bad.length}</div><div class="k">${T2("سيُتخطى","skipped")}</div></div>
-          <div class="it"><div class="v">${checked.length}</div><div class="k">${T2("إجمالي الصفوف","rows")}</div></div>
+          <div class="it"><div class="v" style="color:#136B48">${ok.length}</div><div class="k">${T2("جاهز للإضافة", "ready")}</div></div>
+          <div class="it"><div class="v" style="color:#97352F">${bad.length}</div><div class="k">${T2("سيُتخطى", "skipped")}</div></div>
+          <div class="it"><div class="v">${checked.length}</div><div class="k">${T2("إجمالي الصفوف", "rows")}</div></div>
         </div>
         <div class="tbl-wrap" style="max-height:320px;overflow:auto"><table>
-          <thead><tr><th class="num">#</th><th>${T2("الاسم","Name")}</th><th class="hide-sm">${T2("المجموعة","Group")}</th>
-            <th class="num">${T2("الاشتراك","Fee")}</th><th>${T2("الحالة","Status")}</th></tr></thead>
+          <thead><tr><th class="num">#</th><th>${T2("الاسم", "Name")}</th><th class="hide-sm">${T2("ال{group}", "{Group}")}</th>
+            <th class="num">${T2("الاشتراك", "Fee")}</th><th>${T2("الحالة", "Status")}</th></tr></thead>
           <tbody>${body}</tbody></table></div>
-        ${checked.length > 60 ? `<div class="hint">${T2("تظهر أول ٦٠ صفاً فقط","Only the first 60 rows are shown")}</div>` : ""}
+        ${checked.length > 60 ? `<div class="hint">${T2("تظهر أول ٦٠ صفاً فقط", "Only the first 60 rows are shown")}</div>` : ""}
         <div class="auth-err" id="impErr"></div>
       </div>
       <div class="modal-f">
-        <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
+        <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
         <button class="btn btn-p" id="impGo" ${ok.length ? "" : "disabled"} onclick='RPT.commit("${kind}", ${JSON.stringify(ok.map(r => r.data)).replace(/'/g, "&#39;")})'>
-          ${IC.check}${T2("إضافة","Add")} ${ok.length}</button>
+          ${IC.check}${T2("إضافة", "Add")} ${ok.length}</button>
       </div>`);
   },
 
   async commit(kind, rows){
     const c = this.cfg(kind), btn = $("#impGo"), err = $("#impErr");
-    busy(btn, true, T2("جارٍ الإضافة…","Adding…"));
+    busy(btn, true, T2("جارٍ الإضافة…", "Adding…"));
     try {
       await c.importCfg.insert(rows);
       UI.closeModal();
       App.go(kind);
-      toast(T2("تمت إضافة ","Added ") + rows.length + T2(" طالباً"," students"));
+      toast(T2("تمت إضافة ", "Added ") + rows.length + T2(" {student}اً", " {students}"));
     } catch (e) {
-      err.textContent = errText(e) + " — " + T2("لم يُضف أي صف","nothing was added");
+      err.textContent = errText(e) + " — " + T2("لم يُضف أي صف", "nothing was added");
     } finally {
       busy(btn, false);
     }
@@ -3691,18 +3875,18 @@ const RPT = {
 
 /* ---------- students ---------- */
 RPT.register("students", {
-  sheetName: () => T2("الطلاب","Students"),
-  headers: () => [T2("الاسم بالعربية","Name (Arabic)"), T2("الاسم بالإنجليزية","Name (English)"),
-                  T2("ولي الأمر","Parent"), T2("الهاتف","Phone"), T2("المجموعة","Group"),
-                  T2("الاشتراك الشهري","Monthly fee"), T2("تاريخ التسجيل","Joined")],
+  sheetName: () => T2("ال{students}", "{Students}"),
+  headers: () => [T2("الاسم بالعربية", "Name (Arabic)"), T2("الاسم بالإنجليزية", "Name (English)"),
+                  T2("ولي الأمر", "Parent"), T2("الهاتف", "Phone"), T2("ال{group}", "{Group}"),
+                  T2("الاشتراك الشهري", "Monthly fee"), T2("تاريخ التسجيل", "Joined")],
   rows: () => S.students.map(s => [
     s.name_ar || "", s.name_en || "", s.parent_ar || "", s.phone || "",
     groupName(groupById(s.group_id)), Number(s.fee || 0), s.joined_on || ""
   ]),
   importCfg: {
-    headers: () => [T2("الاسم بالعربية","Name (Arabic)"), T2("الاسم بالإنجليزية","Name (English)"),
-                    T2("ولي الأمر","Parent"), T2("الهاتف","Phone"), T2("المجموعة","Group"),
-                    T2("الاشتراك الشهري","Monthly fee"), T2("تاريخ التسجيل","Joined")],
+    headers: () => [T2("الاسم بالعربية", "Name (Arabic)"), T2("الاسم بالإنجليزية", "Name (English)"),
+                    T2("ولي الأمر", "Parent"), T2("الهاتف", "Phone"), T2("ال{group}", "{Group}"),
+                    T2("الاشتراك الشهري", "Monthly fee"), T2("تاريخ التسجيل", "Joined")],
     validate: (raw, ctx) => {
       const g = (keys) => {
         for (const k of keys){
@@ -3713,21 +3897,21 @@ RPT.register("students", {
         }
         return "";
       };
-      const nameAr = g([T2("الاسم بالعربية","Name (Arabic)"), "الاسم بالعربية", "الاسم", "name_ar", "name"]);
-      const nameEn = g([T2("الاسم بالإنجليزية","Name (English)"), "الاسم بالإنجليزية", "name_en"]);
-      const parent = g([T2("ولي الأمر","Parent"), "ولي الأمر", "parent"]);
-      const phone  = g([T2("الهاتف","Phone"), "الهاتف", "phone"]);
-      const grpName = g([T2("المجموعة","Group"), "المجموعة", "group"]);
-      const feeRaw = g([T2("الاشتراك الشهري","Monthly fee"), "الاشتراك الشهري", "الاشتراك", "fee"]);
-      const joined = g([T2("تاريخ التسجيل","Joined"), "تاريخ التسجيل", "joined"]);
+      const nameAr = g([T2("الاسم بالعربية", "Name (Arabic)"), "الاسم بالعربية", "الاسم", "name_ar", "name"]);
+      const nameEn = g([T2("الاسم بالإنجليزية", "Name (English)"), "الاسم بالإنجليزية", "name_en"]);
+      const parent = g([T2("ولي الأمر", "Parent"), "ولي الأمر", "parent"]);
+      const phone  = g([T2("الهاتف", "Phone"), "الهاتف", "phone"]);
+      const grpName = g([T2("ال{group}", "{Group}"), "ال{group}", "group"]);
+      const feeRaw = g([T2("الاشتراك الشهري", "Monthly fee"), "الاشتراك الشهري", "الاشتراك", "fee"]);
+      const joined = g([T2("تاريخ التسجيل", "Joined"), "تاريخ التسجيل", "joined"]);
       const preview = { name: nameAr || nameEn, group: grpName, fee: feeRaw };
       const fail = (msg) => ({ ok:false, error: msg, preview, data:null });
 
-      if (!nameAr && !nameEn) return fail(T2("الاسم مطلوب","Name is required"));
+      if (!nameAr && !nameEn) return fail(T2("الاسم مطلوب", "Name is required"));
       const phoneDigits = phone.replace(/\D/g, "");
       if (phoneDigits && S.students.some(s => (s.phone || "").replace(/\D/g,"") === phoneDigits))
-        return fail(T2("الهاتف مسجّل لطالب آخر","Phone already used"));
-      if (phoneDigits && ctx.seen.has(phoneDigits)) return fail(T2("الهاتف مكرر في الملف","Duplicate phone in the file"));
+        return fail(T2("الهاتف مسجّل ل{student} آخر", "Phone already used"));
+      if (phoneDigits && ctx.seen.has(phoneDigits)) return fail(T2("الهاتف مكرر في الملف", "Duplicate phone in the file"));
       let groupId = null;
       if (grpName){
         const target = grpName.trim().toLowerCase();
@@ -3735,11 +3919,11 @@ RPT.register("students", {
           String(x.name_ar || "").trim().toLowerCase() === target ||
           String(x.name_en || "").trim().toLowerCase() === target ||
           String(x.code || "").trim().toLowerCase() === target);
-        if (!match) return fail(T2("المجموعة غير موجودة","Group not found"));
+        if (!match) return fail(T2("ال{group} غير موجودة", "{Group} not found"));
         groupId = match.id;
       }
       const fee = feeRaw === "" ? 0 : Number(String(feeRaw).replace(/[^\d.]/g, ""));
-      if (isNaN(fee) || fee < 0) return fail(T2("الاشتراك غير صالح","Invalid fee"));
+      if (isNaN(fee) || fee < 0) return fail(T2("الاشتراك غير صالح", "Invalid fee"));
       let joinedOn = todayISO();
       if (joined){
         const d = new Date(joined);
@@ -3764,9 +3948,9 @@ RPT.register("students", {
 
 /* ---------- groups (export only for now) ---------- */
 RPT.register("groups", {
-  sheetName: () => T2("المجموعات","Groups"),
-  headers: () => [T2("المجموعة","Group"), T2("الكود","Code"), T2("المادة","Subject"), T2("المعلم","Teacher"),
-                  T2("الاشتراك","Fee"), T2("السعة","Capacity"), T2("عدد الطلاب","Students")],
+  sheetName: () => T2("ال{groups}", "{Groups}"),
+  headers: () => [T2("ال{group}", "{Group}"), T2("الكود", "Code"), T2("المادة", "Subject"), T2("ال{teacher}", "{Teacher}"),
+                  T2("الاشتراك", "Fee"), T2("السعة", "Capacity"), T2("عدد ال{students}", "{Students}")],
   rows: () => S.groups.map(g => [
     g.name_ar || "", g.code || "",
     (I18n.lang === "ar" ? (g.subject_ar || g.sport_ar) : (g.subject_en || g.subject_en || g.subject_ar)) || "",
@@ -3777,8 +3961,8 @@ RPT.register("groups", {
 
 /* ---------- attendance ---------- */
 RPT.register("att", {
-  sheetName: () => T2("الحضور","Attendance"),
-  headers: () => [T2("التاريخ","Date"), T2("المجموعة","Group"), T2("الطالب","Student"), T2("الحالة","Status")],
+  sheetName: () => T2("الحضور", "Attendance"),
+  headers: () => [T2("التاريخ", "Date"), T2("ال{group}", "{Group}"), T2("ال{student}", "{Student}"), T2("الحالة", "Status")],
   rows: () => {
     const h = (S.att && S.att.hist) || { sessions: [], marks: [] };
     const when = {};
@@ -3805,9 +3989,9 @@ function reportBar(kind){
   const canImport = kind === "students" && can("students.add");
   if (!canExport && !canImport) return "";
   return `<div class="rep-bar">
-    ${canExport ? `<button class="btn btn-g btn-sm" onclick="RPT.exportMenu('${kind}')">${T2("تصدير","Export")}</button>` : ""}
-    ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.pickFile('${kind}')">${T2("استيراد","Import")}</button>` : ""}
-    ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.template('${kind}')">${T2("قالب فارغ","Empty template")}</button>` : ""}
+    ${canExport ? `<button class="btn btn-g btn-sm" onclick="RPT.exportMenu('${kind}')">${T2("تصدير", "Export")}</button>` : ""}
+    ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.pickFile('${kind}')">${T2("استيراد", "Import")}</button>` : ""}
+    ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.template('${kind}')">${T2("قالب فارغ", "Empty template")}</button>` : ""}
   </div>`;
 }
 </script>
