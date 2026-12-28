@@ -770,6 +770,19 @@ html[data-theme="dark"] select.inp,
 html[data-theme="dark"] textarea.inp{background:#16241F;border-color:#2A3D35;color:#E9F2EE}
 html[data-theme="dark"] .inp::placeholder{color:#6F857E}
 html[data-theme="dark"] .inp:focus{background:#182822;border-color:#3FB79A}
+
+/* danger + warning (delete academy) */
+.btn-danger{background:#A93B3B;color:#fff;box-shadow:0 1px 2px rgba(90,20,20,.3)}
+.btn-danger:hover{background:#8F3030}
+html[data-theme="dark"] .btn-danger{background:#8F3030;color:#FFE9E9}
+html[data-theme="dark"] .btn-danger:hover{background:#A33A3A}
+.warn-box{background:var(--red-50);border:1px solid #F0D6D6;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.warn-t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:#97352F;margin-bottom:8px}
+.warn-t svg{width:17px;height:17px;flex:none}
+.warn-list{margin:0;padding-inline-start:18px;font-size:12.6px;line-height:1.95;color:#7E3B36}
+html[data-theme="dark"] .warn-box{background:#2A1616;border-color:#4A2626}
+html[data-theme="dark"] .warn-t{color:#E79A9A}
+html[data-theme="dark"] .warn-list{color:#D8AFAD}
 </style>
 </head>
 <body>
@@ -1356,7 +1369,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "1.6";
+const VERSION = "1.7";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1530,6 +1543,16 @@ const DB = {
     if (error) throw error;
     return data || null;
   },
+  async deleteAcademy(id, slug){
+    const { data, error } = await sb.rpc("operator_delete_academy", { p_academy: id, p_confirm_slug: slug });
+    if (error) throw error;
+    return data;
+  },
+  async operatorDeletions(){
+    const { data, error } = await sb.rpc("operator_deletions");
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
   async operatorAcademies(){
     const { data, error } = await sb.rpc("operator_academies");
     if (error) throw error;
@@ -1636,6 +1659,9 @@ function errText(e){
   if (/rate limit|too many/i.test(m)) return T2("محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى","Too many attempts — wait a moment and try again");
   if (/failed to fetch|networkerror|load failed/i.test(m)) return T2("تعذر الاتصال بالخادم — تحقق من الإنترنت","Cannot reach the server — check the internet");
   if (/row-level security|permission denied/i.test(m)) return T2("ليس لديك صلاحية لهذا الإجراء","You do not have permission for this action");
+  if (/confirmation does not match/i.test(m)) return T2("الاسم المختصر غير مطابق — اكتبه بالظبط زي ما هو","That does not match the short name — type it exactly");
+  if (/you cannot delete your own academy/i.test(m)) return T2("مش ممكن تمسح أكاديميتك انت","You cannot delete your own academy");
+  if (/academy not found/i.test(m)) return T2("الأكاديمية غير موجودة","That academy does not exist");
   if (/password too short/i.test(m)) return T2("كلمة المرور ٦ أحرف على الأقل","Password must be at least 6 characters");
   if (/not in your academy|that account is not in your academy/i.test(m)) return T2("هذا الحساب ليس في أكاديميتك","That account is not in your academy");
   if (/use your own password change/i.test(m)) return T2("غيّر كلمة مرورك من إعداداتك","Change your own password from your settings");
@@ -2024,8 +2050,8 @@ const App = {
     }
     if (error) throw error;
     if (!data){
-      throw new Error(T2("هذا الحساب غير مرتبط بأكاديمية. أكمل الإعداد أولاً.",
-                         "This account is not linked to an academy yet. Finish the setup first."));
+      throw new Error(T2("هذا الحساب مش تابع لأي أكاديمية. لو أكاديميتك اتقفلت أو اتمسحت، مش هتقدر تدخل — تواصل مع مشغّل النظام.",
+                         "This account is not linked to any academy. If your academy was closed or deleted you cannot sign in — contact the system operator."));
     }
     S.profile = data;
     S.students = []; S.groups = []; S.staff = [];
@@ -2077,7 +2103,7 @@ const App = {
     const orgAv = $("#orgAv");
     if (orgAv){
       const acId = (!opNoAc && S.profile) ? S.profile.academy_id : null;
-      const ini = opNoAc ? T2("مشغّل", "OP") : (I18n.lang === "ar" ? "ن" : "EA");
+      const ini = opNoAc ? T2("م", "OP") : (I18n.lang === "ar" ? "ن" : "EA");
       orgAv.innerHTML = logoMarkup(acId, ini);
     }
     const name = I18n.lang === "ar" ? (S.profile.name_ar || S.profile.username) : (S.profile.name_en || S.profile.name_ar || S.profile.username);
@@ -2511,6 +2537,10 @@ R.settings = function(){
         <div class="auth-err" id="pwErr"></div>
         <button class="btn btn-p" id="pwSave" onclick="App.changePassword()">${IC.check}${T2("حفظ كلمة المرور","Save the new password")}</button>
         <div class="hint" style="margin-top:10px">${hasAc
+          ? T2("لو أُغلقت أكاديميتك من مشغّل النظام، بيتوقف دخولك وتُحذف بياناتها نهائياً. نزّل نسخة من بياناتك من تصدير التقارير في أي وقت تحب.",
+               "If the system operator closes your academy, sign-in stops and its data is deleted. Export a copy of your data at any time from the reports export.")
+          : ""}</div>
+        <div class="hint" style="margin-top:6px">${hasAc
           ? T2("لا توجد استعادة بكلمة المرور عبر البريد — كل الحسابات على بريد داخلي. لو نسيت كلمة مرورك، مدير الأكاديمية يعمل لك واحدة جديدة من شاشة المستخدمين.",
                "There is no email password reset — every account uses an internal address. If you forget your password, your academy admin sets a new one from the users screen.")
           : T2("لو نسيت كلمة المرور الرئيسية، غيّرها من لوحة Supabase: Authentication ← Users ← حسابك ← Reset password.",
@@ -2784,9 +2814,10 @@ R.operator = function(){
 
 App.loadOperator = async function(){
   const host = () => $("#opBody");
-  let rows = [], err = null;
-  try { rows = await DB.operatorAcademies(); }
-  catch (e) { err = errText(e); }
+  let rows = [], err = null, del = [];
+  try { rows = await DB.operatorAcademies(); } catch (e) { err = errText(e); }
+  if (!err){ try { del = await DB.operatorDeletions(); } catch (e) { del = []; } }
+  S.opDeletions = del;
   if (!host()) return;
   if (err){
     host().innerHTML = soonCard(T2("تعذر تحميل الأكاديميات","Could not load the academies"), err);
@@ -2817,7 +2848,10 @@ App.loadOperator = async function(){
       <td><span class="pill ${r.support_active ? "p-green" : "p-grey"}"><i></i>${r.support_active ? T2("مفتوح","Open") : T2("مقفول","Off")}</span>
         ${r.support_active ? `<button class="linkish" onclick="App.openSupport('${r.id}')">${T2("عرض","Open")}</button>` : ""}</td>
       <td class="hide-sm">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
-      <td><span class="pill ${fresh ? "p-grey" : "p-green"}"><i></i>${fresh ? T2("جديدة","New") : T2("نشطة","Active")}</span>
+      <td><div class="rowline" style="gap:8px;flex-wrap:nowrap">
+          <span class="pill ${fresh ? "p-grey" : "p-green"}"><i></i>${fresh ? T2("جديدة","New") : T2("نشطة","Active")}</span>
+          <button class="icon-sm danger" title="${T2("حذف الأكاديمية","Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
+        </div>
         <div class="t-sub" style="margin-top:3px">${esc(typeLabel(r.type))}</div></td>
     </tr>`;
   }).join("");
@@ -2842,6 +2876,21 @@ App.loadOperator = async function(){
              "Create the first academy for a client, set their username and password, then send them the link."),
           T2("أكاديمية جديدة","New academy"), "UI.newAcademy()", IC.groups)}</div>`}
     </div>
+    ${(S.opDeletions && S.opDeletions.length) ? `
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><div><div class="card-t">${T2("أكاديميات تم حذفها","Deleted academies")}</div>
+        <div class="card-s">${T2("سجل بالحذف — البيانات اتمسحت نهائياً، والسجل ده بيفضل","A record of deletions — the data is gone for good, this log stays")}</div></div></div>
+      <div class="tbl-wrap"><table><thead><tr>
+        <th>${T2("الأكاديمية","Academy")}</th><th class="num">${T2("الحسابات","Accounts")}</th>
+        <th class="num">${T2("الطلاب","Students")}</th><th>${T2("بواسطة","By")}</th><th>${T2("الوقت","When")}</th></tr></thead><tbody>
+        ${S.opDeletions.map(d => `<tr>
+          <td><div class="strong">${esc(I18n.lang === "ar" ? (d.name_ar || d.name_en || d.slug) : (d.name_en || d.name_ar || d.slug))}</div>
+            <div class="t-sub" dir="ltr">${esc(d.slug)}</div></td>
+          <td class="num">${arNum(d.accounts)}</td><td class="num">${arNum(d.students)}</td>
+          <td>${esc(d.deleted_by_name || "—")}</td>
+          <td class="t-sub" style="white-space:nowrap">${esc(new Date(d.created_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
+        </tr>`).join("")}</tbody></table></div>
+    </div>` : ""}
     <div class="hint" style="margin-top:10px">${T2("لا ترى هنا طلاب أي أكاديمية ولا مدفوعاتها — الأرقام مجمّعة فقط. عمود «الدعم» يوضّح الأكاديميات التي سمحت لك بالاطلاع، ولمدة محدودة، ولو فتحت واحدة بيظهر لك تنبيه أنها قراءة فقط.",
       "You cannot see any academy's students or payments here — these are counts only. The Support column shows which academies have allowed you a look, for a limited time; opening one shows a read-only notice.")}</div>`;
 };
@@ -3130,6 +3179,56 @@ App.resetStaffPassword = async function(id){
     await DB.adminSetStaffPassword(id, p1);
     UI.closeModal();
     toast(T2("تم تغيير كلمة مرور الموظف","Staff password changed"));
+  } catch (e){
+    err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
+  }
+};
+
+/* ---------- operator: delete an academy ---------- */
+UI.deleteAcademy = function(id, slug, name, staffCount, studentCount){
+  if (!(S.profile && S.profile.is_operator)) return;
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("حذف الأكاديمية","Delete the academy")}</div>
+      <div class="modal-s">${esc(name || slug)} · ${esc(slug)}</div>
+    </div>
+    <div class="modal-b">
+      <div class="warn-box">
+        <div class="warn-t">${IC.alert}${T2("هذا الحذف نهائي","This cannot be undone")}</div>
+        <ul class="warn-list">
+          <li>${T2("الأكاديمية نفسها وكل بياناتها:","The academy itself and all of its data:")} ${arNum(studentCount || 0)} ${T2("طالب","students")}, ${T2("وكل المجموعات والحضور والاشتراكات.","every group, attendance record and fee.")}</li>
+          <li>${arNum(staffCount || 0)} ${T2("حساب دخول — مدير وموظفون — هيتمسحوا ومش هيقدروا يدخلوا تاني.","sign-in accounts — admin and staff — are removed and can no longer sign in.")}</li>
+          <li>${T2("رابط الأكاديمية هيبقى مش شغال، والشعار هيتمسح.","The academy link stops working, and its logo is removed.")}</li>
+        </ul>
+      </div>
+      <div class="field"><label>${T2("للتأكيد، اكتب الاسم المختصر","To confirm, type the short name")} <b dir="ltr">${esc(slug)}</b></label>
+        <input class="inp" id="delSlug" dir="ltr" placeholder="${esc(slug)}" autocomplete="off" spellcheck="false"></div>
+      <div class="auth-err" id="delErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء","Cancel")}</button>
+      <button class="btn btn-danger" id="delBtn" onclick="App.deleteAcademy('${id}','${esc(slug)}')">${IC.trash}${T2("حذف نهائي","Delete for good")}</button>
+    </div>`);
+  setTimeout(() => { const el = $("#delSlug"); if (el) el.focus(); }, 50);
+};
+
+App.deleteAcademy = async function(id, slug){
+  const err = $("#delErr"), btn = $("#delBtn");
+  const typed = ($("#delSlug").value || "").trim().toLowerCase();
+  err.textContent = "";
+  if (typed !== String(slug).toLowerCase()){
+    err.textContent = T2("الاسم المختصر غير مطابق — اكتبه زي ما هو: " + slug, "That does not match — type it exactly: " + slug);
+    return;
+  }
+  busy(btn, true, T2("جارٍ الحذف…","Deleting…"));
+  try {
+    await DB.deleteAcademy(id, slug);
+    try { await sb.storage.from("academy-logos").remove([id + "/logo"]); } catch (e) {}
+    UI.closeModal();
+    toast(T2("تم حذف الأكاديمية نهائياً","Academy deleted"));
+    App.loadOperator();
   } catch (e){
     err.textContent = errText(e);
   } finally {
