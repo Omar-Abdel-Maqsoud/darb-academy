@@ -1677,7 +1677,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.5", at: "2026-12-29T23:07:59+02:00" };
+const BUILD = { version: "3.6", at: "2026-12-29T23:41:34+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -3064,7 +3064,7 @@ const App = {
   setLang(l){
     if (I18n.lang === l) return;
     I18n.lang = l;
-    if (S.profile) App.renderAll(); else Auth.labels();
+    if (S.profile){ App.renderAll(); App.paintHeader(); } else Auth.labels();
   },
 
   renderAll(){
@@ -3119,6 +3119,13 @@ const App = {
     NAV.forEach(n => App.renderScreen(n.id));
   },
 
+  paintHeader(){
+    const p = (I18n.d.page && I18n.d.page[S.route]) || ["", ""];
+    const t = $("#pageTitle"), s = $("#pageSub");
+    if (t) t.textContent = p[0] || "";
+    if (s) s.textContent = p[1] || "";
+  },
+
   go(id){
     if (!canScreen(id)){ toast(T2("لا تملك صلاحية الوصول إلى هذه الشاشة", "You do not have access to this screen"), "err"); id = hasAcademy() ? "dash" : "operator"; }
     S.route = id;
@@ -3128,9 +3135,7 @@ const App = {
     if (el) el.classList.add("on");
     $$("#nav .nav-item").forEach(b => b.classList.toggle("on", b.dataset.id === id));
     if (S.spTimer){ clearInterval(S.spTimer); S.spTimer = null; }
-    const p = I18n.d.page[id] || ["", ""];
-    $("#pageTitle").textContent = p[0];
-    $("#pageSub").textContent = p[1];
+    this.paintHeader();
     UI.closeNav();
     window.scrollTo({ top: 0, behavior: "instant" });
     /* opening the settings screen is how the admin reads the support log: mark it read then */
