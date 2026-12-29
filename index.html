@@ -767,6 +767,16 @@ html[dir="rtl"] .auth-brand .auth-theme{margin-inline-start:0}
 .type-grid-3{grid-template-columns:repeat(3,1fr)}
 @media (max-width:700px){.type-grid-3{grid-template-columns:1fr}}
 
+/* the browser draws its own date placeholder; in an RTL page each word came out
+   reversed ("موي/رهش/دنس"). Dates are read left-to-right everywhere. */
+input[type="date"], input[type="datetime-local"], input[type="month"], input[type="week"], input[type="time"]{
+  direction:ltr; unicode-bidi:plaintext; text-align:right;
+}
+html[dir="ltr"] input[type="date"], html[dir="ltr"] input[type="datetime-local"],
+html[dir="ltr"] input[type="month"], html[dir="ltr"] input[type="week"], html[dir="ltr"] input[type="time"]{
+  text-align:left;
+}
+
 /* dark: components with literal light colours */
 html[data-mode="dark"] .search,
 html[data-mode="dark"] .lang,
@@ -1677,7 +1687,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "4.0", at: "2026-12-30T00:18:00+02:00" };
+const BUILD = { version: "4.1", at: "2026-12-30T00:35:52+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -5005,6 +5015,24 @@ App.delPackage = async function(id){
   } catch (e){ toast(errText(e), "err"); }
 };
 
+/* stop / start an academy's system: one label, one confirmation, and it reuses the
+   read-only flag so there is only ever one mechanism deciding whether writes pass */
+App.setAcademyRun = async function(id, name, isReadOnly){
+  const stop = !isReadOnly;
+  const q = stop
+    ? T2("إيقاف الكتابة لأكاديمية " + name + "؟\n\nالبيانات كلها هتفضل زي ما هي — الطلاب والدفعات والحضور. بس محدش هيعرف يضيف أو يعدّل حاجة لحد ما تشغّلها تاني.",
+         "Stop writes for " + name + "?\n\nEvery row stays exactly as it is — students, payments, attendance. Nobody can add or change anything until you start it again.")
+    : T2("تشغيل أكاديمية " + name + "؟\n\nالكتابة هترجع زي ما كانت على طول.",
+         "Start " + name + "?\n\nWrites come back immediately.");
+  if (!confirm(q)) return;
+  try {
+    await DB.operatorSetPlan(id, { readOnly: stop });
+    toast(stop ? T2("اتوقفت الكتابة — البيانات كلها زي ما هي", "Writes stopped — every row is untouched")
+               : T2("اتشغّلت تاني", "Started again"));
+    await App.loadOperator();
+  } catch (e){ toast(errText(e), "err"); }
+};
+
 App.setPlan = async function(academyId, opts){
   const btn = $("#planSave"), err = $("#planErr");
   if (err) err.textContent = "";
@@ -5226,6 +5254,7 @@ App.loadOperator = async function(){
       <td class="hide-sm" data-label="${T2("تاريخ الإنشاء","Created")}">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
       <td data-label="${T2("الحالة","Status")}"><div class="rowline" style="gap:8px;flex-wrap:wrap">
           ${subPill}
+          <button class="btn btn-g btn-sm" onclick="App.setAcademyRun('${r.id}','${esc(nm).replace(/'/g,"")}',${roManual ? "true" : "false"})">${roManual ? T2("تشغيل", "Start") : T2("إيقاف", "Stop")}</button>
           <button class="icon-sm" title="${T2("إدارة الأكاديمية وحساباتها", "Manage the academy and its accounts")}" onclick="UI.planAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${startOn || ""}','${paid || ""}',${gift},${roManual ? "true" : "false"})">${IC.edit}</button>
           <button class="icon-sm" title="${paused ? T2("تشغيل الآن", "Resume now") : T2("إيقاف مؤقت", "Pause")}" onclick="UI.pauseAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${until ? esc(String(until)) : ""}')">${paused ? IC.check : IC.clock}</button>
           <button class="icon-sm danger" title="${T2("حذف الأكاديمية", "Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
@@ -5543,11 +5572,12 @@ function planBlock(prefix, cur){
       <div class="row-2">
         <div class="field"><label>${T2("السعر (اختياري)","Price (optional)")}</label>
           <input class="inp num" id="${prefix}Price" inputmode="decimal" value="${c.price != null ? c.price : ""}" placeholder="0"></div>
-        <div class="field" style="display:flex;align-items:flex-end">
+        <div class="field" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
           <label class="switch-row"><input type="checkbox" id="${prefix}RO" ${c.readOnly?"checked":""}>
-            <span>${T2("قراءة فقط","Read-only")}</span></label></div>
+            <span>${T2("قراءة فقط","Read-only")}</span></label>
+          <div class="hint">${T2("الأكاديمية تشوف بياناتها بس مش تقدر تضيف أو تعدّل أي حاجة. مفيش حاجة بتتمسح، وتقدر تشيل العلامة في أي وقت.","The academy can see its data but cannot add or change anything. Nothing is deleted, and you can untick this at any time.")}</div></div>
       </div>
-      <div class="hint" id="${prefix}Preview"></div>
+      <div class="hint" id="${prefix}Preview" style="margin-top:10px"></div>
     </div>`;
 }
 UI.giftToggle = function(prefix){
