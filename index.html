@@ -1525,7 +1525,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "2.9", at: "2026-12-29T15:59:32+02:00" };
+const BUILD = { version: "3.0", at: "2026-12-29T18:05:40+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -1711,7 +1711,7 @@ const S = {
   att: { groupId: null, date: null, q: "", marks: {}, session: null, hist: null, loading: false },
   fees: { period: null, groupId: "all", status: "all", q: "", rows: [], all: [], loading: false },
   msg: { kind: "fees", groupId: "all", q: "", text: {}, balances: {}, selected: {}, sends: [], loading: false },
-  paused: false, readOnly: false, subUntil: null, onlyOwing: false, balances: {}, trash: [], userQ: "", userRole: "all", noTrash: false,
+  paused: false, readOnly: false, subUntil: null, onlyOwing: false, balances: {}, trash: [], userQ: "", userRole: "all", noTrash: false, delAcads: [],
   subStart: null, paidUntil: null, giftMonths: 0
 };
 
@@ -1984,6 +1984,21 @@ const DB = {
   },
   async deleteAcademy(id, slug){
     const { data, error } = await sb.rpc("operator_delete_academy", { p_academy: id, p_confirm_slug: slug });
+    if (error) throw error;
+    return data;
+  },
+  async deletedAcademies(){
+    const { data, error } = await sb.rpc("operator_deleted_academies");
+    if (error) throw error;
+    return data || [];
+  },
+  async restoreAcademy(id){
+    const { data, error } = await sb.rpc("operator_restore_academy", { p_academy: id });
+    if (error) throw error;
+    return data;
+  },
+  async purgeAcademy(id, slug){
+    const { data, error } = await sb.rpc("operator_purge_academy", { p_academy: id, p_confirm_slug: slug });
     if (error) throw error;
     return data;
   },
@@ -2593,7 +2608,7 @@ const App = {
         <div class="paused-card">
           <div class="paused-ic">${IC.clock}</div>
           <div class="paused-t">${T2("الحساب موقوف مؤقتاً", "This account is paused")}</div>
-          <div class="paused-s">${T2("الاشتراك متوقف حالياً، فمش ممكن الدخول على البيانات دلوقتي. كل بياناتك محفوظة زي ما هي وهترجع زي ما كانت أول ما يتم التجديد.", "The subscription is paused, so the data cannot be opened right now. Nothing is lost — everything comes back exactly as it was when it is renewed.")}</div>
+          <div class="paused-s">${T2("الاشتراك متوقف، أو الأكاديمية اتشالت من لوحة المشغّل. مش ممكن الدخول على البيانات دلوقتي — وكل حاجة محفوظة زي ما هي وهترجع زي ما كانت أول ما الاشتراك يتجدد أو الأكاديمية ترجع.", "The subscription is paused, or the academy was removed from the operator dashboard. The data cannot be opened right now — nothing is lost, and everything comes back exactly as it was once it is renewed or restored.")}</div>
           <div class="paused-s">${T2("كلّم مشغّل النظام لتجديد الاشتراك.", "Contact the system operator to renew.")}</div>
           ${nm ? `<div class="paused-who">${esc(nm)}</div>` : ""}
           <button class="btn btn-g" onclick="Auth.logout()">${T2("تسجيل الخروج", "Sign out")}</button>
@@ -4333,6 +4348,7 @@ App.loadOperator = async function(){
   let rows = [], err = null, del = [], pauses = [];
   try { const got = await DB.operatorAcademies(); rows = Array.isArray(got) ? got : []; } catch (e) { err = errText(e); }
   if (!err){ try { del = await DB.operatorDeletions(); } catch (e) { del = []; } }
+  try { S.delAcads = await DB.deletedAcademies(); } catch (e) { S.delAcads = []; }
   try { S.packages = await DB.operatorPackages(); } catch (e) { S.packages = S.packages || []; }
   if (!err){
     try { pauses = await DB.operatorPlan(); }
@@ -4471,19 +4487,44 @@ App.loadOperator = async function(){
           T2("أنشئ أول أكاديمية لعميل، وحدد له اسم المستخدم وكلمة المرور، ثم أرسل له الرابط.", "Create the first academy for a client, set their username and password, then send them the link."),
           T2("أكاديمية جديدة", "New academy"), "UI.newAcademy()", IC.groups)}</div>`}
     </div>
+    ${(S.delAcads && S.delAcads.length) ? `
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><div><div class="card-t">${T2("سلة الأكاديميات", "Academy trash")}</div>
+        <div class="card-s">${T2("أكاديميات اتشالت من اللوحة — بياناتها كلها لسه موجودة، وتقدر ترجّعها زي ما كانت", "Academies removed from the dashboard — all of their data is still here and can be restored exactly as it was")}</div></div>
+        <div class="card-a"><span class="pill p-gold"><i></i>${arNum(S.delAcads.length)}</span></div></div>
+      <div class="tbl-wrap"><table><thead><tr>
+        <th>${T2("الأكاديمية", "Academy")}</th><th class="num">${T2("الحسابات", "Accounts")}</th>
+        <th class="num">${T2("ال{students}", "{Students}")}</th><th>${T2("شالها", "Removed by")}</th>
+        <th>${T2("الوقت", "When")}</th><th></th></tr></thead><tbody>
+        ${S.delAcads.map(d => `<tr>
+          <td><div class="strong">${esc(I18n.lang === "ar" ? (d.name_ar || d.name_en || d.slug) : (d.name_en || d.name_ar || d.slug))}</div>
+            <div class="t-sub" dir="ltr">${esc(d.slug)}</div></td>
+          <td class="num" data-label="${T2("الحسابات", "Accounts")}">${arNum(d.accounts)}</td>
+          <td class="num" data-label="${T2("ال{students}", "{Students}")}">${arNum(d.students)}</td>
+          <td data-label="${T2("شالها", "Removed by")}">${esc(d.deleted_by_name || "—")}</td>
+          <td class="t-sub" data-label="${T2("الوقت", "When")}" style="white-space:nowrap">${esc(new Date(d.deleted_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
+          <td><div class="rowline" style="gap:6px">
+            <button class="btn btn-g btn-sm" onclick="App.restoreAcademy('${d.id}')">${T2("استرجاع", "Restore")}</button>
+            <button class="icon-sm danger" title="${T2("حذف نهائي", "Delete for good")}" onclick="UI.purgeAcademy('${d.id}','${esc(d.slug)}','${esc((I18n.lang === "ar" ? (d.name_ar || d.slug) : (d.name_en || d.slug))).replace(/'/g,"")}',${Number(d.accounts||0)},${Number(d.students||0)},${Number(d.groups_count||0)})">${IC.trash}</button>
+          </div></td>
+        </tr>`).join("")}</tbody></table></div>
+    </div>` : ""}
     ${(S.opDeletions && S.opDeletions.length) ? `
     <div class="card" style="margin-top:14px">
       <div class="card-h"><div><div class="card-t">${T2("أكاديميات تم حذفها", "Deleted academies")}</div>
-        <div class="card-s">${T2("سجل بالحذف — البيانات اتمسحت نهائياً، والسجل ده بيفضل", "A record of deletions — the data is gone for good, this log stays")}</div></div></div>
+        <div class="card-s">${T2("سجل بكل عملية: حذف، استرجاع، أو حذف نهائي", "A record of every action: removed, restored, or deleted for good")}</div></div></div>
       <div class="tbl-wrap"><table><thead><tr>
-        <th>${T2("الأكاديمية", "Academy")}</th><th class="num">${T2("الحسابات", "Accounts")}</th>
+        <th>${T2("العملية", "Action")}</th><th>${T2("الأكاديمية", "Academy")}</th><th class="num">${T2("الحسابات", "Accounts")}</th>
         <th class="num">${T2("ال{students}", "{Students}")}</th><th>${T2("بواسطة", "By")}</th><th>${T2("الوقت", "When")}</th></tr></thead><tbody>
         ${S.opDeletions.map(d => `<tr>
+          <td data-label="${T2("العملية", "Action")}"><span class="pill ${d.action === "purge" ? "p-red" : d.action === "restore" ? "p-green" : "p-gold"}"><i></i>${
+            d.action === "purge" ? T2("حذف نهائي", "Purged") : d.action === "restore" ? T2("استرجاع", "Restored") : T2("حذف", "Removed")}</span></td>
           <td><div class="strong">${esc(I18n.lang === "ar" ? (d.name_ar || d.name_en || d.slug) : (d.name_en || d.name_ar || d.slug))}</div>
             <div class="t-sub" dir="ltr">${esc(d.slug)}</div></td>
-          <td class="num">${arNum(d.accounts)}</td><td class="num">${arNum(d.students)}</td>
-          <td>${esc(d.deleted_by_name || "—")}</td>
-          <td class="t-sub" style="white-space:nowrap">${esc(new Date(d.created_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
+          <td class="num" data-label="${T2("الحسابات", "Accounts")}">${arNum(d.accounts)}</td>
+          <td class="num" data-label="${T2("ال{students}", "{Students}")}">${arNum(d.students)}</td>
+          <td data-label="${T2("بواسطة", "By")}">${esc(d.deleted_by_name || "—")}</td>
+          <td class="t-sub" data-label="${T2("الوقت", "When")}" style="white-space:nowrap">${esc(new Date(d.created_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
         </tr>`).join("")}</tbody></table></div>
     </div>` : ""}
     <div class="hint" style="margin-top:10px">${T2("لا ترى هنا {students} أي أكاديمية ولا مدفوعاتها — الأرقام مجمّعة فقط. عمود «الدعم» يوضّح الأكاديميات التي سمحت لك بالاطلاع، ولمدة محدودة، ولو فتحت واحدة بيظهر لك تنبيه أنها قراءة فقط.", "You cannot see any academy's {students} or payments here — these are counts only. The Support column shows which academies have allowed you a look, for a limited time; opening one shows a read-only notice.")}</div>`;
@@ -4919,49 +4960,44 @@ UI.deleteAcademy = function(id, slug, name, staffCount, studentCount){
   if (!(S.profile && S.profile.is_operator)) return;
   UI.openModal(`
     <div class="modal-h">
-      <div class="modal-t">${T2("حذف الأكاديمية", "Delete the academy")}</div>
+      <div class="modal-t">${T2("نقل الأكاديمية إلى السلة", "Move the academy to the trash")}</div>
+      <div class="modal-s">${esc(name || slug)} · ${esc(slug)}</div>
+    </div>
+    <div class="modal-b">
+      <div class="hint">${T2("هتتشال من لوحة المشغّل ومن قايمة الدخول حالاً، وحساباتها (" + arNum(staffCount || 0) + ") مش هتقدر تدخل. البيانات كلها — " + arNum(studentCount || 0) + " لاعب وكل الفرق والحضور والدفعات — بتفضل موجودة زي ما هي.", "It disappears from your dashboard and from the sign-in list immediately, and its " + arNum(staffCount || 0) + " accounts can no longer sign in. Every record stays in the database exactly as it is — " + arNum(studentCount || 0) + " students, all the groups, attendance and payments.")}</div>
+      <div class="hint" style="margin-top:8px">${T2("ترجّعها في أي وقت من «سلة الأكاديميات» بنفس اللينك ونفس الحسابات.", "You can bring it back at any time from the academy trash — same link, same accounts.")}</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="delBtn" onclick="App.deleteAcademy('${id}','${esc(slug)}')">${IC.trash}${T2("نقل للسلة", "Move to trash")}</button>
+    </div>`);
+};
+
+UI.purgeAcademy = function(id, slug, name, accounts, students, groups){
+  if (!(S.profile && S.profile.is_operator)) return;
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("حذف نهائي — لا يمكن الرجوع", "Delete for good — this cannot be undone")}</div>
       <div class="modal-s">${esc(name || slug)} · ${esc(slug)}</div>
     </div>
     <div class="modal-b">
       <div class="warn-box">
         <div class="warn-t">${IC.alert}${T2("هذا الحذف نهائي", "This cannot be undone")}</div>
         <ul class="warn-list">
-          <li>${T2("الأكاديمية نفسها وكل بياناتها:", "The academy itself and all of its data:")} ${arNum(studentCount || 0)} ${T2("{student}", "{students}")}, ${T2("وكل ال{groups} والحضور والاشتراكات.", "every {group}, attendance record and fee.")}</li>
-          <li>${arNum(staffCount || 0)} ${T2("حساب دخول — مدير وموظفون — هيتمسحوا ومش هيقدروا يدخلوا تاني.", "sign-in accounts — admin and staff — are removed and can no longer sign in.")}</li>
-          <li>${T2("رابط الأكاديمية هيبقى مش شغال، والشعار هيتمسح.", "The academy link stops working, and its logo is removed.")}</li>
+          <li>${T2("الأكاديمية وكل بياناتها: " + arNum(students || 0) + " لاعب، " + arNum(groups || 0) + " فريق، وكل الحضور والاشتراكات والدفعات.", "The academy and all of its data: " + arNum(students || 0) + " students, " + arNum(groups || 0) + " groups, every attendance record, fee and payment.")}</li>
+          <li>${T2(arNum(accounts || 0) + " حساب دخول هيتمسحوا نهائياً ومش هيقدروا يدخلوا تاني.", arNum(accounts || 0) + " sign-in accounts are removed for good and can never sign in again.")}</li>
+          <li>${T2("مش هينفع ترجّعها — لا من السلة ولا من النسخ الاحتياطية.", "It cannot be restored — not from the trash, not from a backup.")}</li>
         </ul>
       </div>
       <div class="field"><label>${T2("للتأكيد، اكتب الاسم المختصر", "To confirm, type the short name")} <b dir="ltr">${esc(slug)}</b></label>
-        <input class="inp" id="delSlug" dir="ltr" placeholder="${esc(slug)}" autocomplete="off" spellcheck="false"></div>
-      <div class="auth-err" id="delErr"></div>
+        <input class="inp" id="purgeSlug" dir="ltr" placeholder="${esc(slug)}" autocomplete="off" spellcheck="false"></div>
+      <div class="auth-err" id="purgeErr"></div>
     </div>
     <div class="modal-f">
       <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
-      <button class="btn btn-danger" id="delBtn" onclick="App.deleteAcademy('${id}','${esc(slug)}')">${IC.trash}${T2("حذف نهائي", "Delete for good")}</button>
+      <button class="btn btn-danger" id="purgeBtn" onclick="App.purgeAcademy('${id}','${esc(slug)}')">${IC.trash}${T2("حذف نهائي", "Delete for good")}</button>
     </div>`);
-  setTimeout(() => { const el = $("#delSlug"); if (el) el.focus(); }, 50);
-};
-
-App.deleteAcademy = async function(id, slug){
-  const err = $("#delErr"), btn = $("#delBtn");
-  const typed = ($("#delSlug").value || "").trim().toLowerCase();
-  err.textContent = "";
-  if (typed !== String(slug).toLowerCase()){
-    err.textContent = T2("الاسم المختصر غير مطابق — اكتبه زي ما هو: " + slug, "That does not match — type it exactly: " + slug);
-    return;
-  }
-  busy(btn, true, T2("جارٍ الحذف…", "Deleting…"));
-  try {
-    await DB.deleteAcademy(id, slug);
-    try { await sb.storage.from("academy-logos").remove([id + "/logo"]); } catch (e) {}
-    UI.closeModal();
-    toast(T2("تم حذف الأكاديمية نهائياً", "Academy deleted"));
-    App.loadOperator();
-  } catch (e){
-    err.textContent = errText(e);
-  } finally {
-    busy(btn, false);
-  }
+  setTimeout(() => { const el = $("#purgeSlug"); if (el) el.focus(); }, 50);
 };
 
 /* ---------- attendance: one student's history ---------- */
@@ -6019,6 +6055,7 @@ R.trash = function(){
       <tbody>${rows || `<tr><td colspan="4"><div class="empty">${T2("السلة فاضية", "The trash is empty")}</div></td></tr>`}</tbody>
     </table></div>
   </div>
+  ${(S.profile && S.profile.is_operator) ? `<div class="hint" style="margin-top:10px">${T2("دي سلة الأكاديمية: اللاعبين والدفعات والحصص جوّاها. الأكاديميات نفسها ليها سلة تانية عند المشغّل، في لوحة المشغّل.", "This is the academy's trash: students, payments and sessions inside it. Academies themselves have their own trash on the operator dashboard.")}</div>` : ""}
   <div class="hint" style="margin-top:10px">${T2("الحذف مبيّمسحش حاجة من الداتابيز: الدفعة أو ال{student} بيتشال من الحسابات والقوايم بس، ويرجع زي ما كان بالزرار. عشان كده الأرقام بتتغيّر مع الحذف وترجع مع الاسترجاع.", "Nothing is erased from the database: a payment or a {student} leaves the totals and the lists, and the button puts it back exactly as it was. That is why the figures change on delete and return on restore.")}</div>`;
 };
 
