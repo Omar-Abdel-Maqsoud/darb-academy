@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0A5344">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>درب — نظام إدارة الأكاديميات | Darb Academy Suite</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -913,6 +916,21 @@ html[data-theme="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-botto
   .fbar .fl .inp{width:100%}
   .fbar .search{flex:1 1 100%;width:100% !important}
 }
+
+/* ---------- parent page (no login) ---------- */
+.pp-wrap{min-height:100vh;background:var(--bg);display:flex;justify-content:center;padding:16px}
+.pp-card{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.pp-acad{font-size:12px;color:var(--muted);font-weight:700}
+.pp-t{font-size:20px;font-weight:800;margin-top:4px}
+.pp-s{font-size:13px;color:var(--muted);margin-bottom:12px}
+.pp-kpis{display:flex;gap:8px;margin:12px 0}
+.pp-k{flex:1;background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:10px;text-align:center}
+.pp-k span{display:block;font-size:11px;color:var(--muted)}
+.pp-k b{font-size:15px}
+.pp-sec{font-size:13px;font-weight:700;margin:14px 0 6px}
+.pp-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.pp-tbl td{padding:7px 4px;border-bottom:1px solid var(--line-2)}
+.pp-foot{margin-top:16px;font-size:11.5px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -1525,7 +1543,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.0", at: "2026-12-29T18:55:15+02:00" };
+const BUILD = { version: "3.0", at: "2026-12-29T19:20:40+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -1830,6 +1848,31 @@ const DB = {
     if (error) throw error;
     S.students = S.students.filter(s => s.id !== id);
   },
+  async addGroup(row){
+    if (!AID()) throw NO_ACADEMY();
+    const payload = { ...row, academy_id: AID() };
+    const { data, error } = await sb.from("groups").insert(payload).select().single();
+    if (error) throw error;
+    S.groups.push(data);
+    S.groups.sort((a, b) => String(a.name_ar || "").localeCompare(String(b.name_ar || ""), "ar"));
+    return data;
+  },
+  async updateGroup(id, patch){
+    if (!AID()) throw NO_ACADEMY();
+    const { data, error } = await sb.from("groups").update(patch).eq("id", id).eq("academy_id", AID()).select().single();
+    if (error) throw error;
+    const i = S.groups.findIndex(g => g.id === id);
+    if (i >= 0) S.groups[i] = data;
+    return data;
+  },
+  async updateStaff(id, patch){
+    if (!AID()) throw NO_ACADEMY();
+    const { data, error } = await sb.from("profiles").update(patch).eq("id", id).eq("academy_id", AID()).select("id,username,name_ar,name_en,role,active,created_at").single();
+    if (error) throw error;
+    const i = S.staff.findIndex(u => u.id === id);
+    if (i >= 0) S.staff[i] = data;
+    return data;
+  },
   async deleteGroup(id){
     if (!AID()) throw NO_ACADEMY();
     await this.softDelete("groups", id, true);
@@ -2017,6 +2060,11 @@ const DB = {
   },
   async deleteAcademy(id, slug){
     const { data, error } = await sb.rpc("operator_delete_academy", { p_academy: id, p_confirm_slug: slug });
+    if (error) throw error;
+    return data;
+  },
+  async demoAcademy(){
+    const { data, error } = await sb.rpc("operator_demo_academy");
     if (error) throw error;
     return data;
   },
@@ -2774,6 +2822,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   Theme.init();
   Auth.labels();
+  /* a parent link opens a read-only page instead of the app */
+  const pTok = new URLSearchParams(location.search).get("p");
+  if (pTok && typeof ParentPage !== "undefined"){
+    Theme.apply();
+    await ParentPage.show(pTok);
+    return;
+  }
   try {
     const { data } = await sb.auth.getSession();
     if (data && data.session && data.session.user){
@@ -2937,6 +2992,7 @@ R.students = function(){
           ? `<button class="icon-sm" onclick="App.unarchiveStudent('${s.id}')" title="${T2("استرجاع", "Restore")}">${IC.undo}</button>
              <button class="icon-sm danger" onclick="UI.hardDelete('${s.id}')" title="${T2("نقل للسلة", "Move to trash")}">${IC.trash}</button>`
           : `<button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل", "Edit")}">${IC.edit}</button>
+             <button class="icon-sm" onclick="UI.feeHistory('${s.id}')" title="${T2("السجل وكشف الحساب", "History and statement")}">${IC.fees}</button>
              <button class="icon-sm" onclick="UI.archiveStudent('${s.id}')" title="${T2("أرشفة", "Archive")}">${IC.box}</button>`}
       </div>` : ""}</td>
     </tr>`;
@@ -3041,15 +3097,18 @@ R.groups = function(){
       <td class="hide-sm">${esc(coach || "—")}</td>
       <td class="num">${studentsIn(g.id).length} / ${g.capacity || "—"}</td>
       <td class="num hide-sm">${money(g.fee)}</td>
-      <td class="num">${can("groups.add") ? `<button class="icon-sm danger" onclick="App.delGroup('${g.id}')" title="${T2("حذف", "Delete")}">${IC.trash}</button>` : ""}</td>
+      <td class="num">${can("groups.add") ? `<div class="row-actions">
+        <button class="icon-sm" onclick="UI.groupModal('${g.id}')" title="${T2("تعديل", "Edit")}">${IC.edit}</button>
+        <button class="icon-sm danger" onclick="App.delGroup('${g.id}')" title="${T2("حذف", "Delete")}">${IC.trash}</button></div>` : ""}</td>
     </tr>`;
   }).join("");
 
   $("#s-groups").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.groups.title}</div>
-      <div class="sec-sub">${S.groups.length} ${T2("{group}", "{groups}")} · ${T2("للقراءة فقط في هذه المرحلة", "read-only in this stage")}</div></div>
-    <div class="sec-actions">${reportBar("groups")}</div>
+      <div class="sec-sub">${arNum(S.groups.length)} ${T2("{group}", "{groups}")} · ${arNum(activeStudents().length)} ${T2("{student}", "{students}")}</div></div>
+    <div class="sec-actions">${reportBar("groups")}
+      ${can("groups.add") ? `<button class="btn btn-p" onclick="UI.groupModal()">${IC.plus}${T2("{group} جديدة", "New {group}")}</button>` : ""}</div>
   </div>
   ${S.groups.length ? `<div class="card">
     <div class="tbl-wrap"><table>
@@ -3058,7 +3117,8 @@ R.groups = function(){
         <th class="num hide-sm">${T2("الاشتراك", "Fee")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
   </div>` : emptyState(T2("لا توجد {groups} بعد", "No {groups} yet"),
-      T2("ال{groups} تُدار من قاعدة البيانات. إضافة ال{groups} من التطبيق تأتي في المرحلة القادمة، ويمكن إنشاؤها الآن من لوحة Supabase.", "{Groups} live in the database. Creating them from the app arrives in the next stage; for now they can be added from the Supabase dashboard."))}`;
+      T2("اعمل أول {group} — اسمها واشتراكها، وبعدها ضيف فيها ال{students}.", "Create your first {group} — its name and fee — then add {students} to it."),
+      can("groups.add") ? T2("{group} جديدة", "New {group}") : "", "UI.groupModal()")}`;
 };
 
 /* ---------- staff (admin) ---------- */
@@ -3074,10 +3134,12 @@ R.users = function(){
         <div><div class="who-n">${esc(I18n.lang==="ar" ? (u.name_ar||u.username) : (u.name_en||u.name_ar||u.username))}
           ${me ? `<span class="pill p-green" style="font-size:10px"><i></i>${T2("أنت", "you")}</span>` : ""}</div>
         <div class="who-m" dir="ltr">${esc(u.username)}</div></div></div></td>
-      <td><span class="pill ${u.role==="admin"?"p-green":u.role==="accountant"?"p-gold":"p-grey"}"><i></i>${roleName(u.role)}</span></td>
+      <td><span class="pill ${u.active === false ? "p-red" : u.role==="admin"?"p-green":u.role==="accountant"?"p-gold":"p-grey"}"><i></i>${u.active === false ? T2("موقوف", "Stopped") : roleName(u.role)}</span></td>
       <td class="hide-sm">${fmtDate((u.created_at||"").slice(0,10))}</td>
       <td class="num">${(!me && can("users.manage"))
-        ? `<button class="btn btn-g btn-sm" onclick="UI.staffPassModal('${u.id}','${esc((I18n.lang==="ar"?(u.name_ar||u.username):(u.name_en||u.name_ar||u.username))).replace(/'/g,"")}')">${T2("كلمة المرور", "Password")}</button>`
+        ? `<div class="row-actions">
+            <button class="icon-sm" onclick="UI.staffEdit('${u.id}')" title="${T2("الصلاحية", "Access")}">${IC.edit}</button>
+            <button class="btn btn-g btn-sm" onclick="UI.staffPassModal('${u.id}','${esc((I18n.lang==="ar"?(u.name_ar||u.username):(u.name_en||u.name_ar||u.username))).replace(/'/g,"")}')">${T2("كلمة المرور", "Password")}</button></div>`
         : `<span class="t-sub">${me ? T2("من إعداداتك", "From your settings") : ""}</span>`}</td>
     </tr>`;
   }).join("");
@@ -4352,6 +4414,14 @@ App.savePackage = async function(){
   }
 };
 
+App.demoAcademy = async function(){
+  if (!confirm(T2("هعمل أكاديمية تجريبية جاهزة (٣ فرق و٢٤ لاعب ودفعات وحضور) للعرض على العملاء. تكمل؟", "I will create a ready demo academy (3 groups, 24 students, payments and attendance) to show prospects. Continue?"))) return;
+  try {
+    const r = await DB.demoAcademy();
+    toast(T2("الأكاديمية التجريبية جاهزة — افتحها من عمود الدعم", "The demo academy is ready — open it from the Support column"));
+    await App.loadOperator();
+  } catch (e){ toast(errText(e), "err"); }
+};
 App.pkgSearch = function(v){ S.pkgQ = v; R.operator(); };
 App.delPackage = async function(id){
   try {
@@ -4505,7 +4575,8 @@ App.loadOperator = async function(){
       <div class="card-h"><div><div class="card-t">${T2("باقات الاشتراك","Subscription packages")}</div>
         <div class="card-s">${T2("عرّفها مرة واحدة واستخدمها لكل عميل — المدة والهدية والسعر","Define once, reuse for every client — duration, gift and price")}</div></div>
         <div class="card-a"><input class="inp inp-sm" style="width:150px" value="${esc(S.pkgQ || "")}" placeholder="${T2("بحث","Search")}" oninput="App.pkgSearch(this.value)">
-          <button class="btn btn-g btn-sm" onclick="UI.packageModal()">${IC.plus}${T2("باقة جديدة","New package")}</button></div></div>
+          <button class="btn btn-g btn-sm" onclick="UI.packageModal()">${IC.plus}${T2("باقة جديدة","New package")}</button>
+          <button class="btn btn-g btn-sm" onclick="App.demoAcademy()">${T2("أكاديمية تجريبية", "Demo academy")}</button></div></div>
       <div class="card-b">
         ${(S.packages || []).filter(k => !S.pkgQ || String(k.name_ar || "").toLowerCase().includes(String(S.pkgQ).toLowerCase())).length ? `<div class="pkg-list">${(S.packages || []).filter(k => !S.pkgQ || String(k.name_ar || "").toLowerCase().includes(String(S.pkgQ).toLowerCase())).map(k => `
           <div class="pkg-row">
@@ -4660,6 +4731,7 @@ UI.studentModal = function(id){
     </div>
     <div class="modal-f">
       <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      ${s ? `<button class="btn btn-g" onclick="App.parentLink('${s.id}')">${T2("رابط ولي الأمر", "Parent link")}</button>` : ""}
       <button class="btn btn-p" id="stSave" onclick="App.saveStudent('${s?s.id:""}')">${IC.check}${s ? T2("حفظ", "Save") : T2("إضافة", "Add")}</button>
     </div>`);
 };
@@ -5081,7 +5153,10 @@ UI.attStudent = function(studentId){
       ${mine.length > 40 ? `<div class="hint" style="margin-top:8px">${T2("يتم عرض آخر ٤٠ تسجيلاً", "Showing the latest 40 records")}</div>` : ""}`
       : `<div class="hint">${T2("لا يوجد سجل حضور لهذا ال{student} بعد.", "No attendance recorded for this {student} yet.")}</div>`}
     </div>
-    <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`);
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button>
+      <button class="btn btn-p" onclick="App.statement('${studentId}')">${T2("كشف حساب", "Statement")}</button>
+    </div>`);
 };
 
 /* ---------- fee history ---------- */
@@ -5104,7 +5179,8 @@ UI.feeHistory = async function(studentId){
         <th>${T2("طريقة الدفع", "Method")}</th><th>${T2("ملاحظة", "Note")}</th></tr></thead><tbody>
         ${rows.map(r => `<tr><td class="num">${esc(String(r.paid_at || "").slice(0,10))}</td>
           <td class="num">${money(r.amount)}</td><td>${feeMethodLabel(r.method)}</td>
-          <td>${esc(r.note || "—")}</td></tr>`).join("")}
+          <td>${esc(r.note || "—")}</td>
+          <td class="num"><button class="btn btn-g btn-sm" onclick='App.receipt("${studentId}", ${JSON.stringify(r).replace(/'/g, "&#39;")})'>${T2("سند", "Receipt")}</button></td></tr>`).join("")}
         </tbody></table></div>`
     : `<div class="muted">${T2("مفيش دفعات مسجّلة لهذا ال{student} بعد", "No payments recorded for this {student} yet")}</div>`;
   UI.openModal(`
@@ -5282,6 +5358,115 @@ UI.hardDelete = function(id){
     </div>`);
 };
 
+/* ---------- group create / edit ---------- */
+UI.groupModal = function(id){
+  if (roBlock()) return;
+  if (!can("groups.add")) return;
+  const g = id ? S.groups.find(x => x.id === id) : null;
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${g ? T2("تعديل {group}", "Edit {group}") : T2("{group} جديدة", "New {group}")}</div>
+      <div class="modal-s">${T2("ال{group} هي اللي بتجمع ال{students} وبتحمل الاشتراك والحضور", "A {group} holds its {students}, its fee and its attendance")}</div>
+    </div>
+    <div class="modal-b">
+      <div class="row-2">
+        <div class="field"><label>${T2("اسم ال{group}", "{Group} name")}</label><input class="inp" id="grNameAr" value="${esc(g ? (g.name_ar || "") : "")}"></div>
+        <div class="field"><label>${T2("الكود (اختياري)", "Code (optional)")}</label><input class="inp" id="grCode" dir="ltr" value="${esc(g ? (g.code || "") : "")}"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>${T2("المادة / النشاط", "Subject")}</label><input class="inp" id="grSubject" value="${esc(g ? (g.subject_ar || g.sport_ar || "") : "")}"></div>
+        <div class="field"><label>${T2("المعلم", "{Teacher}")}</label><input class="inp" id="grCoach" value="${esc(g ? (g.coach_ar || "") : "")}"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>${T2("الاشتراك الشهري", "Monthly fee")}</label><input class="inp num" id="grFee" type="number" min="0" value="${g ? Number(g.fee || 0) : 0}"></div>
+        <div class="field"><label>${T2("السعة", "Capacity")}</label><input class="inp num" id="grCap" type="number" min="0" value="${g && g.capacity ? Number(g.capacity) : ""}"></div>
+      </div>
+      <div class="field"><label>${T2("أيام ال{group} (اختياري)", "{Group} days (optional)")}</label><input class="inp" id="grDays" placeholder="${T2("مثال: السبت والثلاثاء", "e.g. Sat and Tue")}" value="${esc(g ? (g.days || "") : "")}"></div>
+      <div class="auth-err" id="grErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="grSave" onclick="App.saveGroup('${g ? g.id : ""}')">${IC.check}${g ? T2("حفظ", "Save") : T2("إضافة", "Add")}</button>
+    </div>`);
+};
+
+App.saveGroup = async function(id){
+  if (roBlock()) return;
+  const btn = $("#grSave"), err = $("#grErr");
+  const nameAr = ($("#grNameAr").value || "").trim();
+  if (!nameAr){ err.textContent = T2("اكتب اسم ال{group}", "Enter the {group} name"); return; }
+  const payload = {
+    name_ar: nameAr,
+    name_en: ($("#grNameAr").value || "").trim(),
+    code: ($("#grCode").value || "").trim() || null,
+    subject_ar: ($("#grSubject").value || "").trim() || null,
+    coach_ar: ($("#grCoach").value || "").trim() || null,
+    fee: Number($("#grFee").value || 0),
+    capacity: Number($("#grCap").value || 0) || null,
+    days: ($("#grDays").value || "").trim() || null
+  };
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
+  try {
+    if (id) await DB.updateGroup(id, payload);
+    else await DB.addGroup(payload);
+    UI.closeModal();
+    toast(T2("تم الحفظ", "Saved"));
+    R.groups(); R.students(); R.dash();
+    if (S.route === "fees") R.fees();
+  } catch (e){
+    err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
+  }
+};
+
+/* ---------- staff: role and access ---------- */
+UI.staffEdit = function(id){
+  if (roBlock()) return;
+  if (!can("users.manage")) return;
+  const u = S.staff.find(x => x.id === id);
+  if (!u) return;
+  const me = S.profile && S.profile.id === u.id;
+  UI.openModal(`
+    <div class="modal-h"><div class="modal-t">${T2("صلاحية الموظف", "Staff access")}</div>
+      <div class="modal-s">${esc(u.name_ar || u.username)} · <span dir="ltr">${esc(u.username)}</span></div></div>
+    <div class="modal-b">
+      <div class="field"><label>${T2("الدور", "Role")}</label>
+        <select class="inp" id="suRole" ${me ? "disabled" : ""}>
+          ${["admin","accountant","teacher"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${roleName(r)}</option>`).join("")}
+        </select></div>
+      <label class="switch-row" style="margin-top:12px">
+        <input type="checkbox" id="suActive" ${u.active === false ? "" : "checked"} ${me ? "disabled" : ""}>
+        <span>${T2("الحساب شغال ويقدر يدخل", "This account can sign in")}</span>
+      </label>
+      <div class="hint" style="margin-top:10px">${me
+        ? T2("ده حسابك انت — متقدرش توقف نفسك أو تغيّر دورك.", "This is your own account — you cannot stop it or change its role.")
+        : T2("لو وقفت الحساب، الموظف مش هيقدر يدخل، وبياناته وتاريخه بيفضلوا زي ما هم.", "Stopping the account blocks sign-in; their records and history stay exactly as they are.")}</div>
+      <div class="auth-err" id="suErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="suSave" ${me ? "disabled" : ""} onclick="App.saveStaff('${u.id}')">${IC.check}${T2("حفظ", "Save")}</button>
+    </div>`);
+};
+
+App.saveStaff = async function(id){
+  if (roBlock()) return;
+  const btn = $("#suSave"), err = $("#suErr");
+  busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
+  try {
+    await DB.updateStaff(id, { role: $("#suRole").value, active: $("#suActive").checked });
+    UI.closeModal();
+    toast(T2("تم تحديث الصلاحية", "Access updated"));
+    await DB.loadAll();
+    R.users();
+  } catch (e){
+    err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
+  }
+};
+
 /* =========================================================
    Reports — shared export / import module
    Every live section registers itself here; attendance, fees
@@ -5436,13 +5621,16 @@ const RPT = {
     const existing = new Set((S.students || []).filter(x => !isArchived(x)).map(x => [String(x.name_ar||"").trim(), String(x.group_id||""), String(x.phone||"").trim()].join("|")));
     const seenSig = new Set();
     let dupCount = 0;
-    ok.forEach(r => { const k = sig(r.data); if (existing.has(k) || seenSig.has(k)) dupCount++; seenSig.add(k); });
+    if (kind === "students") ok.forEach(r => { const k = sig(r.data); if (existing.has(k) || seenSig.has(k)) dupCount++; seenSig.add(k); });
 
+    const cols = imp.cols || [
+      { label: T2("الاسم", "Name"), key: "name" },
+      { label: T2("ال{group}", "{Group}"), key: "group" },
+      { label: T2("الاشتراك", "Fee"), key: "fee" }
+    ];
     const body = checked.slice(0, 60).map((r, i) => `<tr>
       <td class="num">${i + 1}</td>
-      <td>${esc(r.preview.name || "—")}</td>
-      <td class="hide-sm">${esc(r.preview.group || "—")}</td>
-      <td class="num">${esc(r.preview.fee == null ? "—" : r.preview.fee)}</td>
+      ${cols.map(c => `<td>${esc(r.preview[c.key] == null || r.preview[c.key] === "" ? "—" : r.preview[c.key])}</td>`).join("")}
       <td>${r.ok ? `<span class="pill p-green"><i></i>${T2("سيُضاف", "will be added")}</span>`
                  : `<span class="pill p-red"><i></i>${esc(r.error)}</span>`}</td>
     </tr>`).join("");
@@ -5459,8 +5647,7 @@ const RPT = {
         </div>
         ${dupCount ? `<div class="hint" style="margin-bottom:8px">${T2("في " + arNum(dupCount) + " صف بنفس الاسم و{group} ورقم ولي الأمر لطالب موجود بالفعل — راجعهم قبل ما تضيف، لأن الاستيراد مش بيمنع التكرار.", arNum(dupCount) + " rows have the same name, {group} and parent number as a student you already have — check them before adding, because the import does not block duplicates.")}</div>` : ""}
         <div class="tbl-wrap" style="max-height:320px;overflow:auto"><table>
-          <thead><tr><th class="num">#</th><th>${T2("الاسم", "Name")}</th><th class="hide-sm">${T2("ال{group}", "{Group}")}</th>
-            <th class="num">${T2("الاشتراك", "Fee")}</th><th>${T2("الحالة", "Status")}</th></tr></thead>
+          <thead><tr><th class="num">#</th>${(imp.cols || [{label:T2("الاسم","Name")},{label:T2("ال{group}","{Group}")},{label:T2("الاشتراك","Fee")}]).map(c => `<th>${c.label}</th>`).join("")}<th>${T2("الحالة", "Status")}</th></tr></thead>
           <tbody>${body}</tbody></table></div>
         ${checked.length > 60 ? `<div class="hint">${T2("تظهر أول ٦٠ صفاً فقط", "Only the first 60 rows are shown")}</div>` : ""}
         <div class="auth-err" id="impErr"></div>
@@ -5562,7 +5749,7 @@ RPT.register("students", {
   }
 });
 
-/* ---------- groups (export only for now) ---------- */
+/* ---------- groups ---------- */
 RPT.register("groups", {
   sheetName: () => T2("ال{groups}", "{Groups}"),
   headers: () => [T2("ال{group}", "{Group}"), T2("الكود", "Code"), T2("المادة", "Subject"), T2("ال{teacher}", "{Teacher}"),
@@ -5572,7 +5759,42 @@ RPT.register("groups", {
     (I18n.lang === "ar" ? (g.subject_ar || g.sport_ar) : (g.subject_en || g.subject_en || g.subject_ar)) || "",
     (I18n.lang === "ar" ? (g.coach_ar || "") : (g.coach_en || g.coach_ar || "")) || "",
     Number(g.fee || 0), Number(g.capacity || 0), studentsIn(g.id).length
-  ])
+  ]),
+  importCfg: {
+    headers: () => [T2("اسم ال{group}", "{Group} name"), T2("الكود", "Code"), T2("المادة", "Subject"),
+                    T2("المعلم", "{Teacher}"), T2("الاشتراك", "Fee"), T2("السعة", "Capacity")],
+    cols: [{ label: T2("ال{group}", "{Group}"), key: "name" },
+           { label: T2("الكود", "Code"), key: "code" },
+           { label: T2("الاشتراك", "Fee"), key: "fee" }],
+    validate: (raw) => {
+      const pick = (names) => {
+        for (const n of names) for (const rk of Object.keys(raw))
+          if (String(rk).trim().toLowerCase() === String(n).trim().toLowerCase()) return String(raw[rk] == null ? "" : raw[rk]).trim();
+        return "";
+      };
+      const name = pick([T2("اسم ال{group}", "{Group} name"), "الاسم", "name"]);
+      const code = pick([T2("الكود", "Code"), "code"]);
+      const subject = pick([T2("المادة", "Subject"), "المادة", "subject"]);
+      const coach = pick([T2("المعلم", "{Teacher}"), "المعلم", "coach"]);
+      const feeRaw = pick([T2("الاشتراك", "Fee"), "الاشتراك", "fee"]);
+      const capRaw = pick([T2("السعة", "Capacity"), "السعة", "capacity"]);
+      const preview = { name, code, fee: feeRaw };
+      const fail = (msg) => ({ ok:false, error: msg, preview, data:null });
+      if (!name) return fail(T2("الاسم مطلوب", "Name is required"));
+      if (S.groups.some(g => arKey(g.name_ar) === arKey(name))) return fail(T2("ال{group} موجودة بالفعل", "{Group} already exists"));
+      const fee = Number(String(feeRaw).replace(/[^\d.]/g, "")) || 0;
+      return { ok:true, preview, data: {
+        name_ar: name, name_en: name, code: code || null, subject_ar: subject || null,
+        coach_ar: coach || null, fee, capacity: Number(capRaw) || null
+      }};
+    },
+    insert: async (rows) => {
+      const aid = S.profile.academy_id;
+      const { error } = await sb.from("groups").insert(rows.map(r => ({ ...r, academy_id: aid })));
+      if (error) throw error;
+      await DB.loadAll();
+    }
+  }
 });
 
 /* ---------- fees ---------- */
@@ -5619,7 +5841,9 @@ RPT.register("att", {
 /* ---------- shared action bars ---------- */
 function reportBar(kind){
   const canExport = can("export") || can("fees.view") || can("users.manage");
-  const canImport = kind === "students" && can("students.add");
+  const canImport = (kind === "students" && can("students.add")) ||
+                    (kind === "payments" && can("fees.edit")) ||
+                    (kind === "groups" && can("groups.add"));
   if (!canExport && !canImport) return "";
   return `<div class="rep-bar">
     ${canExport ? `<button class="btn btn-g btn-sm" onclick="RPT.print('${kind}')">${T2("طباعة / PDF", "Print / PDF")}</button>` : ""}
@@ -5628,6 +5852,8 @@ function reportBar(kind){
     ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.template('${kind}')">${T2("قالب فارغ", "Empty template")}</button>` : ""}
   </div>`;
 }
+
+
 
 /* =========================================================
    09 — Trash (soft delete), duplicate detection and merge,
@@ -5941,7 +6167,8 @@ DB.loadPayments = async function(){
     String((r.students && (r.students.name_ar || r.students.name_en)) || "").toLowerCase().includes(term));
 };
 function payMethodName(m){
-  return ({ cash: T2("نقدي", "Cash"), transfer: T2("تحويل", "Transfer"), wallet: T2("محفظة", "Wallet"), card: T2("بطاقة", "Card") })[m] || m;
+  return ({ cash: T2("كاش", "Cash"), vodafone: T2("فودافون كاش", "Vodafone Cash"),
+            insta: T2("إنستاباي", "InstaPay"), bank: T2("تحويل بنكي", "Bank transfer") })[m] || m;
 }
 App.payLoad = async function(){
   if (!hasAcademy()) return;
@@ -6010,7 +6237,7 @@ R.payments = function(){
       <label class="fl">${T2("الطريقة", "Method")}
         <select class="inp" onchange="App.payFilter('method', this.value)">
           <option value="all" ${P.method === "all" ? "selected" : ""}>${T2("الكل", "All")}</option>
-          ${["cash","transfer","wallet","card"].map(m => `<option value="${m}" ${P.method === m ? "selected" : ""}>${payMethodName(m)}</option>`).join("")}
+          ${["cash","vodafone","insta","bank"].map(m => `<option value="${m}" ${P.method === m ? "selected" : ""}>${payMethodName(m)}</option>`).join("")}
         </select></label>
       <button class="btn btn-g btn-sm" onclick="App.payReset()">${T2("مسح", "Clear")}</button>
     </div>
@@ -6387,6 +6614,229 @@ App.restoreBackup = async function(){
     busy(btn, false);
   }
 };
+
+
+/* ---------- 15. receipt + statement ---------- */
+PRINT.doc = function(title, subtitle, bodyHtml){
+  this.mount();
+  const academy = (S.academy && S.academy.name_ar) || "درب";
+  const logo = (S.academy && S.academy.id && window.Logo) ? Logo.url(S.academy.id) : "";
+  const esc2 = v => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  document.getElementById("printArea").innerHTML = `
+    <div class="p-head">
+      ${logo ? `<img class="p-logo" src="${logo}" alt="">` : ""}
+      <div>
+        <div class="p-acad">${esc2(academy)}</div>
+        <div class="p-title">${esc2(title)}</div>
+        <div class="p-meta">${esc2(subtitle || "")}${subtitle ? " · " : ""}${fmtDate(todayISO())}</div>
+      </div>
+    </div>
+    ${bodyHtml}
+    <div class="p-foot"><span>${esc2(academy)} — ${T2("درب لإدارة الأكاديميات", "Darb Academy Suite")} · ${T2("الإصدار", "Version")} ${esc2(VERSION)} · ${esc2(buildTimeLabel())}</span>
+      <span class="p-num">${esc2((S.profile && S.profile.name_ar) || "")}</span></div>`;
+  setTimeout(() => window.print(), 150);
+};
+
+App.receipt = function(studentId, payment){
+  const st = S.students.find(x => x.id === studentId) || {};
+  const g = groupById(st.group_id);
+  const nm = I18n.lang === "ar" ? (st.name_ar || st.name_en || "") : (st.name_en || st.name_ar || "");
+  const no = String(payment.id || "").replace(/-/g, "").slice(-6).toUpperCase();
+  const rows = [
+    [T2("ال{student}", "{Student}"), nm],
+    [T2("ال{group}", "{Group}"), groupName(g)],
+    [T2("المبلغ", "Amount"), money(payment.amount)],
+    [T2("طريقة الدفع", "Method"), feeMethodLabel(payment.method)],
+    [T2("التاريخ", "Date"), fmtDate(String(payment.paid_at || "").slice(0,10))],
+    [T2("رقم السند", "Receipt no."), no]
+  ];
+  PRINT.doc(T2("سند قبض", "Payment receipt"),
+    T2("سند رقم ", "Receipt ") + no,
+    `<table><tbody>${rows.map(r => `<tr><th style="width:35%;text-align:right">${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</tbody></table>
+     <div style="margin-top:8mm;display:flex;justify-content:space-between;font-size:9pt">
+       <div>${T2("توقيع المستلم", "Received by")}: ______________________</div>
+       <div>${T2("توقيع ولي الأمر", "Parent signature")}: ______________________</div>
+     </div>`);
+};
+
+App.statement = async function(studentId){
+  const st = S.students.find(x => x.id === studentId);
+  if (!st) return;
+  const nm = I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar);
+  let pays = [];
+  try { pays = await DB.studentPayments(studentId, 200); } catch (e){ pays = []; }
+  const fees = (S.fees.rows || []).filter(r => r.student_id === studentId);
+  const due = fees.reduce((n, r) => n + Number(r.amount || 0), 0);
+  const paid = fees.reduce((n, r) => n + Number(r.paid || 0), 0);
+  const left = Math.max(0, due - paid);
+  const head = [T2("التاريخ", "Date"), T2("المبلغ", "Amount"), T2("الطريقة", "Method"), T2("ملاحظة", "Note")];
+  const body = pays.map(p => [String(p.paid_at || "").slice(0,10), money(p.amount), feeMethodLabel(p.method), p.note || ""]);
+  PRINT.doc(T2("كشف حساب", "Statement of account"),
+    `${nm} · ${groupName(groupById(st.group_id))}`,
+    `<div style="display:flex;gap:6mm;margin-bottom:5mm;font-size:9.5pt">
+       <div>${T2("المستحق", "Due")}: <b>${money(due)}</b></div>
+       <div>${T2("المدفوع", "Paid")}: <b>${money(paid)}</b></div>
+       <div>${T2("المتبقي", "Left")}: <b>${money(left)}</b></div>
+     </div>
+     <table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+     <tbody>${body.length ? body.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")
+        : `<tr><td colspan="4">${T2("مفيش دفعات مسجّلة", "No payments recorded")}</td></tr>`}</tbody></table>`);
+};
+
+
+/* ---------- 16. the parent page (no login, one link per student) ---------- */
+DB.parentToken = async function(studentId){
+  const { data, error } = await sb.rpc("parent_token_get", { p_student: studentId });
+  if (error) throw error;
+  return data;
+};
+
+const ParentPage = {
+  async show(token){
+    const host = document.getElementById("app");
+    const auth = document.getElementById("auth");
+    if (auth) auth.style.display = "none";
+    host.style.display = "";
+    host.innerHTML = `<div class="pp-wrap"><div class="pp-card"><div class="muted">${T2("جارٍ التحميل…", "Loading…")}</div></div></div>`;
+    let d = null;
+    try {
+      const r = await sb.rpc("parent_page", { p_token: token });
+      if (r.error) throw r.error;
+      d = r.data;
+    } catch (e){ d = null; }
+    if (!d){
+      host.innerHTML = `<div class="pp-wrap"><div class="pp-card">
+        <div class="pp-t">${T2("الرابط غير صالح", "This link is not valid")}</div>
+        <div class="pp-s">${T2("اطلب من الأكاديمية رابط جديد لولي الأمر.", "Ask the academy for a fresh parent link.")}</div></div></div>`;
+      return;
+    }
+    const att = d.attendance || {};
+    const rate = att.total ? Math.round(((Number(att.present) + Number(att.late)) / Number(att.total)) * 100) : 0;
+    const pays = (d.payments || []).map(p => `<tr>
+        <td class="num" dir="ltr">${esc(String(p.date || "").slice(0,10))}</td>
+        <td class="num">${money(p.amount)}</td>
+        <td>${esc(payMethodName(p.method))}</td></tr>`).join("");
+    const last = (d.last_sessions || []).map(x => `<tr>
+        <td class="num" dir="ltr">${esc(String(x.date || "").slice(0,10))}</td>
+        <td><span class="pill ${x.status === "p" ? "p-green" : x.status === "l" ? "p-gold" : "p-red"}"><i></i>${attLabel(x.status)}</span></td></tr>`).join("");
+    host.innerHTML = `
+      <div class="pp-wrap">
+        <div class="pp-card">
+          <div class="pp-acad">${esc(d.academy || "")}</div>
+          <div class="pp-t">${esc(d.student || "")}</div>
+          <div class="pp-s">${esc(d.group || "")}</div>
+          <div class="pp-kpis">
+            <div class="pp-k"><span>${T2("المتبقي", "Left")}</span><b>${money(d.balance)}</b></div>
+            <div class="pp-k"><span>${T2("المدفوع", "Paid")}</span><b>${money(d.paid_total)}</b></div>
+            <div class="pp-k"><span>${T2("الحضور", "Attendance")}</span><b>${arNum(rate)}%</b></div>
+          </div>
+          <div class="pp-sec">${T2("آخر الحصص", "Recent sessions")}</div>
+          <table class="pp-tbl"><tbody>${last || `<tr><td>${T2("مفيش حصص مسجّلة", "No sessions yet")}</td></tr>`}</tbody></table>
+          <div class="pp-sec">${T2("آخر الدفعات", "Recent payments")}</div>
+          <table class="pp-tbl"><tbody>${pays || `<tr><td>${T2("مفيش دفعات", "No payments yet")}</td></tr>`}</tbody></table>
+          <div class="pp-foot">${T2("دي صفحة للعرض بس — للاستفسار كلّم الأكاديمية.", "This page is read-only — contact the academy with any question.")}</div>
+        </div>
+      </div>`;
+  }
+};
+
+App.parentLink = async function(studentId){
+  try {
+    const token = await DB.parentToken(studentId);
+    const url = location.origin + location.pathname + "?p=" + token;
+    try { await navigator.clipboard.writeText(url); toast(T2("اتنسخ رابط ولي الأمر", "Parent link copied")); }
+    catch (e){ UI.openModal(`<div class="modal-h"><div class="modal-t">${T2("رابط ولي الأمر", "Parent link")}</div></div>
+      <div class="modal-b"><div class="link-box" dir="ltr">${esc(url)}</div>
+      <div class="hint" style="margin-top:8px">${T2("انسخه وابعته لولي الأمر — بيفتح صفحة الحضور والرصيد من غير تسجيل دخول.", "Copy it and send it to the parent — it opens attendance and balance without a login.")}</div></div>
+      <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`); }
+  } catch (e){ toast(errText(e), "err"); }
+};
+
+
+/* ---------- 17. install on the home screen + offline ---------- */
+(function(){
+  if (!("serviceWorker" in navigator)) return;
+  if (location.protocol === "file:") return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+  /* offline: say so instead of failing silently, and come back when the line returns */
+  window.addEventListener("offline", () => {
+    S.online = false;
+    if (typeof toast === "function") toast(T2("مفيش نت — الشاشات اللي اتفتحت قبل كده هتشتغل، وأي حفظ هيستنى النت.", "No connection — screens you already opened still work; saving waits for the line."), "err");
+  });
+  window.addEventListener("online", () => {
+    S.online = true;
+    if (typeof toast === "function") toast(T2("رجع النت ✅", "Back online ✅"));
+  });
+})();
+
+/* ---------- payments: import from a sheet ---------- */
+(function(){
+  const cfg = RPT.cfg("payments");
+  const pick = (raw, names) => {
+    for (const n of names){
+      for (const rk of Object.keys(raw)){
+        if (String(rk).trim().toLowerCase() === String(n).trim().toLowerCase()) return String(raw[rk] == null ? "" : raw[rk]).trim();
+      }
+    }
+    return "";
+  };
+  cfg.importCfg = {
+    headers: () => [T2("اسم ال{student}", "Student name"), T2("الهاتف", "Phone"), T2("المبلغ", "Amount"),
+                    T2("طريقة الدفع", "Method"), T2("التاريخ", "Date"), T2("الشهر", "Month")],
+    cols: [{ label: T2("ال{student}", "{Student}"), key: "name" },
+           { label: T2("المبلغ", "Amount"), key: "amount" },
+           { label: T2("التاريخ", "Date"), key: "date" }],
+    validate: (raw) => {
+      const name = pick(raw, [T2("اسم ال{student}", "Student name"), "الاسم", "student", "name"]);
+      const phone = pick(raw, [T2("الهاتف", "Phone"), "الهاتف", "phone"]);
+      const amountRaw = pick(raw, [T2("المبلغ", "Amount"), "المبلغ", "amount"]);
+      const methodRaw = pick(raw, [T2("طريقة الدفع", "Method"), "الطريقة", "method"]);
+      const dateRaw = pick(raw, [T2("التاريخ", "Date"), "التاريخ", "date"]);
+      const monthRaw = pick(raw, [T2("الشهر", "Month"), "الشهر", "month"]);
+      const preview = { name: name || phone, amount: amountRaw, date: dateRaw };
+      const fail = (msg) => ({ ok:false, error: msg, preview, data:null });
+
+      const pk = phoneKey(phone);
+      const nk = arKey(name);
+      const st = S.students.find(x => !isArchived(x) && ((pk && phoneKey(x.phone) === pk) ||
+                 (!pk && nk && arKey(x.name_ar) === nk)));
+      if (!st) return fail(T2("مفيش {student} بالاسم أو الرقم ده", "No {student} matches that name or number"));
+      const amount = Number(String(amountRaw).replace(/[^\d.]/g, ""));
+      if (!amount || amount <= 0) return fail(T2("المبلغ غير صالح", "Invalid amount"));
+      const m = String(methodRaw).toLowerCase();
+      const method = /فودافون|vodafone/.test(m) ? "vodafone"
+                   : /انستا|إنستا|insta/.test(m) ? "insta"
+                   : /بنك|bank|تحويل/.test(m) ? "bank" : "cash";
+      let paidAt = new Date();
+      if (dateRaw){ const d = new Date(dateRaw); if (!isNaN(d)) paidAt = d; }
+      return { ok:true, preview, data: {
+        student_id: st.id, amount, method,
+        paid_at: paidAt.toISOString(),
+        period: monthRaw ? String(monthRaw).slice(0, 10) : null
+      }};
+    },
+    insert: async (rows) => {
+      const aid = S.profile.academy_id;
+      /* a payment needs a fee month: use the one from the sheet, else the latest open month */
+      const periods = {};
+      const { data: fps } = await sb.from("fee_periods").select("id,student_id,period,amount").eq("academy_id", aid);
+      (fps || []).forEach(r => { periods[r.student_id + "|" + String(r.period).slice(0,10)] = r.id; });
+      const payload = rows.map(r => {
+        const key = r.period ? (r.student_id + "|" + String(r.period).slice(0,10)) : null;
+        return {
+          academy_id: aid, student_id: r.student_id, amount: r.amount, method: r.method,
+          paid_at: r.paid_at, fee_period_id: key ? (periods[key] || null) : null,
+          created_by: S.profile.id
+        };
+      });
+      const { error } = await sb.from("payments").insert(payload);
+      if (error) throw error;
+      await DB.loadAll(); await DB.loadBalances();
+    }
+  };
+})();
 </script>
 </body>
 </html>
