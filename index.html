@@ -1525,7 +1525,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.0", at: "2026-12-29T18:05:40+02:00" };
+const BUILD = { version: "3.0", at: "2026-12-29T18:38:00+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -2949,6 +2949,7 @@ App.delGroup = async function(id){
 App.stuView = function(v){ S.stuView = v === "archived" ? "archived" : "active"; R.students(); };
 
 App.archiveStudent = async function(id){
+  if (roBlock()) return;
   try {
     await DB.archiveStudent(id, true);
     toast(T2("تم أرشفة ال{student} — بياناته وحساباته محفوظة", "Student archived — their history and payments are kept"));
@@ -2958,6 +2959,7 @@ App.archiveStudent = async function(id){
 };
 
 App.unarchiveStudent = async function(id){
+  if (roBlock()) return;
   try {
     await DB.archiveStudent(id, false);
     toast(T2("رجع ال{student} للقائمة", "Student restored"));
@@ -2967,6 +2969,7 @@ App.unarchiveStudent = async function(id){
 };
 
 App.hardDeleteStudent = async function(id){
+  if (roBlock()) return;
   try {
     await DB.deleteStudentHard(id);
     toast(T2("تم الحذف النهائي", "Deleted for good"));
@@ -3096,10 +3099,6 @@ function attPill(k){
   const cls = k === "p" ? "p-green" : k === "a" ? "p-red" : k === "l" ? "p-gold" : "p-blue";
   return `<span class="pill ${cls}"><i></i>${attLabel(k)}</span>`;
 }
-function todayISO(){
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
 
 R.dashToday = function(){
   return "";
@@ -3216,7 +3215,7 @@ R.msg = function(){
         <div class="field" style="margin-top:12px">
           <label>${T2("نص الرسالة", "Message text")} · ${canEdit ? "" : `<span class="muted">${T2("للعرض فقط", "read only")}</span>`}</label>
           <textarea class="inp msg-tpl" id="msgTpl" rows="6" ${canEdit ? "" : "readonly"}>${esc(tpl)}</textarea>
-          <div class="hint">${T2("المتغيّرات: {student} {parent} {academy} {group} {amount}", "Placeholders: {student} {parent} {academy} {group} {amount}")}</div>
+          <div class="hint">${T2("المتغيّرات: ", "Placeholders: ")}<span dir="ltr">{student} {parent} {academy} {group} {amount}</span></div>
         </div>
         ${canEdit ? `<div class="rowline" style="margin-top:10px">
           <button class="btn btn-p" id="msgSave" onclick="App.msgSaveTpl()">${T2("حفظ النص", "Save the text")}</button>
@@ -6062,13 +6061,15 @@ R.trash = function(){
 /* ---------- 9. merge two students ---------- */
 UI.mergeStudents = function(){
   if (roBlock()) return;
-  const opts = activeStudents().map(s => `<option value="${s.id}">${esc((s.name_ar || "") + (s.phone ? " · " + s.phone : ""))}</option>`).join("");
+  const all = activeStudents();
+  if (all.length < 2){ toast(T2("محتاج {student} اتنين على الأقل عشان تدمج", "You need at least two {students} to merge"), "err"); return; }
+  const opts = all.map(s => `<option value="${s.id}">${esc((s.name_ar || "") + (s.phone ? " · " + s.phone : ""))}</option>`).join("");
   UI.openModal(`
     <div class="modal-h"><div class="modal-t">${T2("دمج {student} مكرر", "Merge a duplicate {student}")}</div>
       <div class="modal-s">${T2("اختار الاتنين، وحدد مين يفضل. كل الدفعات والاشتراكات والحضور هتتنقل للباقي، والتاني هيروح للسلة.", "Pick both, then which one stays. Every payment, fee month and attendance mark moves to the survivor, and the other goes to the trash.")}</div></div>
     <div class="modal-b">
       <div class="field"><label>${T2("الأول", "First")}</label><select class="inp" id="mgA" onchange="UI.mergePreview()">${opts}</select></div>
-      <div class="field"><label>${T2("التاني", "Second")}</label><select class="inp" id="mgB" onchange="UI.mergePreview()">${opts}</select></div>
+      <div class="field"><label>${T2("التاني", "Second")}</label><select class="inp" id="mgB" onchange="UI.mergePreview()">${all.map((s, i) => `<option value="${s.id}" ${i === 1 ? "selected" : ""}>${esc((s.name_ar || "") + (s.phone ? " · " + s.phone : ""))}</option>`).join("")}</select></div>
       <div class="field"><label>${T2("مين يفضل؟", "Who survives?")}</label>
         <select class="inp" id="mgKeep"><option value="A">${T2("الأول", "First")}</option><option value="B">${T2("التاني", "Second")}</option></select></div>
       <div id="mgPrev" class="hint"></div>
@@ -6085,15 +6086,13 @@ UI.mergePreview = function(){
   if (!A || !B || !box) return;
   const a = S.students.find(x => x.id === A.value), b = S.students.find(x => x.id === B.value);
   if (!a || !b || a.id === b.id){ box.textContent = T2("اختار اتنين مختلفين", "Pick two different students"); return; }
-  const sum = id => {
-    const pays = (S.pay.rows || []).filter(r => r.student_id === id);
-    return { pays: pays.length, paid: pays.reduce((n, r) => n + Number(r.amount || 0), 0) };
-  };
-  const sa = sum(a.id), sb = sum(b.id);
-  box.innerHTML = `<b>${esc(a.name_ar)}</b>: ${arNum(sa.pays)} ${T2("دفعة", "payments")} · ${money(sa.paid)}<br>
-                   <b>${esc(b.name_ar)}</b>: ${arNum(sb.pays)} ${T2("دفعة", "payments")} · ${money(sb.paid)}`;
+  const line = st => `<div style="margin-bottom:6px"><b>${esc(st.name_ar || st.name_en)}</b> · ${esc(groupName(groupById(st.group_id)))}
+    · <span dir="ltr">${esc(st.phone || "—")}</span> · ${T2("عليه", "owes")} ${money(owes(st.id))}</div>`;
+  box.innerHTML = line(a) + line(b) +
+    `<div style="margin-top:6px">${T2("كل الدفعات والاشتراكات والحضور هتتنقل للباقي، والتاني هيروح للسلة.", "Every payment, fee month and attendance mark moves to the survivor; the other goes to the trash.")}</div>`;
 };
 App.mergeNow = async function(){
+  if (roBlock()) return;
   const A = $("#mgA"), B = $("#mgB"), K = $("#mgKeep"), err = $("#mgErr");
   if (!A || !B) return;
   if (A.value === B.value){ err.textContent = T2("اختار اتنين مختلفين", "Pick two different students"); return; }
@@ -6169,6 +6168,53 @@ App.backup = async function(){
 /* ---------- 12. handlers that live in the extra module ---------- */
 App.userSearch = function(v){ S.userQ = v; R.users(); };
 App.userRole = function(v){ S.userRole = v || "all"; R.users(); };
+
+/* ---------- 13. operator handlers (kept here so they cannot be lost in a patch) ---------- */
+App.deleteAcademy = async function(id, slug){
+  const err = $("#delErr"), btn = $("#delBtn");
+  if (err) err.textContent = "";
+  busy(btn, true, T2("جارٍ النقل…", "Moving…"));
+  try {
+    await DB.deleteAcademy(id, slug);
+    UI.closeModal();
+    toast(T2("اتنقلت لسلة الأكاديميات — تقدر ترجّعها من هناك", "Moved to the academy trash — restore it from there"));
+    App.loadOperator();
+  } catch (e){
+    if (err) err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
+  }
+};
+
+App.restoreAcademy = async function(id){
+  try {
+    await DB.restoreAcademy(id);
+    toast(T2("رجعت الأكاديمية بكل بياناتها وحساباتها", "The academy is back with all its data and accounts"));
+    App.loadOperator();
+  } catch (e){ toast(errText(e), "err"); }
+};
+
+App.purgeAcademy = async function(id, slug){
+  const err = $("#purgeErr"), btn = $("#purgeBtn");
+  const typed = ($("#purgeSlug").value || "").trim().toLowerCase();
+  if (err) err.textContent = "";
+  if (typed !== String(slug).toLowerCase()){
+    if (err) err.textContent = T2("الاسم المختصر غير مطابق — اكتبه زي ما هو: " + slug, "That does not match — type it exactly: " + slug);
+    return;
+  }
+  busy(btn, true, T2("جارٍ الحذف النهائي…", "Deleting for good…"));
+  try {
+    await DB.purgeAcademy(id, slug);
+    try { await sb.storage.from("academy-logos").remove([id + "/logo"]); } catch (e) {}
+    UI.closeModal();
+    toast(T2("اتمسحت نهائياً", "Deleted for good"));
+    App.loadOperator();
+  } catch (e){
+    if (err) err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
+  }
+};
 </script>
 </body>
 </html>
