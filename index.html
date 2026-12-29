@@ -1690,10 +1690,10 @@ const S = {
   route: "dash", query: "", groupFilter: "all", academies: [],
   busy: false, online: true,
   support: null, supportState: null, spTimer: null, setupOpen: null, email: null, naType: "academy",
-  att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false },
-  fees: { period: null, groupId: "all", rows: [], all: [], loading: false },
-  msg: { kind: "fees", groupId: "all", text: {}, balances: {}, selected: {}, sends: [], loading: false },
-  paused: false, readOnly: false, subUntil: null, onlyOwing: false, balances: {}, trash: [],
+  att: { groupId: null, date: null, q: "", marks: {}, session: null, hist: null, loading: false },
+  fees: { period: null, groupId: "all", status: "all", q: "", rows: [], all: [], loading: false },
+  msg: { kind: "fees", groupId: "all", q: "", text: {}, balances: {}, selected: {}, sends: [], loading: false },
+  paused: false, readOnly: false, subUntil: null, onlyOwing: false, balances: {}, trash: [], userQ: "", userRole: "all", noTrash: false,
   subStart: null, paidUntil: null, giftMonths: 0
 };
 
@@ -1717,11 +1717,20 @@ const DB = {
   async loadAll(){
     if (!S.profile || !S.profile.academy_id){ S.students = []; S.groups = []; S.staff = []; return; }
     const aid = S.profile.academy_id;
+    const ST_COLS = "id,name_ar,name_en,parent_ar,parent_en,phone,grade_ar,group_id,fee,female,joined_on,created_at,archived_at";
+    const GR_COLS = "id,code,name_ar,name_en,subject_ar,subject_en,sport_ar,sport_en,coach_ar,coach_en,fee,capacity,days,starts_at,birth_year";
+    /* the trash columns arrive with the SQL card; if they are missing the app still runs, minus the trash */
+    const live = async (table, cols, order, asc) => {
+      let r = await sb.from(table).select(cols).eq("academy_id", aid).is("deleted_at", null).order(order, { ascending: asc });
+      if (r.error && /deleted_at/.test(String(r.error.message || ""))){
+        S.noTrash = true;
+        r = await sb.from(table).select(cols).eq("academy_id", aid).order(order, { ascending: asc });
+      }
+      return r;
+    };
     const [st, gr] = await Promise.all([
-      sb.from("students").select("id,name_ar,name_en,parent_ar,parent_en,phone,grade_ar,group_id,fee,female,joined_on,created_at,archived_at")
-        .eq("academy_id", aid).is("deleted_at", null).order("created_at", { ascending: false }),
-      sb.from("groups").select("id,code,name_ar,name_en,subject_ar,subject_en,sport_ar,sport_en,coach_ar,coach_en,fee,capacity,days,starts_at,birth_year")
-        .eq("academy_id", aid).is("deleted_at", null).order("name_ar", { ascending: true })
+      live("students", ST_COLS, "created_at", false),
+      live("groups", GR_COLS, "name_ar", true)
     ]);
     if (st.error) throw st.error;
     if (gr.error) throw gr.error;
@@ -2972,7 +2981,10 @@ R.groups = function(){
 /* ---------- staff (admin) ---------- */
 R.users = function(){
   const D = I18n.d;
-  const rows = S.staff.map(u => {
+  const uq = String(S.userQ || "").trim().toLowerCase();
+  const roleF = S.userRole || "all";
+  const rows = S.staff.filter(u => (roleF === "all" || u.role === roleF) &&
+      (!uq || [u.name_ar, u.name_en, u.username].join(" ").toLowerCase().includes(uq))).map(u => {
     const me = S.profile && u.id === S.profile.id;
     return `<tr>
       <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((u.name_ar||u.username||"?").slice(0,2))}</div>
@@ -3002,6 +3014,15 @@ R.users = function(){
   </div>
 
   <div class="card">
+    <div class="card-h fbar">
+      <label class="fl" style="flex:1 1 100%">${T2("بحث", "Search")}
+        <input class="inp" style="width:100%" value="${esc(S.userQ || "")}" oninput="App.userSearch(this.value)"></label>
+      <label class="fl">${T2("الدور", "Role")}
+        <select class="inp" onchange="App.userRole(this.value)">
+          <option value="all" ${roleF==="all"?"selected":""}>${T2("الكل", "All")}</option>
+          ${["admin","accountant","teacher"].map(r => `<option value="${r}" ${roleF===r?"selected":""}>${roleName(r)}</option>`).join("")}
+        </select></label>
+    </div>
     <div class="tbl-wrap"><table>
       <thead><tr><th>${D.usr.cName}</th><th>${D.usr.cRole}</th><th class="hide-sm">${D.usr.cCreated}</th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="4"><div class="empty">${T2("لا يوجد موظفون بعد", "No staff yet")}</div></td></tr>`}</tbody>
@@ -3107,7 +3128,10 @@ R.msg = function(){
   }
   const M = S.msg;
   const tpl = M.text[M.kind] != null ? M.text[M.kind] : msgDefault(M.kind);
-  const pool = (M.groupId === "all" ? activeStudents() : studentsIn(M.groupId));
+  const pool = (M.groupId === "all" ? activeStudents() : studentsIn(M.groupId)).filter(st => {
+    const q = String(M.q || "").trim().toLowerCase();
+    return !q || [st.name_ar, st.name_en, st.parent_ar, st.phone].join(" ").toLowerCase().includes(q);
+  });
   const picked = pool.filter(st => M.selected[st.id]);
   const canEdit = can("users.manage");
 
@@ -3171,7 +3195,8 @@ R.msg = function(){
     <div class="card" style="margin-bottom:14px">
       <div class="card-h"><div><div class="card-t">${T2("مين هيستلم", "Who gets it")}</div>
         <div class="card-s">${arNum(picked.length)} ${T2("من", "of")} ${arNum(pool.length)}</div></div>
-        <div class="card-a"><select class="inp inp-sm" onchange="App.msgGroup(this.value)">${gOpts}</select></div></div>
+        <div class="card-a"><input class="inp inp-sm" style="width:150px" value="${esc(M.q || "")}" placeholder="${T2("بحث", "Search")}" oninput="App.msgSearch(this.value)">
+          <select class="inp inp-sm" onchange="App.msgGroup(this.value)">${gOpts}</select></div></div>
       <div class="card-b">
         <div class="rowline" style="margin-bottom:8px">
           <button class="btn btn-g btn-sm" onclick="App.msgAll(true)">${T2("تحديد الكل", "Select all")}</button>
@@ -3200,6 +3225,7 @@ App.msgKind = function(kind){
   R.msg();
 };
 
+App.msgSearch = function(v){ S.msg.q = v; R.msg(); };
 App.msgGroup = function(v){
   S.msg.groupId = v || "all";
   R.msg();
@@ -3212,7 +3238,10 @@ App.msgPick = function(id, on){
 
 App.msgAll = function(on){
   const M = S.msg;
-  const pool = (M.groupId === "all" ? activeStudents() : studentsIn(M.groupId));
+  const pool = (M.groupId === "all" ? activeStudents() : studentsIn(M.groupId)).filter(st => {
+    const q = String(M.q || "").trim().toLowerCase();
+    return !q || [st.name_ar, st.name_en, st.parent_ar, st.phone].join(" ").toLowerCase().includes(q);
+  });
   if (on) pool.forEach(st => { M.selected[st.id] = true; });
   else pool.forEach(st => { delete M.selected[st.id]; });
   R.msg();
@@ -3384,7 +3413,22 @@ R.fees = function(){
   const F = S.fees;
   if (!F.period) F.period = monthStart();
   const list = feeRows();
-  const shown = list.filter(x => x.student && (F.groupId === "all" || x.student.group_id === F.groupId));
+  const shown = list.filter(x => {
+    if (!x.student) return false;
+    if (F.groupId !== "all" && x.student.group_id !== F.groupId) return false;
+    if (F.status && F.status !== "all"){
+      const paidFull = x.total <= 0 && x.due > 0;
+      const late = x.total > 0 && x.row && x.row.due_on < todayISO();
+      const part = x.balance > 0 && x.paid > 0;
+      if (F.status === "paid" && !paidFull) return false;
+      if (F.status === "late" && !late) return false;
+      if (F.status === "partial" && !part) return false;
+      if (F.status === "open" && !(x.total > 0)) return false;
+    }
+    const q = String(F.q || "").trim().toLowerCase();
+    if (q && ![x.student.name_ar, x.student.name_en, x.student.phone].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
   const totalDue = shown.reduce((n,x) => n + x.due + x.arrears, 0);
   const totalPaid = shown.reduce((n,x) => n + x.paid, 0);
   const totalLeft = shown.reduce((n,x) => n + x.total, 0);
@@ -3431,6 +3475,16 @@ R.fees = function(){
             <select class="inp" onchange="App.feesGroup(this.value)">${gOpts}</select></div>
           <div class="field"><label>${T2("الشهر", "Month")}</label>
             <input class="inp" type="month" value="${String(F.period).slice(0,7)}" onchange="App.feesMonth(this.value)"></div>
+          <div class="field"><label>${T2("الحالة", "Status")}</label>
+            <select class="inp" onchange="App.feesStatus(this.value)">
+              <option value="all" ${F.status==="all"?"selected":""}>${T2("الكل", "All")}</option>
+              <option value="open" ${F.status==="open"?"selected":""}>${T2("عليه باقي", "Owes")}</option>
+              <option value="paid" ${F.status==="paid"?"selected":""}>${T2("مدفوع", "Paid")}</option>
+              <option value="partial" ${F.status==="partial"?"selected":""}>${T2("جزئي", "Partial")}</option>
+              <option value="late" ${F.status==="late"?"selected":""}>${T2("متأخر", "Late")}</option>
+            </select></div>
+          <div class="field"><label>${T2("بحث", "Search")}</label>
+            <input class="inp" value="${esc(F.q || "")}" placeholder="${T2("اسم أو رقم", "Name or number")}" oninput="App.feesSearch(this.value)"></div>
           <div class="att-btns">
             ${missing ? `<button class="btn btn-g" id="feeGen" onclick="App.feesGen()">${T2("توليد اشتراكات الشهر", "Create this month's fees")}${missing ? ` (${arNum(missing)})` : ""}</button>` : ""}
           </div>
@@ -3483,6 +3537,9 @@ App.feesGroup = function(v){
   S.fees.groupId = v || "all";
   R.fees();
 };
+
+App.feesStatus = function(v){ S.fees.status = v || "all"; R.fees(); };
+App.feesSearch = function(v){ S.fees.q = v; R.fees(); };
 
 App.feesGen = async function(){
   if (roBlock()) return;
@@ -3602,7 +3659,10 @@ R.att = function(){
   if (!A.date) A.date = todayISO();
 
   const group = S.groups.find(g => g.id === A.groupId) || S.groups[0];
-  const kids = studentsIn(A.groupId);
+  const kids = studentsIn(A.groupId).filter(s => {
+    const q = String(A.q || "").trim().toLowerCase();
+    return !q || [s.name_ar, s.name_en, s.phone].join(" ").toLowerCase().includes(q);
+  });
   const opts = S.groups.map(g => `<option value="${g.id}" ${g.id === A.groupId ? "selected" : ""}>${esc(groupName(g))}</option>`).join("");
 
   const rows = kids.map(s => {
@@ -3638,7 +3698,10 @@ R.att = function(){
             <select class="inp" onchange="App.attPick(this.value)">${opts}</select></div>
           <div class="field"><label>${T2("تاريخ ال{session}", "{Session} date")}</label>
             <input class="inp" type="date" value="${A.date}" max="${todayISO()}" onchange="App.attDate(this.value)"></div>
+          <div class="field"><label>${T2("بحث", "Search")}</label>
+            <input class="inp" value="${esc(A.q || "")}" placeholder="${T2("اسم ال{student}", "Student name")}" oninput="App.attSearch(this.value)"></div>
           <div class="att-btns">
+            ${A.session ? `<button class="btn btn-g" onclick="App.attDeleteSession()">${T2("حذف ال{session}", "Delete session")}</button>` : ""}
             <button class="btn btn-g" onclick="App.attAll()">${IC.check}${T2("الكل حاضر", "All present")}</button>
             <button class="btn btn-p" id="attSave" onclick="App.attSave()">${T2("حفظ الحضور", "Save attendance")}</button>
           </div>
@@ -3673,6 +3736,19 @@ App.attPick = function(groupId){
   App.attLoad();
 };
 
+App.attSearch = function(v){ S.att.q = v; R.att(); };
+App.attDeleteSession = async function(){
+  if (roBlock()) return;
+  const A = S.att;
+  if (!A.session) return;
+  if (!confirm(T2("هتتنقل ال{session} للسلة بحضورها، وتقدر ترجّعها من شاشة السلة. تكمل؟", "The session and its attendance move to the trash and can be restored from Trash. Continue?"))) return;
+  try {
+    await DB.deleteSession(A.session.id);
+    toast(T2("اتنقلت للسلة", "Moved to the trash"));
+    A.session = null; A.marks = {}; A.hist = null;
+    await App.attLoad();
+  } catch (e){ toast(errText(e), "err"); }
+};
 App.attDate = function(date){
   S.att.date = date;
   S.att.marks = {}; S.att.session = null;
@@ -3711,7 +3787,10 @@ App.attAll = function(){
 App.attSave = async function(){
   if (roBlock()) return;
   const A = S.att, btn = $("#attSave");
-  const kids = studentsIn(A.groupId);
+  const kids = studentsIn(A.groupId).filter(s => {
+    const q = String(A.q || "").trim().toLowerCase();
+    return !q || [s.name_ar, s.name_en, s.phone].join(" ").toLowerCase().includes(q);
+  });
   if (!kids.length) return;
   if (!Object.keys(A.marks).length){
     toast(T2("سجّل حالة {student} واحد على الأقل", "Mark at least one {student}"), "err");
@@ -4190,6 +4269,7 @@ App.savePackage = async function(){
   }
 };
 
+App.pkgSearch = function(v){ S.pkgQ = v; R.operator(); };
 App.delPackage = async function(id){
   try {
     S.packages = await DB.operatorPackages("delete", { id: id });
@@ -4340,9 +4420,10 @@ App.loadOperator = async function(){
     <div class="card" style="margin-bottom:14px">
       <div class="card-h"><div><div class="card-t">${T2("باقات الاشتراك","Subscription packages")}</div>
         <div class="card-s">${T2("عرّفها مرة واحدة واستخدمها لكل عميل — المدة والهدية والسعر","Define once, reuse for every client — duration, gift and price")}</div></div>
-        <div class="card-a"><button class="btn btn-g btn-sm" onclick="UI.packageModal()">${IC.plus}${T2("باقة جديدة","New package")}</button></div></div>
+        <div class="card-a"><input class="inp inp-sm" style="width:150px" value="${esc(S.pkgQ || "")}" placeholder="${T2("بحث","Search")}" oninput="App.pkgSearch(this.value)">
+          <button class="btn btn-g btn-sm" onclick="UI.packageModal()">${IC.plus}${T2("باقة جديدة","New package")}</button></div></div>
       <div class="card-b">
-        ${(S.packages || []).length ? `<div class="pkg-list">${(S.packages || []).map(k => `
+        ${(S.packages || []).filter(k => !S.pkgQ || String(k.name_ar || "").toLowerCase().includes(String(S.pkgQ).toLowerCase())).length ? `<div class="pkg-list">${(S.packages || []).filter(k => !S.pkgQ || String(k.name_ar || "").toLowerCase().includes(String(S.pkgQ).toLowerCase())).map(k => `
           <div class="pkg-row">
             <div><div class="strong">${esc(k.name_ar)}</div>
               <div class="t-sub">${arNum(k.months)} ${T2("شهر","months")}${Number(k.gift_months) ? " + " + arNum(k.gift_months) + " " + T2("هدية","free") : ""}${k.price != null ? " · " + money(k.price) : ""}</div></div>
@@ -5580,23 +5661,46 @@ DB.trash = async function(){
 DB.mergeStudents = async function(keepId, dropId){
   if (!AID()) throw NO_ACADEMY();
   const aid = AID();
-  const up = async (table, extra) => {
-    const { error } = await sb.from(table).update({ student_id: keepId }).eq("student_id", dropId).eq("academy_id", aid);
+  const rpc = async (table, patch, col, val) => {
+    const { error } = await sb.from(table).update(patch).eq(col, val).eq("academy_id", aid);
     if (error) throw error;
   };
-  /* attendance marks collide on (session_id, student_id): drop the duplicate mark first */
+  /* 1. attendance marks collide on (session_id, student_id) */
   const keepMarks = await sb.from("attendance_marks").select("session_id").eq("student_id", keepId);
   if (keepMarks.error) throw keepMarks.error;
   const have = new Set((keepMarks.data || []).map(m => m.session_id));
-  const dropMarks = await sb.from("attendance_marks").select("id,session_id").eq("student_id", dropId);
+  const dropMarks = await sb.from("attendance_marks").select("session_id").eq("student_id", dropId);
   if (dropMarks.error) throw dropMarks.error;
-  for (const m of (dropMarks.data || [])){
-    if (have.has(m.session_id)) await sb.from("attendance_marks").delete().eq("id", m.id);
+  /* the marks table is keyed by (session_id, student_id) — there is no id column */
+  for (const m of (dropMarks.data || [])) if (have.has(m.session_id)){
+    const del = await sb.from("attendance_marks").delete()
+      .eq("session_id", m.session_id).eq("student_id", dropId);
+    if (del.error) throw del.error;
   }
   const left = await sb.from("attendance_marks").update({ student_id: keepId }).eq("student_id", dropId);
   if (left.error) throw left.error;
-  await up("payments");
-  await up("fee_periods");
+
+  /* 2. fee months collide on (student_id, period): keep the survivor's own month and
+        move the duplicate's payments onto it, so no money is lost and no row is orphaned */
+  const keepFp = await sb.from("fee_periods").select("id,period").eq("student_id", keepId).eq("academy_id", aid);
+  if (keepFp.error) throw keepFp.error;
+  const byPeriod = {};
+  (keepFp.data || []).forEach(r => { byPeriod[String(r.period).slice(0,10)] = r.id; });
+  const dropFp = await sb.from("fee_periods").select("id,period").eq("student_id", dropId).eq("academy_id", aid);
+  if (dropFp.error) throw dropFp.error;
+  for (const r of (dropFp.data || [])){
+    const twin = byPeriod[String(r.period).slice(0,10)];
+    if (twin){
+      const mv = await sb.from("payments").update({ fee_period_id: twin }).eq("fee_period_id", r.id).eq("academy_id", aid);
+      if (mv.error) throw mv.error;
+      await DB.softDelete("fee_periods", r.id, true);
+    } else {
+      const mv = await sb.from("fee_periods").update({ student_id: keepId }).eq("id", r.id).eq("academy_id", aid);
+      if (mv.error) throw mv.error;
+    }
+  }
+  /* 3. the remaining payments follow the student, then the duplicate goes to the trash */
+  await rpc("payments", { student_id: keepId }, "student_id", dropId);
   await DB.softDelete("students", dropId);
 };
 
@@ -5627,11 +5731,15 @@ const PRINT = {
     #printArea .p-acad { font-size: 15pt; font-weight: 700; }
     #printArea .p-title { font-size: 12pt; margin-top: 1mm; }
     #printArea .p-meta { font-size: 8.5pt; color: #444; margin-top: 1mm; }
-    #printArea table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    #printArea table { width: 100%; border-collapse: collapse; font-size: 8pt; }
     #printArea thead { display: table-header-group; }
     #printArea th { background: #EAF1EE !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
                     text-align: right; padding: 1.6mm 1.4mm; border-bottom: 1pt solid #9bb3ab; font-weight: 700; }
-    #printArea td { padding: 1.4mm; border-bottom: .4pt solid #d7dedb; text-align: right; vertical-align: top; }
+    #printArea td { padding: 1.2mm 1.4mm; border-bottom: .4pt solid #d7dedb; text-align: right; vertical-align: top;
+                    white-space: nowrap; }
+    #printArea th { white-space: nowrap; }
+    /* only the first column (the name) is allowed to wrap, so numbers and phones stay on one line */
+    #printArea td:first-child, #printArea th:first-child { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
     #printArea tr { page-break-inside: avoid; }
     #printArea .p-foot { margin-top: 4mm; font-size: 7.5pt; color: #666; display: flex; justify-content: space-between; }
     #printArea .p-num { text-align: left; direction: ltr; }
@@ -5719,7 +5827,10 @@ App.payLoad = async function(){
   if (!hasAcademy()) return;
   S.pay.loading = true;
   try { S.pay.rows = await DB.loadPayments(); }
-  catch (e){ toast(errText(e), "err"); }
+  catch (e){
+    if (/deleted_at/.test(String(e.message || ""))) S.noTrash = true;
+    else toast(errText(e), "err");
+  }
   finally { S.pay.loading = false; if (S.route === "payments") R.payments(); }
 };
 App.payFilter = function(k, v){
@@ -5788,7 +5899,12 @@ R.payments = function(){
 /* ---------- 8. trash screen ---------- */
 App.trashLoad = async function(){
   if (!hasAcademy()) return;
-  try { S.trash = await DB.trash(); } catch (e){ toast(errText(e), "err"); S.trash = []; }
+  try { S.trash = await DB.trash(); }
+  catch (e){
+    if (/deleted_at/.test(String(e.message || ""))) S.noTrash = true;
+    else toast(errText(e), "err");
+    S.trash = [];
+  }
   if (S.route === "trash") R.trash();
 };
 App.restoreItem = async function(kind, id){
@@ -5806,14 +5922,29 @@ App.restoreAll = async function(kind){
   const items = (S.trash || []).filter(x => !kind || x.kind === kind);
   if (!items.length) return;
   if (!confirm(T2("هيترجع " + items.length + " عنصر. تكمل؟", "Restore " + items.length + " items?"))) return;
-  try {
-    for (const it of items) await DB.restore(it.kind, it.id);
-    toast(T2("رجع الكل", "Everything restored"));
-    await DB.loadAll(); await DB.loadBalances(); await App.trashLoad();
-    R.students(); R.groups();
-  } catch (e){ toast(errText(e), "err"); }
+  let ok = 0; const skipped = [];
+  for (const it of items){
+    try { await DB.restore(it.kind, it.id); ok++; }
+    catch (e){ skipped.push({ item: it, why: errText(e) }); }
+  }
+  await DB.loadAll(); await DB.loadBalances(); await App.trashLoad();
+  R.students(); R.groups();
+  if (!skipped.length){ toast(T2("رجع الكل — " + ok + " عنصر", "Restored all " + ok + " items")); return; }
+  /* never half-fail in silence: say exactly how many came back and why the rest did not */
+  UI.openModal(`
+    <div class="modal-h"><div class="modal-t">${T2("رجع " + ok + " من " + items.length, "Restored " + ok + " of " + items.length)}</div>
+      <div class="modal-s">${T2("الباقي ما رجعش، والسبب مكتوب جنبه", "The rest did not come back, with the reason beside each")}</div></div>
+    <div class="modal-b">${skipped.map(x => `<div class="hint" style="margin-bottom:8px"><b>${esc(TRASH.label(x.item.kind))} · ${esc(x.item.title)}</b><br>${esc(x.why)}</div>`).join("")}</div>
+    <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("تمام", "Got it")}</button></div>`);
 };
 R.trash = function(){
+  if (S.noTrash){
+    $("#s-trash").innerHTML = `<div class="sec-head"><div><div class="sec-title">${I18n.d.page.trash[0]}</div></div></div>
+      ${emptyState(T2("السلة محتاجة تحديث الداتابيز", "The trash needs the database update"),
+        T2("شغّل ملف الـ SQL الجديد (القسم ١١) وبعدها السلة هتشتغل. لحد ما تشغّله، البرنامج شغال عادي بس مفيش سلة ولا حذف قابل للاسترجاع.",
+           "Run the new SQL card (section 11) and the trash starts working. Until then the app works normally, without a trash and without restorable deletes."), "", "", IC.alert)}`;
+    return;
+  }
   const items = S.trash || [];
   const rows = items.map(x => `<tr>
       <td><span class="pill p-grey"><i></i>${esc(TRASH.label(x.kind))}</span></td>
@@ -5947,6 +6078,10 @@ App.backup = async function(){
     toast(T2("تم تنزيل نسخة كاملة", "Full backup downloaded"));
   } catch (e){ toast(errText(e), "err"); }
 };
+
+/* ---------- 12. handlers that live in the extra module ---------- */
+App.userSearch = function(v){ S.userQ = v; R.users(); };
+App.userRole = function(v){ S.userRole = v || "all"; R.users(); };
 </script>
 </body>
 </html>
