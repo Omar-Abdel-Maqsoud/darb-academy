@@ -901,6 +901,18 @@ html[data-theme="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-botto
   #s-operator tbody td:last-child::before{display:block;margin-bottom:6px}
   #s-operator tbody td:last-child .t-sub{text-align:start}
 }
+
+/* ---------- filter bar (one row, wraps on a phone) ---------- */
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.fbar .fl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);font-weight:600}
+.fbar .fl .inp{width:150px}
+.btn.on{background:#0A5344 !important;color:#fff !important;border-color:#0A5344 !important}
+@media (max-width:640px){
+  .fbar{gap:6px}
+  .fbar .fl{flex:1 1 46%}
+  .fbar .fl .inp{width:100%}
+  .fbar .search{flex:1 1 100%;width:100% !important}
+}
 </style>
 </head>
 <body>
@@ -1071,11 +1083,13 @@ html[data-theme="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-botto
       <section class="screen" id="s-groups"></section>
       <section class="screen" id="s-att"></section>
       <section class="screen" id="s-fees"></section>
+      <section class="screen" id="s-payments"></section>
       <section class="screen" id="s-msg"></section>
       <section class="screen" id="s-users"></section>
       <section class="screen" id="s-settings"></section>
       <section class="screen" id="s-operator"></section>
       <section class="screen" id="s-support"></section>
+      <section class="screen" id="s-trash"></section>
     </main>
   </div>
 </div>
@@ -1631,6 +1645,12 @@ const IC = {
 };
 
 DICT.ar.nav.operator = "لوحة المشغّل";  DICT.en.nav.operator = "Operator";
+DICT.ar.nav.payments = "سجل الدفعات";  DICT.en.nav.payments = "Payments";
+DICT.ar.nav.trash = "السلة";  DICT.en.nav.trash = "Trash";
+DICT.ar.page.payments = ["سجل الدفعات", "كل دفعة سُجّلت، مع التاريخ والطريقة"];
+DICT.en.page.payments = ["Payments", "Every payment recorded, with date and method"];
+DICT.ar.page.trash = ["السلة", "كل ما حُذف — تقدر ترجّعه في أي وقت"];
+DICT.en.page.trash = ["Trash", "Everything deleted — restore any of it"];
 DICT.ar.page.operator = ["لوحة المشغّل", "كل الأكاديميات تحت إدارتك"];
 DICT.en.page.operator = ["Operator", "Every academy you manage"];
 DICT.ar.page.support = ["عرض الدعم", "قراءة فقط — بموافقة الأكاديمية"];
@@ -1638,15 +1658,15 @@ DICT.en.page.support = ["Support view", "Read-only — with the academy's consen
 
 /* ---------- roles (mirror of the database rules) ---------- */
 const ROLES = {
-  admin:      { ar:"مدير",   en:"Administrator", screens:["dash","students","groups","att","fees","msg","users","settings","operator","support"],
+  admin:      { ar:"مدير",   en:"Administrator", screens:["dash","students","groups","att","fees","payments","msg","users","settings","trash","operator","support"],
                 perms:["students.add","groups.add","att.edit","fees.view","fees.edit","export","users.manage"] },
-  accountant: { ar:"محاسب",  en:"Accountant",    screens:["dash","students","fees","msg"],
+  accountant: { ar:"محاسب",  en:"Accountant",    screens:["dash","students","fees","payments","msg"],
                 perms:["fees.view","fees.edit","export"] },
   teacher:    { ar:"مدرس",  en:"Teacher",       screens:["dash","students","groups","att","msg"],
                 perms:["att.edit"] }
 };
 function can(p){ const r = S.profile && ROLES[S.profile.role]; return !!(r && r.perms.indexOf(p) >= 0); }
-const ACADEMY_SCREENS = ["dash","students","groups","att","fees","msg","users","settings"];
+const ACADEMY_SCREENS = ["dash","students","groups","att","fees","payments","msg","users","settings","trash"];
 function hasAcademy(){ return !!(S.profile && S.profile.academy_id); }
 function canScreen(id){
   if (id === "operator" || id === "support") return !!(S.profile && S.profile.is_operator);
@@ -1673,7 +1693,7 @@ const S = {
   att: { groupId: null, date: null, marks: {}, session: null, hist: null, loading: false },
   fees: { period: null, groupId: "all", rows: [], all: [], loading: false },
   msg: { kind: "fees", groupId: "all", text: {}, balances: {}, selected: {}, sends: [], loading: false },
-  paused: false, readOnly: false, subUntil: null,
+  paused: false, readOnly: false, subUntil: null, onlyOwing: false, balances: {}, trash: [],
   subStart: null, paidUntil: null, giftMonths: 0
 };
 
@@ -1683,10 +1703,12 @@ const NAV = [
   { id:"groups",   icon:IC.groups,   soon:false },
   { id:"att",      icon:IC.att,      soon:false },
   { id:"fees",     icon:IC.fees,     soon:false },
+  { id:"payments", icon:IC.fees,     soon:false },
   { id:"msg",      icon:IC.msg,      soon:false },
   { id:"users",    icon:IC.users,    soon:false },
   { id:"operator", icon:IC.groups,   soon:false },
   { id:"settings", icon:IC.gear,     soon:false },
+  { id:"trash",    icon:IC.trash,    soon:false },
   { id:"support",  icon:IC.search,   soon:false, hidden:true }
 ];
 
@@ -1697,9 +1719,9 @@ const DB = {
     const aid = S.profile.academy_id;
     const [st, gr] = await Promise.all([
       sb.from("students").select("id,name_ar,name_en,parent_ar,parent_en,phone,grade_ar,group_id,fee,female,joined_on,created_at,archived_at")
-        .eq("academy_id", aid).order("created_at", { ascending: false }),
+        .eq("academy_id", aid).is("deleted_at", null).order("created_at", { ascending: false }),
       sb.from("groups").select("id,code,name_ar,name_en,subject_ar,subject_en,sport_ar,sport_en,coach_ar,coach_en,fee,capacity,days,starts_at,birth_year")
-        .eq("academy_id", aid).order("name_ar", { ascending: true })
+        .eq("academy_id", aid).is("deleted_at", null).order("name_ar", { ascending: true })
     ]);
     if (st.error) throw st.error;
     if (gr.error) throw gr.error;
@@ -1713,6 +1735,7 @@ const DB = {
     } else {
       S.staff = [];
     }
+    if (typeof DB.loadBalances === "function") await DB.loadBalances();
   },
   async archiveStudent(id, on){
     if (!AID()) throw NO_ACADEMY();
@@ -1723,9 +1746,8 @@ const DB = {
     return data;
   },
   async deleteStudentHard(id){
-    if (!AID()) throw NO_ACADEMY();
-    const { error } = await sb.from("students").delete().eq("id", id).eq("academy_id", AID());
-    if (error) throw error;
+    /* nothing is erased any more: the student moves to the trash and can be restored */
+    await this.softDelete("students", id, true);
   },
   async addStudent(row){
     const payload = { ...row, academy_id: S.profile.academy_id };
@@ -1747,6 +1769,14 @@ const DB = {
       .eq("id", id).eq("academy_id", S.profile.academy_id);
     if (error) throw error;
     S.students = S.students.filter(s => s.id !== id);
+  },
+  async deleteGroup(id){
+    if (!AID()) throw NO_ACADEMY();
+    await this.softDelete("groups", id, true);
+  },
+  async deleteSession(id){
+    if (!AID()) throw NO_ACADEMY();
+    await this.softDelete("attendance_sessions", id, true);
   },
   async adminSetStaffPassword(userId, password){
     const { data, error } = await sb.rpc("admin_set_staff_password", { p_user_id: userId, p_password: password });
@@ -1798,7 +1828,7 @@ const DB = {
     if (!AID()) return { sessions: [], marks: [] };
     const aid = S.profile.academy_id;
     const ses = await sb.from("attendance_sessions").select("id,session_date")
-      .eq("academy_id", aid).eq("group_id", groupId)
+      .eq("academy_id", aid).eq("group_id", groupId).is("deleted_at", null)
       .order("session_date", { ascending: false }).limit(120);
     if (ses.error) throw ses.error;
     const ids = (ses.data || []).map(x => x.id);
@@ -1858,7 +1888,7 @@ const DB = {
     const aid = S.profile.academy_id;
     const q = await sb.from("payments")
       .select("id,amount,method,note,paid_at,fee_period_id")
-      .eq("academy_id", aid).eq("student_id", studentId)
+      .eq("academy_id", aid).eq("student_id", studentId).is("deleted_at", null)
       .order("paid_at", { ascending: false }).limit(limit || 12);
     if (q.error) throw q.error;
     return q.data || [];
@@ -2635,6 +2665,8 @@ const App = {
     else if (id === "operator") R.operator();
     else if (id === "att"){ R.att(); App.attLoad(); }
     else if (id === "fees"){ R.fees(); App.feesLoad(); }
+    else if (id === "payments"){ R.payments(); App.payLoad(); }
+    else if (id === "trash"){ R.trash(); App.trashLoad(); }
     else if (id === "msg"){ R.msg(); App.msgLoad(); }
     else if (id === "settings") R.settings();
     else if (id === "support") R.support();
@@ -2795,6 +2827,7 @@ R.students = function(){
   const D = I18n.d;
   const q = (S.query || "").trim().toLowerCase();
   let list = (S.stuView === "archived" ? S.students.filter(isArchived) : activeStudents()).filter(s => {
+    if (S.onlyOwing && !(typeof owes === "function" && owes(s.id) > 0)) return false;
     if (S.groupFilter === "none" && s.group_id) return false;
     if (S.groupFilter !== "all" && S.groupFilter !== "none" && s.group_id !== S.groupFilter) return false;
     if (!q) return true;
@@ -2815,7 +2848,7 @@ R.students = function(){
       <td class="num">${can("students.add") ? `<div class="row-actions">
         ${isArchived(s)
           ? `<button class="icon-sm" onclick="App.unarchiveStudent('${s.id}')" title="${T2("استرجاع", "Restore")}">${IC.undo}</button>
-             <button class="icon-sm danger" onclick="UI.hardDelete('${s.id}')" title="${T2("حذف نهائي", "Delete for good")}">${IC.trash}</button>`
+             <button class="icon-sm danger" onclick="UI.hardDelete('${s.id}')" title="${T2("نقل للسلة", "Move to trash")}">${IC.trash}</button>`
           : `<button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل", "Edit")}">${IC.edit}</button>
              <button class="icon-sm" onclick="UI.archiveStudent('${s.id}')" title="${T2("أرشفة", "Archive")}">${IC.box}</button>`}
       </div>` : ""}</td>
@@ -2828,6 +2861,7 @@ R.students = function(){
       <div class="sec-sub">${activeStudents().length} ${T2("{student}", "{students}")} · ${S.groups.length} ${T2("{group}", "{groups}")}</div></div>
     <div class="sec-actions">
       ${reportBar("students")}
+      ${can("students.add") ? `<button class="btn btn-g" onclick="UI.mergeStudents()">${T2("دمج مكرر", "Merge duplicates")}</button>` : ""}
       ${S.students.some(isArchived) ? `<button class="btn btn-g" onclick="App.stuView('${S.stuView === "archived" ? "active" : "archived"}')">${S.stuView === "archived" ? T2("رجوع لل{students}", "Back to {students}") : T2("المؤرشفون", "Archived") + " (" + arNum(S.students.filter(isArchived).length) + ")"}</button>` : ""}
       ${can("students.add") ? `<button class="btn btn-p" onclick="UI.studentModal()">${IC.plus}${D.students.addStudent}</button>` : ""}
     </div>
@@ -2841,6 +2875,7 @@ R.students = function(){
       <div class="search" style="width:240px">${IC.search}
         <input id="stSearch" value="${esc(S.query)}" placeholder="${D.students.searchPh}" oninput="App.search(this.value)"></div>
       <div class="card-a card-a-full">
+        <button class="btn btn-g btn-sm ${S.onlyOwing ? "on" : ""}" onclick="App.onlyOwing(!S.onlyOwing)">${T2("عليهم فلوس", "Owes money")}</button>
         <select class="inp" style="width:200px" onchange="App.filterGroup(this.value)">
           <option value="all" ${S.groupFilter==="all"?"selected":""}>${T2("كل ال{groups}", "All {groups}")}</option>
           <option value="none" ${S.groupFilter==="none"?"selected":""}>${T2("بدون {group}", "No {group}")}</option>
@@ -2859,6 +2894,16 @@ R.students = function(){
   </div>`}`;
 };
 
+App.delGroup = async function(id){
+  if (roBlock()) return;
+  const g = groupById(id);
+  if (!confirm(T2("حذف " + groupName(g) + "؟ لو عليه حصص مسجّلة، الداتابيز هترفض الحذف.", "Delete " + groupName(g) + "? If it has saved sessions, the database will refuse."))) return;
+  try {
+    await DB.deleteGroup(id);
+    toast(T2("اتنقل للسلة — ترجّعه من شاشة السلة", "Moved to the trash — restore it from Trash"));
+    await DB.loadAll(); R.groups(); R.students();
+  } catch (e){ toast(errText(e), "err"); }
+};
 App.stuView = function(v){ S.stuView = v === "archived" ? "archived" : "active"; R.students(); };
 
 App.archiveStudent = async function(id){
@@ -2888,6 +2933,7 @@ App.hardDeleteStudent = async function(id){
   } catch (e){ toast(errText(e), "err"); }
 };
 
+App.onlyOwing = function(v){ S.onlyOwing = !!v; R.students(); };
 App.search = function(v){ S.query = v; R.students(); const el = $("#stSearch"); if (el){ el.focus(); el.setSelectionRange(v.length, v.length); } };
 App.filterGroup = function(v){ S.groupFilter = v; R.students(); };
 
@@ -2903,6 +2949,7 @@ R.groups = function(){
       <td class="hide-sm">${esc(coach || "—")}</td>
       <td class="num">${studentsIn(g.id).length} / ${g.capacity || "—"}</td>
       <td class="num hide-sm">${money(g.fee)}</td>
+      <td class="num">${can("groups.add") ? `<button class="icon-sm danger" onclick="App.delGroup('${g.id}')" title="${T2("حذف", "Delete")}">${IC.trash}</button>` : ""}</td>
     </tr>`;
   }).join("");
 
@@ -2916,7 +2963,7 @@ R.groups = function(){
     <div class="tbl-wrap"><table>
       <thead><tr><th>${T2("ال{group}", "{Group}")}</th><th class="hide-sm">${T2("المادة", "Subject")}</th>
         <th class="hide-sm">${T2("المعلم", "{Teacher}")}</th><th class="num">${T2("ال{students}", "{Students}")}</th>
-        <th class="num hide-sm">${T2("الاشتراك", "Fee")}</th></tr></thead>
+        <th class="num hide-sm">${T2("الاشتراك", "Fee")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
   </div>` : emptyState(T2("لا توجد {groups} بعد", "No {groups} yet"),
       T2("ال{groups} تُدار من قاعدة البيانات. إضافة ال{groups} من التطبيق تأتي في المرحلة القادمة، ويمكن إنشاؤها الآن من لوحة Supabase.", "{Groups} live in the database. Creating them from the app arrives in the next stage; for now they can be added from the Supabase dashboard."))}`;
@@ -2943,7 +2990,7 @@ R.users = function(){
   $("#s-users").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.usr.title}</div><div class="sec-sub">${T2("كل من يستطيع الدخول إلى أكاديميتك", "Everyone who can sign in to your academy")}</div></div>
-    <div class="sec-actions">${can("users.manage") ? `<button class="btn btn-p" onclick="UI.staffModal()">${IC.plus}${D.usr.add}</button>` : ""}</div>
+    <div class="sec-actions">${reportBar("users")}${can("users.manage") ? `<button class="btn btn-p" onclick="UI.staffModal()">${IC.plus}${D.usr.add}</button>` : ""}</div>
   </div>
   <div class="card" style="margin-bottom:14px">
     <div class="card-h">
@@ -4440,16 +4487,18 @@ App.saveStudent = async function(id){
     group_id: $("#stGroup").value || null,
     fee: Number($("#stFee").value || 0)
   };
-  /* the same name, group and phone already on the roster is almost always a double entry */
-  const same = S.students.filter(x => !isArchived(x) && x.id !== id &&
-    String(x.name_ar || "").trim() === nameAr &&
-    (x.group_id || null) === (payload.group_id || null) &&
-    String(x.phone || "").trim() === String(payload.phone || "").trim());
+  /* similar name, same parent number or same group: offer the existing record instead of a second copy */
+  const cands = DUPS.find(payload, id);
   const fp = JSON.stringify([nameAr, payload.group_id || null, String(payload.phone || "").trim()]);
-  if (same.length && window.__dupOk !== fp){
+  if (cands.length && window.__dupOk !== fp){
     window.__dupOk = fp;
-    err.innerHTML = `<div>${T2("فيه {student} تاني بنفس الاسم ورقم ولي الأمر. متأكد إنه مش مكرر؟", "Another {student} already has the same name and the same parent number. Sure it is not a duplicate?")}</div>
-      <button class="btn btn-g btn-sm" style="margin-top:8px" onclick="App.saveStudent('${id || ""}')">${T2("أيوه، متأكد", "Yes, I am sure")}</button>`;
+    err.innerHTML = `<div style="font-weight:600">${T2("هل تقصد واحد من دول؟", "Did you mean one of these?")}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+      ${cands.map(c => `<button class="btn btn-g btn-sm" style="justify-content:space-between" onclick="DUPS.open('${c.student.id}')">
+          <span>${esc(c.student.name_ar || c.student.name_en)} · ${esc(groupName(groupById(c.student.group_id)))}</span>
+          <span class="num" dir="ltr">${esc(c.student.phone || "")}</span></button>`).join("")}
+      </div>
+      <button class="btn btn-g btn-sm" style="margin-top:10px" onclick="App.saveStudent('${id || ""}')">${T2("لأ، ده {student} جديد", "No, this is a new {student}")}</button>`;
     return;
   }
   window.__dupOk = null;
@@ -5031,20 +5080,20 @@ UI.hardDelete = function(id){
   const nm = I18n.lang === "ar" ? (s.name_ar || s.name_en) : (s.name_en || s.name_ar);
   UI.openModal(`
     <div class="modal-h">
-      <div class="modal-t">${T2("حذف نهائي — لا يمكن الرجوع", "Delete for good — this cannot be undone")}</div>
+      <div class="modal-t">${T2("نقل إلى السلة", "Move to the trash")}</div>
       <div class="modal-s">${esc(nm)}</div>
     </div>
     <div class="modal-b">
-      <div class="hint" style="color:#97352F">${T2("هيتم حذف " + esc(nm) + " نهائياً، ومعه كل سجلات الدفع والحضور والاشتراكات بتاعته. مجاميع الشهر والتقارير هتتغيّر بعد الحذف، ومش هينفع ترجّعه.", "This deletes " + esc(nm) + " permanently, together with every payment, attendance record and fee of theirs. This month's totals and your reports will change, and it cannot be undone.")}</div>
-      <div class="hint" style="margin-top:8px">${T2("لو عايز تخفيه من القوايم بس وبياناته تفضل موجودة، استخدم الأرشفة بدل الحذف.", "If you only want them out of the lists and to keep their records, use Archive instead.")}</div>
+      <div class="hint">${T2("هيختفي " + esc(nm) + " من القوايم ومن الحسابات، ومش هيظهر في التقارير. الدفعات والحضور بتوعه بيفضلوا محفوظين في الداتابيز، ومجاميع الشهر بترجع زي ما كانت أول ما ترجّعه.", "They disappear from the lists and the totals, and drop out of the reports. Their payments and attendance stay in the database, and the month's figures come back exactly as they were the moment you restore them.")}</div>
+      <div class="hint" style="margin-top:8px">${T2("تقدر ترجّعه من شاشة السلة في أي وقت — مفيش مسح نهائي في البرنامج.", "You can restore them from the Trash screen at any time — nothing is erased permanently in this app.")}</div>
       <label class="switch-row" style="margin-top:14px">
         <input type="checkbox" id="hardOk" onchange="document.getElementById('hardBtn').disabled = !this.checked">
-        <span>${T2("فاهم إن ده هيحذف سجل المدفوعات نهائياً", "I understand this erases the payment history for good")}</span>
+        <span>${T2("فاهم إنه هيتشال من الحسابات لحد ما أرجّعه", "I understand they leave the totals until I restore them")}</span>
       </label>
     </div>
     <div class="modal-f">
       <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
-      <button class="btn btn-p" id="hardBtn" disabled onclick="UI.closeModal();App.hardDeleteStudent('${id}')" style="background:#97352F">${T2("حذف نهائي", "Delete for good")}</button>
+      <button class="btn btn-p" id="hardBtn" disabled onclick="UI.closeModal();App.hardDeleteStudent('${id}')" style="background:#97352F">${T2("نقل للسلة", "Move to trash")}</button>
     </div>`);
 };
 
@@ -5388,11 +5437,516 @@ function reportBar(kind){
   const canImport = kind === "students" && can("students.add");
   if (!canExport && !canImport) return "";
   return `<div class="rep-bar">
+    ${canExport ? `<button class="btn btn-g btn-sm" onclick="RPT.print('${kind}')">${T2("طباعة / PDF", "Print / PDF")}</button>` : ""}
     ${canExport ? `<button class="btn btn-g btn-sm" onclick="RPT.exportMenu('${kind}')">${T2("تصدير", "Export")}</button>` : ""}
     ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.pickFile('${kind}')">${T2("استيراد", "Import")}</button>` : ""}
     ${canImport ? `<button class="btn btn-g btn-sm" onclick="RPT.template('${kind}')">${T2("قالب فارغ", "Empty template")}</button>` : ""}
   </div>`;
 }
+
+/* =========================================================
+   09 — Trash (soft delete), duplicate detection and merge,
+   print / PDF views, payments log, full backup.
+   Loaded after the screens so it can extend them.
+   ========================================================= */
+
+/* ---------- 1. Arabic normalisation ---------- */
+const AR_STRIP = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+function arNorm(s){
+  return String(s || "")
+    .replace(AR_STRIP, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ئ/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ة/g, "ه")
+    .replace(/[^\u0621-\u064Aa-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+function arKey(s){
+  const n = arNorm(s);
+  return n.split(" ").map(w => (w.length > 3 && w.indexOf("ال") === 0) ? w.slice(2) : w).join(" ").trim();
+}
+function lev(a, b){
+  a = String(a); b = String(b);
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = [], cur = [];
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++){
+    cur[0] = i;
+    for (let j = 1; j <= b.length; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    }
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[b.length];
+}
+function simRatio(a, b){
+  const x = arKey(a), y = arKey(b);
+  if (!x || !y) return 0;
+  if (x === y) return 1;
+  const d = lev(x, y);
+  return 1 - d / Math.max(x.length, y.length);
+}
+function tokenOverlap(a, b){
+  const A = arKey(a).split(" ").filter(Boolean), B = arKey(b).split(" ").filter(Boolean);
+  if (!A.length || !B.length) return 0;
+  const hit = A.filter(w => B.indexOf(w) >= 0).length;
+  return hit / Math.max(A.length, B.length);
+}
+function nameSim(a, b){ return Math.max(simRatio(a, b), tokenOverlap(a, b) * 0.92); }
+
+/* phone: keep the last 9 digits, so 0020/‎+20/0 prefixes all land on the same key */
+function phoneKey(p){
+  const d = String(p || "").replace(/\D/g, "");
+  if (d.length < 7) return "";
+  return d.slice(-9);
+}
+
+const DUPS = {
+  threshold: 0.72,
+  score(st, cand){
+    const p1 = phoneKey(st.phone), p2 = phoneKey(cand.phone);
+    if (p1 && p2 && p1 === p2) return 1;
+    let s = nameSim(st.name_ar || st.name_en, cand.name_ar || cand.name_en);
+    const g1 = st.group_id || null, g2 = cand.group_id || null;
+    if (g1 && g2 && g1 === g2) s += 0.1;
+    const pa = arKey(st.parent_ar || ""), pb = arKey(cand.parent_ar || "");
+    if (pa && pb && (pa === pb || simRatio(pa, pb) > 0.9)) s += 0.05;
+    return Math.min(s, 0.99);
+  },
+  find(st, skipId){
+    return activeStudents()
+      .filter(x => x.id !== skipId)
+      .map(x => ({ student: x, score: this.score(st, x) }))
+      .filter(x => x.score >= this.threshold)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4);
+  },
+  open(id){ UI.closeModal(); UI.studentModal(id); }
+};
+
+/* ---------- 2. trash: one place that lists everything deleted ---------- */
+const TRASH = {
+  kinds: {
+    students:            { table: "students",            ar: "لاعب",     en: "Student" },
+    groups:              { table: "groups",              ar: "فريق",     en: "Group" },
+    payments:            { table: "payments",            ar: "دفعة",     en: "Payment" },
+    fee_periods:         { table: "fee_periods",         ar: "اشتراك شهر", en: "Fee month" },
+    attendance_sessions: { table: "attendance_sessions", ar: "حصة",      en: "Session" }
+  },
+  label(kind){ const k = this.kinds[kind]; return k ? T2(k.ar, k.en) : kind; }
+};
+
+DB.softDelete = async function(table, id, on){
+  if (!AID()) throw NO_ACADEMY();
+  const patch = on === false
+    ? { deleted_at: null, deleted_by: null }
+    : { deleted_at: new Date().toISOString(), deleted_by: S.profile.id };
+  const { error } = await sb.from(table).update(patch).eq("id", id).eq("academy_id", AID());
+  if (error) throw error;
+};
+DB.restore = function(kind, id){ return DB.softDelete(TRASH.kinds[kind].table, id, false); };
+
+DB.trash = async function(){
+  const aid = AID();
+  if (!aid) return [];
+  const [st, gr, py, fp, at] = await Promise.all([
+    sb.from("students").select("id,name_ar,name_en,deleted_at,deleted_by").eq("academy_id", aid).not("deleted_at","is",null),
+    sb.from("groups").select("id,name_ar,name_en,code,deleted_at,deleted_by").eq("academy_id", aid).not("deleted_at","is",null),
+    sb.from("payments").select("id,amount,paid_at,method,deleted_at,deleted_by,student_id,students(name_ar)").eq("academy_id", aid).not("deleted_at","is",null),
+    sb.from("fee_periods").select("id,period,amount,deleted_at,deleted_by,student_id,students(name_ar)").eq("academy_id", aid).not("deleted_at","is",null),
+    sb.from("attendance_sessions").select("id,session_date,deleted_at,deleted_by,group_id,groups(name_ar)").eq("academy_id", aid).not("deleted_at","is",null)
+  ]);
+  const first = [st, gr, py, fp, at].find(r => r.error);
+  if (first) throw first.error;
+  const out = [];
+  const push = (kind, rows, title, sub) => (rows || []).forEach(r => out.push({
+    kind, id: r.id, title: title(r), sub: sub ? sub(r) : "", at: r.deleted_at, by: r.deleted_by
+  }));
+  push("students", st.data, r => (I18n.lang === "ar" ? r.name_ar : (r.name_en || r.name_ar)), () => "");
+  push("groups", gr.data, r => (I18n.lang === "ar" ? r.name_ar : (r.name_en || r.name_ar)), r => r.code || "");
+  push("payments", py.data, r => money(r.amount), r => ((r.students && r.students.name_ar) || "") + " · " + fmtDate(String(r.paid_at || "").slice(0,10)));
+  push("fee_periods", fp.data, r => monthLabel(r.period) + " · " + money(r.amount), r => (r.students && r.students.name_ar) || "");
+  push("attendance_sessions", at.data, r => fmtDate(r.session_date), r => (r.groups && r.groups.name_ar) || "");
+  return out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+};
+
+/* ---------- 3. merge two students into one ---------- */
+DB.mergeStudents = async function(keepId, dropId){
+  if (!AID()) throw NO_ACADEMY();
+  const aid = AID();
+  const up = async (table, extra) => {
+    const { error } = await sb.from(table).update({ student_id: keepId }).eq("student_id", dropId).eq("academy_id", aid);
+    if (error) throw error;
+  };
+  /* attendance marks collide on (session_id, student_id): drop the duplicate mark first */
+  const keepMarks = await sb.from("attendance_marks").select("session_id").eq("student_id", keepId);
+  if (keepMarks.error) throw keepMarks.error;
+  const have = new Set((keepMarks.data || []).map(m => m.session_id));
+  const dropMarks = await sb.from("attendance_marks").select("id,session_id").eq("student_id", dropId);
+  if (dropMarks.error) throw dropMarks.error;
+  for (const m of (dropMarks.data || [])){
+    if (have.has(m.session_id)) await sb.from("attendance_marks").delete().eq("id", m.id);
+  }
+  const left = await sb.from("attendance_marks").update({ student_id: keepId }).eq("student_id", dropId);
+  if (left.error) throw left.error;
+  await up("payments");
+  await up("fee_periods");
+  await DB.softDelete("students", dropId);
+};
+
+/* ---------- 4. balances (for the owes filter and the print header) ---------- */
+DB.loadBalances = async function(){
+  S.balances = {};
+  if (!AID()) return S.balances;
+  const { data, error } = await sb.from("v_student_balance").select("student_id,balance").eq("academy_id", AID());
+  if (error){ S.balances = {}; return S.balances; }
+  (data || []).forEach(r => {
+    S.balances[r.student_id] = (S.balances[r.student_id] || 0) + Number(r.balance || 0);
+  });
+  return S.balances;
+};
+function owes(id){ return Math.max(0, Math.round((S.balances && S.balances[id]) || 0)); }
+
+/* ---------- 5. print / PDF ---------- */
+const PRINT = {
+  css: `
+  @page { size: A4; margin: 12mm 10mm; }
+  #printArea { display: none; }
+  @media print {
+    html, body { background: #fff !important; }
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #111; }
+    #printArea .p-head { display: flex; align-items: center; gap: 10mm; border-bottom: 1.5pt solid #0A5344; padding-bottom: 3mm; margin-bottom: 4mm; }
+    #printArea .p-logo { width: 16mm; height: 16mm; object-fit: contain; }
+    #printArea .p-acad { font-size: 15pt; font-weight: 700; }
+    #printArea .p-title { font-size: 12pt; margin-top: 1mm; }
+    #printArea .p-meta { font-size: 8.5pt; color: #444; margin-top: 1mm; }
+    #printArea table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    #printArea thead { display: table-header-group; }
+    #printArea th { background: #EAF1EE !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+                    text-align: right; padding: 1.6mm 1.4mm; border-bottom: 1pt solid #9bb3ab; font-weight: 700; }
+    #printArea td { padding: 1.4mm; border-bottom: .4pt solid #d7dedb; text-align: right; vertical-align: top; }
+    #printArea tr { page-break-inside: avoid; }
+    #printArea .p-foot { margin-top: 4mm; font-size: 7.5pt; color: #666; display: flex; justify-content: space-between; }
+    #printArea .p-num { text-align: left; direction: ltr; }
+  }`,
+  mount(){
+    if (document.getElementById("printArea")) return;
+    const st = document.createElement("style");
+    st.textContent = this.css;
+    document.head.appendChild(st);
+    const d = document.createElement("div");
+    d.id = "printArea";
+    document.body.appendChild(d);
+  },
+  sheet(kind){
+    this.mount();
+    const c = RPT.cfg(kind);
+    const head = c.headers();
+    const rows = c.rows();
+    const academy = (S.academy && S.academy.name_ar) || "درب";
+    const logo = (S.academy && S.academy.id && window.Logo) ? Logo.url(S.academy.id) : "";
+    const esc2 = v => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const filters = (RPT.filterLine ? RPT.filterLine(kind) : "");
+    const body = rows.map(r => "<tr>" + r.map(cell => `<td>${esc2(cell)}</td>`).join("") + "</tr>").join("");
+    document.getElementById("printArea").innerHTML = `
+      <div class="p-head">
+        ${logo ? `<img class="p-logo" src="${logo}" alt="">` : ""}
+        <div>
+          <div class="p-acad">${esc2(academy)}</div>
+          <div class="p-title">${esc2(c.sheetName ? c.sheetName() : kind)}</div>
+          <div class="p-meta">${esc2(filters || "")}${filters ? " · " : ""}${T2("عدد الصفوف", "Rows")}: ${rows.length} · ${fmtDate(todayISO())}</div>
+        </div>
+      </div>
+      <table><thead><tr>${head.map(h => `<th>${esc2(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
+      <div class="p-foot"><span>${esc2(academy)} — ${T2("درب لإدارة الأكاديميات", "Darb Academy Suite")}</span>
+        <span class="p-num">${esc2((S.profile && S.profile.name_ar) || "")}</span></div>`;
+    return rows.length;
+  },
+  go(kind){
+    const n = this.sheet(kind);
+    if (!n){ toast(T2("لا يوجد شيء لطباعته", "Nothing to print"), "err"); return; }
+    setTimeout(() => window.print(), 120);
+  }
+};
+RPT.print = function(kind){ PRINT.go(kind); };
+
+/* ---------- 6. full backup ---------- */
+DB.fullBackup = async function(){
+  const aid = AID();
+  if (!aid) throw NO_ACADEMY();
+  const tables = ["academies","groups","students","fee_periods","payments","attendance_sessions","attendance_marks","message_templates","message_sends"];
+  const out = { exported_at: new Date().toISOString(), academy_id: aid, version: (typeof VERSION !== "undefined" ? VERSION : ""), tables: {} };
+  for (const t of tables){
+    let q = sb.from(t).select("*");
+    if (t !== "academies") q = q.eq("academy_id", aid);
+    else q = q.eq("id", aid);
+    const { data, error } = await q;
+    if (error) throw error;
+    out.tables[t] = data || [];
+  }
+  return out;
+};
+
+/* ---------- 7. payments log ---------- */
+S.pay = { from: "", to: "", method: "all", q: "", rows: [], loading: false };
+DB.loadPayments = async function(){
+  if (!AID()) return [];
+  let q = sb.from("payments")
+    .select("id,amount,method,paid_at,note,fee_period_id,student_id,students(name_ar,name_en),fee_periods(period)")
+    .eq("academy_id", AID()).is("deleted_at", null)
+    .order("paid_at", { ascending: false }).limit(500);
+  const P = S.pay;
+  if (P.from) q = q.gte("paid_at", P.from + "T00:00:00");
+  if (P.to) q = q.lte("paid_at", P.to + "T23:59:59");
+  if (P.method !== "all") q = q.eq("method", P.method);
+  const { data, error } = await q;
+  if (error) throw error;
+  const term = (P.q || "").trim().toLowerCase();
+  return (data || []).filter(r => !term ||
+    String((r.students && (r.students.name_ar || r.students.name_en)) || "").toLowerCase().includes(term));
+};
+function payMethodName(m){
+  return ({ cash: T2("نقدي", "Cash"), transfer: T2("تحويل", "Transfer"), wallet: T2("محفظة", "Wallet"), card: T2("بطاقة", "Card") })[m] || m;
+}
+App.payLoad = async function(){
+  if (!hasAcademy()) return;
+  S.pay.loading = true;
+  try { S.pay.rows = await DB.loadPayments(); }
+  catch (e){ toast(errText(e), "err"); }
+  finally { S.pay.loading = false; if (S.route === "payments") R.payments(); }
+};
+App.payFilter = function(k, v){
+  if (k === "method") S.pay.method = v;
+  else if (k === "from") S.pay.from = v;
+  else if (k === "to") S.pay.to = v;
+  else if (k === "q") S.pay.q = v;
+  App.payLoad();
+};
+App.payReset = function(){ S.pay = { from: "", to: "", method: "all", q: "", rows: S.pay.rows, loading: false }; App.payLoad(); };
+App.delPayment = async function(id){
+  if (roBlock()) return;
+  if (!confirm(T2("هتتنقل الدفعة للسلة، وتقدر ترجّعها في أي وقت. تكمل؟", "The payment moves to the trash and can be restored at any time. Continue?"))) return;
+  try {
+    await DB.softDelete("payments", id);
+    toast(T2("اتنقلت للسلة — ترجّعها من شاشة السلة", "Moved to the trash — restore it from Trash"));
+    await App.payLoad(); await DB.loadBalances();
+  } catch (e){ toast(errText(e), "err"); }
+};
+
+function filterChip(label, on, onclick){
+  return `<button class="btn btn-g btn-sm ${on ? "on" : ""}" onclick="${onclick}">${esc(label)}</button>`;
+}
+
+R.payments = function(){
+  const P = S.pay;
+  const rows = (P.rows || []).map(r => {
+    const st = r.students || {};
+    const nm = I18n.lang === "ar" ? (st.name_ar || st.name_en || "") : (st.name_en || st.name_ar || "");
+    return `<tr>
+      <td><div class="strong">${esc(nm)}</div><div class="t-sub">${esc((r.fee_periods && monthLabel(r.fee_periods.period)) || "")}</div></td>
+      <td class="num">${money(r.amount)}</td>
+      <td class="hide-sm">${esc(payMethodName(r.method))}</td>
+      <td class="hide-sm num" dir="ltr">${esc(String(r.paid_at || "").slice(0,10))}</td>
+      <td class="num">${can("fees.edit") ? `<button class="icon-sm danger" onclick="App.delPayment('${r.id}')" title="${T2("حذف", "Delete")}">${IC.trash}</button>` : ""}</td>
+    </tr>`;
+  }).join("");
+  const total = (P.rows || []).reduce((n, r) => n + Number(r.amount || 0), 0);
+  $("#s-payments").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${I18n.d.page.payments[0]}</div>
+      <div class="sec-sub">${arNum((P.rows || []).length)} ${T2("دفعة", "payments")} · ${money(total)}</div></div>
+    <div class="sec-actions">${reportBar("payments")}</div>
+  </div>
+  <div class="card">
+    <div class="card-h fbar">
+      <label class="fl" style="flex:1 1 100%">${T2("بحث", "Search")}
+        <input class="inp" style="width:100%" value="${esc(P.q || "")}" placeholder="${T2("اسم ال{student}", "Student name")}" oninput="App.payFilter('q', this.value)"></label>
+      <label class="fl">${T2("من", "From")}<input class="inp" type="date" value="${esc(P.from)}" onchange="App.payFilter('from', this.value)"></label>
+      <label class="fl">${T2("إلى", "To")}<input class="inp" type="date" value="${esc(P.to)}" onchange="App.payFilter('to', this.value)"></label>
+      <label class="fl">${T2("الطريقة", "Method")}
+        <select class="inp" onchange="App.payFilter('method', this.value)">
+          <option value="all" ${P.method === "all" ? "selected" : ""}>${T2("الكل", "All")}</option>
+          ${["cash","transfer","wallet","card"].map(m => `<option value="${m}" ${P.method === m ? "selected" : ""}>${payMethodName(m)}</option>`).join("")}
+        </select></label>
+      <button class="btn btn-g btn-sm" onclick="App.payReset()">${T2("مسح", "Clear")}</button>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>${T2("ال{student}", "{Student}")}</th><th class="num">${T2("المبلغ", "Amount")}</th>
+        <th class="hide-sm">${T2("الطريقة", "Method")}</th><th class="hide-sm num">${T2("التاريخ", "Date")}</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5"><div class="empty">${T2("لا توجد دفعات في هذه الفترة", "No payments in this range")}</div></td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+};
+
+/* ---------- 8. trash screen ---------- */
+App.trashLoad = async function(){
+  if (!hasAcademy()) return;
+  try { S.trash = await DB.trash(); } catch (e){ toast(errText(e), "err"); S.trash = []; }
+  if (S.route === "trash") R.trash();
+};
+App.restoreItem = async function(kind, id){
+  if (roBlock()) return;
+  try {
+    await DB.restore(kind, id);
+    toast(T2("رجع زي ما كان", "Restored"));
+    await DB.loadAll(); await DB.loadBalances();
+    await App.trashLoad();
+    R.students(); R.groups();
+  } catch (e){ toast(errText(e), "err"); }
+};
+App.restoreAll = async function(kind){
+  if (roBlock()) return;
+  const items = (S.trash || []).filter(x => !kind || x.kind === kind);
+  if (!items.length) return;
+  if (!confirm(T2("هيترجع " + items.length + " عنصر. تكمل؟", "Restore " + items.length + " items?"))) return;
+  try {
+    for (const it of items) await DB.restore(it.kind, it.id);
+    toast(T2("رجع الكل", "Everything restored"));
+    await DB.loadAll(); await DB.loadBalances(); await App.trashLoad();
+    R.students(); R.groups();
+  } catch (e){ toast(errText(e), "err"); }
+};
+R.trash = function(){
+  const items = S.trash || [];
+  const rows = items.map(x => `<tr>
+      <td><span class="pill p-grey"><i></i>${esc(TRASH.label(x.kind))}</span></td>
+      <td><div class="strong">${esc(x.title)}</div><div class="t-sub">${esc(x.sub || "")}</div></td>
+      <td class="hide-sm num" dir="ltr">${esc(String(x.at || "").slice(0,16).replace("T"," "))}</td>
+      <td class="num"><button class="btn btn-g btn-sm" onclick="App.restoreItem('${x.kind}','${x.id}')">${T2("استرجاع", "Restore")}</button></td>
+    </tr>`).join("");
+  $("#s-trash").innerHTML = `
+  <div class="sec-head">
+    <div><div class="sec-title">${I18n.d.page.trash[0]}</div>
+      <div class="sec-sub">${T2("كل حاجة محذوفة بتفضل هنا للأبد — مفيش مسح تلقائي", "Everything deleted stays here forever — nothing is purged automatically")}</div></div>
+    <div class="sec-actions">
+      ${items.length ? `<button class="btn btn-g btn-sm" onclick="App.restoreAll()">${T2("استرجاع الكل", "Restore all")}</button>` : ""}
+      <button class="btn btn-g btn-sm" onclick="App.backup()">${T2("نسخة احتياطية كاملة", "Full backup")}</button>
+      ${reportBar("trash")}
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>${T2("النوع", "Type")}</th><th>${T2("العنصر", "Item")}</th>
+        <th class="hide-sm num">${T2("تاريخ الحذف", "Deleted")}</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="4"><div class="empty">${T2("السلة فاضية", "The trash is empty")}</div></td></tr>`}</tbody>
+    </table></div>
+  </div>
+  <div class="hint" style="margin-top:10px">${T2("الحذف مبيّمسحش حاجة من الداتابيز: الدفعة أو ال{student} بيتشال من الحسابات والقوايم بس، ويرجع زي ما كان بالزرار. عشان كده الأرقام بتتغيّر مع الحذف وترجع مع الاسترجاع.", "Nothing is erased from the database: a payment or a {student} leaves the totals and the lists, and the button puts it back exactly as it was. That is why the figures change on delete and return on restore.")}</div>`;
+};
+
+/* ---------- 9. merge two students ---------- */
+UI.mergeStudents = function(){
+  if (roBlock()) return;
+  const opts = activeStudents().map(s => `<option value="${s.id}">${esc((s.name_ar || "") + (s.phone ? " · " + s.phone : ""))}</option>`).join("");
+  UI.openModal(`
+    <div class="modal-h"><div class="modal-t">${T2("دمج {student} مكرر", "Merge a duplicate {student}")}</div>
+      <div class="modal-s">${T2("اختار الاتنين، وحدد مين يفضل. كل الدفعات والاشتراكات والحضور هتتنقل للباقي، والتاني هيروح للسلة.", "Pick both, then which one stays. Every payment, fee month and attendance mark moves to the survivor, and the other goes to the trash.")}</div></div>
+    <div class="modal-b">
+      <div class="field"><label>${T2("الأول", "First")}</label><select class="inp" id="mgA" onchange="UI.mergePreview()">${opts}</select></div>
+      <div class="field"><label>${T2("التاني", "Second")}</label><select class="inp" id="mgB" onchange="UI.mergePreview()">${opts}</select></div>
+      <div class="field"><label>${T2("مين يفضل؟", "Who survives?")}</label>
+        <select class="inp" id="mgKeep"><option value="A">${T2("الأول", "First")}</option><option value="B">${T2("التاني", "Second")}</option></select></div>
+      <div id="mgPrev" class="hint"></div>
+      <div class="auth-err" id="mgErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" onclick="App.mergeNow()">${T2("دمج", "Merge")}</button>
+    </div>`);
+  setTimeout(() => UI.mergePreview(), 60);
+};
+UI.mergePreview = function(){
+  const A = $("#mgA"), B = $("#mgB"), box = $("#mgPrev");
+  if (!A || !B || !box) return;
+  const a = S.students.find(x => x.id === A.value), b = S.students.find(x => x.id === B.value);
+  if (!a || !b || a.id === b.id){ box.textContent = T2("اختار اتنين مختلفين", "Pick two different students"); return; }
+  const sum = id => {
+    const pays = (S.pay.rows || []).filter(r => r.student_id === id);
+    return { pays: pays.length, paid: pays.reduce((n, r) => n + Number(r.amount || 0), 0) };
+  };
+  const sa = sum(a.id), sb = sum(b.id);
+  box.innerHTML = `<b>${esc(a.name_ar)}</b>: ${arNum(sa.pays)} ${T2("دفعة", "payments")} · ${money(sa.paid)}<br>
+                   <b>${esc(b.name_ar)}</b>: ${arNum(sb.pays)} ${T2("دفعة", "payments")} · ${money(sb.paid)}`;
+};
+App.mergeNow = async function(){
+  const A = $("#mgA"), B = $("#mgB"), K = $("#mgKeep"), err = $("#mgErr");
+  if (!A || !B) return;
+  if (A.value === B.value){ err.textContent = T2("اختار اتنين مختلفين", "Pick two different students"); return; }
+  const keep = K.value === "A" ? A.value : B.value;
+  const drop = K.value === "A" ? B.value : A.value;
+  try {
+    await DB.mergeStudents(keep, drop);
+    UI.closeModal();
+    toast(T2("تم الدمج — المكرر اتنقل للسلة", "Merged — the duplicate is in the trash"));
+    await DB.loadAll(); await DB.loadBalances();
+    if (S.route === "payments") App.payLoad();
+    R.students();
+  } catch (e){ err.textContent = errText(e); }
+};
+
+/* ---------- 10. report configs for the new screens ---------- */
+RPT.filterLine = function(kind){
+  const P = S.pay;
+  if (kind === "payments"){
+    const bits = [];
+    if (P.from) bits.push(T2("من ", "from ") + P.from);
+    if (P.to) bits.push(T2("إلى ", "to ") + P.to);
+    if (P.method !== "all") bits.push(T2("الطريقة: ", "method: ") + payMethodName(P.method));
+    if (P.q) bits.push(T2("بحث: ", "search: ") + P.q);
+    return bits.join(" · ");
+  }
+  if (kind === "students"){
+    const bits = [];
+    if (S.query) bits.push(T2("بحث: ", "search: ") + S.query);
+    if (S.groupFilter !== "all") bits.push(T2("ال{group}: ", "{Group}: ") + (S.groupFilter === "none" ? T2("بدون", "none") : groupName(groupById(S.groupFilter))));
+    if (S.stuView === "archived") bits.push(T2("المؤرشفون", "Archived"));
+    if (S.onlyOwing) bits.push(T2("عليهم فلوس", "Owes money"));
+    return bits.join(" · ");
+  }
+  if (kind === "fees") return monthLabel(S.fees.period) + (S.fees.groupId !== "all" ? " · " + groupName(groupById(S.fees.groupId)) : "");
+  if (kind === "att"){
+    const g = groupById(S.att.groupId);
+    return (g ? groupName(g) : "") + (S.att.date ? " · " + fmtDate(S.att.date) : "");
+  }
+  return "";
+};
+
+RPT.register("payments", {
+  sheetName: () => T2("سجل الدفعات", "Payments"),
+  headers: () => [T2("ال{student}", "{Student}"), T2("المبلغ", "Amount"), T2("الطريقة", "Method"), T2("التاريخ", "Date"), T2("الشهر", "Month"), T2("ملاحظة", "Note")],
+  rows: () => (S.pay.rows || []).map(r => {
+    const st = r.students || {};
+    return [st.name_ar || st.name_en || "", Number(r.amount || 0), payMethodName(r.method),
+            String(r.paid_at || "").slice(0,10), (r.fee_periods && r.fee_periods.period) || "", r.note || ""];
+  })
+});
+RPT.register("trash", {
+  sheetName: () => T2("السلة", "Trash"),
+  headers: () => [T2("النوع", "Type"), T2("العنصر", "Item"), T2("تفاصيل", "Details"), T2("تاريخ الحذف", "Deleted")],
+  rows: () => (S.trash || []).map(x => [TRASH.label(x.kind), x.title, x.sub || "", String(x.at || "").slice(0,19).replace("T", " ")])
+});
+RPT.register("users", {
+  sheetName: () => T2("الموظفون", "Staff"),
+  headers: () => [T2("الاسم", "Name"), T2("اسم الدخول", "Username"), T2("الدور", "Role"), T2("تاريخ الإضافة", "Added")],
+  rows: () => (S.staff || []).map(u => [u.name_ar || u.name_en || "", u.username || "", roleName(u.role), String(u.created_at || "").slice(0,10)])
+});
+
+/* ---------- 11. backup + merge buttons on the students screen ---------- */
+App.backup = async function(){
+  try {
+    const data = await DB.fullBackup();
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    RPT.download(blob, "backup-" + ((S.academy && S.academy.slug) || "academy") + "-" + todayISO() + ".json");
+    toast(T2("تم تنزيل نسخة كاملة", "Full backup downloaded"));
+  } catch (e){ toast(errText(e), "err"); }
+};
 </script>
 </body>
 </html>
