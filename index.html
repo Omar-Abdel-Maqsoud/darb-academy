@@ -755,7 +755,8 @@ html[dir="rtl"] .auth-brand .auth-theme{margin-inline-start:0}
 .ava.has-logo{background-size:cover;background-position:center}
 .ava-sm{width:28px;height:28px;border-radius:8px;font-size:10.5px}
 .auth-logo{width:64px;height:64px;border-radius:16px;margin:0 auto 12px;background-size:cover;background-position:center;
-  background-color:var(--brand-50);border:1px solid var(--line);display:block}
+  background-color:var(--brand-50);border:1px solid var(--line);display:grid;place-items:center;position:relative;
+  overflow:hidden;color:var(--brand-700);font-weight:800;font-size:20px;letter-spacing:.5px;line-height:1}
 .auth-logo.hide{display:none}
 .logo-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .logo-prev{width:72px;height:72px;border-radius:16px;background:var(--brand-50);color:var(--brand-700);
@@ -1043,6 +1044,15 @@ html[data-theme="slate"][data-mode="dark"]{
 .theme-sw i{flex:1}
 .theme-nm{font-size:12.2px;font-weight:600;text-align:center;color:var(--ink)}
 .theme-card .chk{position:absolute;opacity:0;pointer-events:none}
+
+/* ===== sign-in: pick the kind first ===== */
+.type-pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px}
+.type-pick button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);
+  border-radius:9px;padding:9px 6px;font-size:12.4px;font-weight:600;line-height:1.3;transition:.14s}
+.type-pick button:hover{border-color:var(--brand)}
+.type-pick button.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:var(--sh-1)}
+html[dir="rtl"] .type-pick button{font-size:12.8px}
+@media (max-width:420px){.type-pick{grid-template-columns:1fr}.type-pick button{padding:10px 8px;text-align:center}}
 </style>
 </head>
 <body>
@@ -1068,9 +1078,16 @@ html[data-theme="slate"][data-mode="dark"]{
     <div class="auth-title" id="loginTitle">تسجيل الدخول</div>
     <div class="auth-sub" id="loginSub">ادخل باسم المستخدم وكلمة المرور</div>
     <form id="loginForm" onsubmit="Auth.submitLogin(event)" autocomplete="off">
-      <div class="field" id="academyField"><label id="lblAcademy">الأكاديمية / السنتر</label>
+      <div class="field" id="academyField"><label id="lblType">بتدخل على إيه؟</label>
+        <div class="type-pick" id="loginType">
+          <button type="button" data-t="edu" onclick="Auth.pickType('edu')">سنتر تعليمي</button>
+          <button type="button" data-t="academy" onclick="Auth.pickType('academy')">أكاديمية</button>
+          <button type="button" data-t="sport" onclick="Auth.pickType('sport')">أكاديمية رياضية</button>
+        </div>
+        <label id="lblAcademy" style="margin-top:10px">الأكاديمية / السنتر</label>
         <select class="inp" id="loginAcademy" onchange="Auth.updateLoginLogo()"></select>
-        <input class="inp hide" id="loginSlug" dir="ltr" placeholder="academy-slug" spellcheck="false"></div>
+        <input class="inp hide" id="loginSlug" dir="ltr" placeholder="academy-slug" spellcheck="false">
+        <div class="t-sub" id="loginSlugHint" style="margin-top:5px"></div></div>
       <div class="field"><label id="lblUser">اسم المستخدم</label>
         <input class="inp" id="loginUser" autocomplete="username" spellcheck="false"></div>
       <div class="field"><label id="lblPass">كلمة المرور</label>
@@ -1121,14 +1138,14 @@ html[data-theme="slate"][data-mode="dark"]{
         <input class="inp" id="setAcEn" dir="ltr" placeholder="Elite Academy" oninput="Auth.suggestSlug()"></div>
       <div class="field"><label id="lblSlug">الرابط المختصر للأكاديمية</label>
         <input class="inp" id="setSlug" dir="ltr" placeholder="elite-academy" spellcheck="false" oninput="Auth.slugTouched=true">
-        <div class="hint" id="slugHint">يُستخدم في تسجيل الدخول ولا يتغير بعد الإنشاء</div></div>
-      <div class="field"><label id="lblType">نوع الأكاديمية</label>
+        <div class="hint" id="setupSlugHint">يُستخدم في تسجيل الدخول ولا يتغير بعد الإنشاء</div></div>
+      <div class="field"><label id="lblSetupType">نوع الأكاديمية</label>
         <div class="type-grid" data-novoc>
-          <button type="button" class="type-card on" data-type="academy" onclick="Auth.pickType('academy')">
+          <button type="button" class="type-card on" data-type="academy" onclick="Auth.pickSetupType('academy')">
             <div class="type-t">أكاديمية تعليمية</div><div class="type-s">مجموعة · مدرّس · مادة · حصة دراسية</div></button>
-          <button type="button" class="type-card" data-type="edu" onclick="Auth.pickType('edu')">
+          <button type="button" class="type-card" data-type="edu" onclick="Auth.pickSetupType('edu')">
             <div class="type-t">سنتر تعليمي</div><div class="type-s">نفس النظام، بمفردات السنتر</div></button>
-          <button type="button" class="type-card" data-type="sport" onclick="Auth.pickType('sport')">
+          <button type="button" class="type-card" data-type="sport" onclick="Auth.pickSetupType('sport')">
             <div class="type-t">أكاديمية رياضية</div><div class="type-s">فريق · مدرب · رياضة · حصة تدريب</div></button>
         </div>
       </div>
@@ -1660,7 +1677,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.4", at: "2026-12-29T22:56:03+02:00" };
+const BUILD = { version: "3.5", at: "2026-12-29T23:07:59+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -2198,6 +2215,11 @@ const DB = {
     const row = Array.isArray(data) ? data[0] : data;
     return row || { active:false, granted_at:null, expires_at:null, seconds_left:0 };
   },
+  async setAcademyType(value){
+    const { data, error } = await sb.rpc("set_academy_type", { p_type: value });
+    if (error) throw error;
+    return data;
+  },
   async setMyTheme(value){
     const { error } = await sb.rpc("set_my_theme", { p_value: value });
     if (error) throw error;
@@ -2532,6 +2554,28 @@ const Auth = {
   lockedSlug: "",        // set when the page is opened through ?a=<slug>
   lockedAcademy: null,
 
+  TYPE_KEY: "darb.logintype",
+  type(){ 
+    try { return localStorage.getItem(this.TYPE_KEY) || "edu"; } catch (e) { return "edu"; }
+  },
+  typeLabel(t){
+    return t === "academy" ? T2("أكاديمية", "Academy")
+      : t === "sport" ? T2("أكاديمية رياضية", "Sports academy")
+      : T2("سنتر تعليمي", "Teaching centre");
+  },
+  pickType(t){
+    if (t !== "edu" && t !== "academy" && t !== "sport") t = "edu";
+    try { localStorage.setItem(this.TYPE_KEY, t); } catch (e) {}
+    this.paintType();
+    this.loadAcademies();
+  },
+  paintType(){
+    const t = this.type();
+    $$("#loginType button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+    const lt = $("#lblType"); if (lt) lt.textContent = T2("بتدخل على إيه؟", "What are you signing in to?");
+    const la = $("#lblAcademy"); if (la) la.textContent = this.typeLabel(t);
+    const ts = $("#toSetup"); if (ts) ts.textContent = T2("أول مرة؟ اعمل " + this.typeLabel(t), "First time? Create a " + this.typeLabel(t));
+  },
   labels(){
     const ar = I18n.lang === "ar";
     const set = (id, txt) => { const el = $("#" + id); if (el) el.textContent = txt; };
@@ -2549,7 +2593,7 @@ const Auth = {
     }
     set("lblAcademy", T2("الأكاديمية / السنتر", "Academy or centre"));
     set("lblSlug", T2("الرابط المختصر للأكاديمية", "Academy short link"));
-    set("slugHint", T2("يُستخدم في تسجيل الدخول ولا يتغير بعد الإنشاء", "Used for sign-in; it cannot change after creation"));
+    set("setupSlugHint", T2("يُستخدم في تسجيل الدخول ولا يتغير بعد الإنشاء", "Used for sign-in; it cannot change after creation"));
     set("lblUser", T2("اسم المستخدم", "Username"));
     set("lblPass", T2("كلمة المرور", "Password"));
     set("loginBtn", T2("دخول", "Sign in"));
@@ -2569,7 +2613,7 @@ const Auth = {
       : T2("اسم الأكاديمية وحساب المدير — خطوة واحدة فقط", "Academy name and the owner account — one step"));
     set("lblAcAr", T2("اسم الأكاديمية بالعربية", "Academy name in Arabic"));
     set("lblAcEn", T2("الاسم بالإنجليزية", "Name in English"));
-    set("lblType", T2("نوع الأكاديمية", "Academy type"));
+    set("lblSetupType", T2("نوع الأكاديمية", "Academy type"));
     set("lblOwner", T2("اسمك", "Your name"));
     set("lblUser2", T2("اسم المستخدم للمدير", "Admin username"));
     set("lblPass2", T2("كلمة المرور", "Password"));
@@ -2666,14 +2710,21 @@ const Auth = {
     }
     const sel = $("#loginAcademy"), inp = $("#loginSlug");
     if (!sel || !inp) return list;
-    const opOpt = "";
-    if (list.length){
+    const want = this.type();
+    const mine = list.filter(a => (a.type || "edu") === want);
+    if (mine.length){
       sel.classList.remove("hide"); inp.classList.add("hide");
-      sel.innerHTML = list.map(a => `<option value="${esc(a.slug)}">${esc(I18n.lang === "ar" ? (a.name_ar || a.name_en) : (a.name_en || a.name_ar))} — ${esc(a.slug)}</option>`).join("");
-      if (list.length === 1) sel.selectedIndex = 0;
+      sel.innerHTML = mine.map(a => `<option value="${esc(a.slug)}">${esc(I18n.lang === "ar" ? (a.name_ar || a.name_en) : (a.name_en || a.name_ar))} — ${esc(a.slug)}</option>`).join("");
+      if (mine.length === 1) sel.selectedIndex = 0;
       this.updateLoginLogo();
     } else {
       sel.classList.add("hide"); inp.classList.remove("hide");
+      sel.innerHTML = "";   // a stale code from the previous kind must never be submitted
+      if (list.length){
+        const hint = $("#loginSlugHint");
+        if (hint) hint.textContent = T2("مفيش " + this.typeLabel(want) + " مسجّل بالاسم ده — اكتب الكود بتاعه.",
+                                        "No " + this.typeLabel(want) + " is registered — type its code.");
+      }
     }
     return list;
   },
@@ -2757,7 +2808,7 @@ const Auth = {
     this.labels();
     const err = $("#setupErr"); if (err) err.textContent = "";
   },
-  pickType(t){
+  pickSetupType(t){
     this.setupType = t;
     $$("#setupCard .type-card").forEach(c => c.classList.toggle("on", c.dataset.type === t));
   },
@@ -2769,10 +2820,22 @@ const Auth = {
     const err = $("#loginErr"), btn = $("#loginBtn");
     const sel = $("#loginAcademy"), slugInput = $("#loginSlug");
     const isOperator = this.loginMode === "operator";
-    const slug = isOperator ? "" : (this.lockedSlug || (S.academies.length ? (sel.value || "") : (slugInput.value || ""))).trim().toLowerCase();
+    /* take the code from whatever is actually on screen: the list, or the typed code */
+    const shown = sel && !sel.classList.contains("hide") ? (sel.value || "") : "";
+    const slug = isOperator ? "" : (this.lockedSlug || shown || (slugInput && slugInput.value) || "").trim().toLowerCase();
     err.textContent = "";
     if (!isOperator && !slug){ err.textContent = T2("اختر الأكاديمية أولاً", "Choose your academy first"); return; }
     if (!u || !p){ err.textContent = T2("أدخل اسم المستخدم وكلمة المرور", "Enter your username and password"); return; }
+    if (!isOperator && slug){
+      const known = (S.academies || []).find(a => a.slug === slug);
+      if (known && (known.type || "edu") !== this.type()){
+        err.textContent = T2("الكود ده بتاع " + this.typeLabel(known.type || "edu") + "، مش " + this.typeLabel(this.type()) +
+                             " — اختار النوع الصح فوق.",
+                             "That code belongs to a " + this.typeLabel(known.type || "edu") + ", not a " +
+                             this.typeLabel(this.type()) + " — pick the right kind above.");
+        return;
+      }
+    }
     if (!/^[a-z0-9._-]{3,}$/.test(u)){ err.textContent = T2("اسم المستخدم غير صالح", "That username is not valid"); return; }
     busy(btn, true, T2("جارٍ الدخول…", "Signing in…"));
     try {
@@ -2926,6 +2989,15 @@ const App = {
       }
       S.paused = false;
       S.academy = acRes.data;
+      /* the server knows the kind for certain: if the sign-in choice did not match,
+         say so in plain words and remember the right kind from now on */
+      try {
+        const realType = (acRes.data.type || "edu");
+        if (realType !== Auth.type()){
+          localStorage.setItem(Auth.TYPE_KEY, realType);
+          setTimeout(() => { try { toast(T2("ده " + Auth.typeLabel(realType) + " — فتحناه على النوع الصح.", "This is a " + Auth.typeLabel(realType) + " — opened it as the right kind.")); } catch (e) {} }, 900);
+        }
+      } catch (e) {}
       const day = v => v ? String(v).slice(0,10) : null;
       S.subStart = day(acRes.data.subscription_start);
       S.paidUntil = day(acRes.data.paid_until);
@@ -3116,6 +3188,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   Theme.init();
   Auth.labels();
+  try { Auth.paintType(); } catch (e) {}
   /* a parent link opens a read-only page instead of the app */
   const pTok = new URLSearchParams(location.search).get("p");
   if (pTok && typeof ParentPage !== "undefined"){
@@ -4296,11 +4369,17 @@ R.settings = function(){
 
     <div class="card" style="margin-top:14px">
       <div class="card-h"><div><div class="card-t">${T2("نوع الأكاديمية", "Academy type")}</div>
-        <div class="card-s">${T2("يحدد المفردات المستخدمة في كل الشاشات", "It decides the wording used across every screen")}</div></div></div>
-      <div class="card-b"><div class="rowline">
-        <span class="pill p-green"><i></i>${esc(typeLabel(S.academy && S.academy.type))}</span>
-        <span class="hint">${T2("يُحدَّد عند الإنشاء ولا يتغيّر بعدها", "Set when the academy is created; it does not change afterwards")}</span>
-      </div></div>
+        <div class="card-s">${T2("يحدد المفردات المستخدمة في كل الشاشات", "It decides the wording used across every screen")}</div></div>
+        <div class="card-a"><span class="pill p-green"><i></i>${esc(typeLabel(S.academy && S.academy.type))}</span></div></div>
+      <div class="card-b">
+        <div class="type-pick" style="max-width:460px">
+          ${[["edu", T2("سنتر تعليمي", "Teaching centre")], ["academy", T2("أكاديمية", "Academy")], ["sport", T2("أكاديمية رياضية", "Sports academy")]]
+            .map(([k, lab]) => `<button type="button" class="${(S.academy && S.academy.type || "edu") === k ? "on" : ""}" ${can("users.manage") ? "" : "disabled"} onclick="App.setAcademyType('${k}')">${lab}</button>`).join("")}
+        </div>
+        <div class="hint" style="margin-top:8px">${can("users.manage")
+          ? T2("تقدر تغيّره في أي وقت — بيغيّر الكلمات في كل الشاشات بس، البيانات والصلاحيات زي ما هي.", "You can change it at any time — it changes the wording across screens only; data and permissions stay as they are.")
+          : T2("مدير الأكاديمية بس هو اللي يغيّره.", "Only the academy admin can change it.")}</div>
+      </div>
     </div>` : ""}
 
     <div class="card" style="margin-top:14px">
@@ -4459,6 +4538,22 @@ App.changePassword = async function(){
   } finally {
     busy(btn, false);
   }
+};
+
+App.setAcademyType = async function(t){
+  if (roBlock()) return;
+  if (!S.academy || (S.academy.type || "edu") === t) return;
+  const label = t === "academy" ? T2("أكاديمية", "academy") : t === "sport" ? T2("أكاديمية رياضية", "sports academy") : T2("سنتر تعليمي", "teaching centre");
+  if (!confirm(T2("هيتغير اسم النوع في كل الشاشات لـ" + label + " — الكلمات بس، مفيش بيانات هتتغير. نكمل؟",
+                  "Every screen will use the wording of a " + label + " — words only, no data changes. Continue?"))) return;
+  try {
+    await DB.setAcademyType(t);
+    S.academy.type = t;
+    S.academy.terms = S.academy.terms || {};
+    toast(T2("تم تغيير النوع", "Type changed"));
+    App.renderAll();
+    App.go("settings");
+  } catch (e){ toast(errText(e), "err"); }
 };
 
 App.pickTheme = function(id){
