@@ -40,6 +40,7 @@
   --sh-1:0 1px 2px rgba(13,33,28,.05);
   --sh-2:0 10px 30px -18px rgba(13,33,28,.35);
   --sh-3:0 24px 60px -24px rgba(13,33,28,.45);
+  --side-grad:linear-gradient(178deg,#0C3F35 0%,#0A352D 55%,#082B25 100%);
   --sidebar:250px;
   --sans:-apple-system,"Segoe UI","Noto Sans","Helvetica Neue",Liberation Sans,Arial,sans-serif;
   --ar:"Segoe UI","Noto Sans Arabic",Tahoma,"Geeza Pro",Arial,sans-serif;
@@ -67,8 +68,8 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 /* ===== Sidebar ===== */
 .side{
-  background:linear-gradient(178deg,#0C3F35 0%,#0A352D 55%,#082B25 100%);
   color:#E7F1ED;display:flex;flex-direction:column;position:sticky;top:0;
+  background:var(--side-grad);
   height:100vh;height:100dvh;max-height:100dvh;overflow:hidden;
   padding:20px 14px 14px;z-index:40;
 }
@@ -675,7 +676,8 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
 
 
 /* ======================= dark theme ======================= */
-html[data-theme="dark"]{
+html[data-mode="dark"]{
+  --side-grad:linear-gradient(178deg,#07211C 0%,#061A16 55%,#05130F 100%);
   --bg:#08110E;
   --surface:#101B17;
   --surface-2:#0C1613;
@@ -701,40 +703,40 @@ html[data-theme="dark"]{
   --sh-2:0 10px 30px -18px rgba(0,0,0,.8);
   --sh-3:0 24px 60px -24px rgba(0,0,0,.9);
 }
-html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
-html[data-theme="dark"] .side{background:linear-gradient(178deg,#07211C 0%,#061A16 55%,#05130F 100%)}
-html[data-theme="dark"] .topbar{background:rgba(16,27,23,.86);border-bottom-color:var(--line)}
-html[data-theme="dark"] .auth{background:radial-gradient(1100px 620px at 72% -14%, #0B3B31 0%, #07241E 46%, #051512 100%)}
-html[data-theme="dark"] .auth-card{background:var(--surface);box-shadow:0 30px 80px -40px #000, 0 0 0 1px var(--line)}
-html[data-theme="dark"] .inp,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
-html[data-theme="dark"] .inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,161,132,.18)}
-html[data-theme="dark"] .type-card{background:var(--surface-2)}
-html[data-theme="dark"] .type-card.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,161,132,.18)}
-html[data-theme="dark"] .btn-g{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
-html[data-theme="dark"] .btn-g:hover{background:#14231E;border-color:#2A3F37}
-html[data-theme="dark"] .btn-q{background:var(--brand-50);color:var(--brand-700);border-color:var(--brand-100)}
-html[data-theme="dark"] .p-green{background:#12312A;color:#63D6B0}
-html[data-theme="dark"] .p-grey{background:#1A2723;color:#A3B6AF}
-html[data-theme="dark"] .p-blue{background:#152438;color:#9CC0EC}
-html[data-theme="dark"] .p-gold{background:#2A2113;color:#E3B972}
-html[data-theme="dark"] .p-red{background:#2A1616;color:#E79A9A}
-html[data-theme="dark"] .sup-banner{background:#241F10;border-color:#4A3E1B}
-html[data-theme="dark"] .sup-banner-t{color:#F0C463}
-html[data-theme="dark"] .sup-banner-s{color:#DCCB9B}
-html[data-theme="dark"] .sup-live{background:var(--brand-50);border-color:var(--brand-100)}
-html[data-theme="dark"] .sup-live-t{color:var(--brand-700)}
-html[data-theme="dark"] .link-box{background:var(--surface-2);border-color:var(--line)}
-html[data-theme="dark"] .empty-state{background:var(--surface);border-color:var(--line)}
-html[data-theme="dark"] .soon-card{background:var(--surface)}
-html[data-theme="dark"] thead th{background:var(--surface-2);color:var(--ink-3)}
-html[data-theme="dark"] tbody tr:hover{background:#0E1A16}
-html[data-theme="dark"] .kpi{background:var(--surface)}
-html[data-theme="dark"] .toast{background:#12211C;color:#EAF3EF;box-shadow:0 12px 30px -12px #000}
-html[data-theme="dark"] .ava{background:#17302A!important;color:#CFE6DE!important}
-html[data-theme="dark"] .hamb,html[data-theme="dark"] .icon-sm,html[data-theme="dark"] .search,html[data-theme="dark"] .lang button.on{background:var(--surface-2);border-color:var(--line)}
-html[data-theme="dark"] .seg button.on{background:var(--surface);color:var(--brand-700)}
-html[data-theme="dark"] .side-ver,html[data-theme="dark"] .org-meta{color:#8FA9A1}
-html[data-theme="dark"] ::selection{background:#1E4A3E}
+html[data-mode="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-mode="dark"] .side{background:var(--side-grad)}
+html[data-mode="dark"] .topbar{background:rgba(16,27,23,.86);border-bottom-color:var(--line)}
+html[data-mode="dark"] .auth{background:radial-gradient(1100px 620px at 72% -14%, #0B3B31 0%, #07241E 46%, #051512 100%)}
+html[data-mode="dark"] .auth-card{background:var(--surface);box-shadow:0 30px 80px -40px #000, 0 0 0 1px var(--line)}
+html[data-mode="dark"] .inp,html[data-mode="dark"] input,html[data-mode="dark"] select,html[data-mode="dark"] textarea{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,161,132,.18)}
+html[data-mode="dark"] .type-card{background:var(--surface-2)}
+html[data-mode="dark"] .type-card.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,161,132,.18)}
+html[data-mode="dark"] .btn-g{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+html[data-mode="dark"] .btn-g:hover{background:#14231E;border-color:#2A3F37}
+html[data-mode="dark"] .btn-q{background:var(--brand-50);color:var(--brand-700);border-color:var(--brand-100)}
+html[data-mode="dark"] .p-green{background:#12312A;color:#63D6B0}
+html[data-mode="dark"] .p-grey{background:#1A2723;color:#A3B6AF}
+html[data-mode="dark"] .p-blue{background:#152438;color:#9CC0EC}
+html[data-mode="dark"] .p-gold{background:#2A2113;color:#E3B972}
+html[data-mode="dark"] .p-red{background:#2A1616;color:#E79A9A}
+html[data-mode="dark"] .sup-banner{background:#241F10;border-color:#4A3E1B}
+html[data-mode="dark"] .sup-banner-t{color:#F0C463}
+html[data-mode="dark"] .sup-banner-s{color:#DCCB9B}
+html[data-mode="dark"] .sup-live{background:var(--brand-50);border-color:var(--brand-100)}
+html[data-mode="dark"] .sup-live-t{color:var(--brand-700)}
+html[data-mode="dark"] .link-box{background:var(--surface-2);border-color:var(--line)}
+html[data-mode="dark"] .empty-state{background:var(--surface);border-color:var(--line)}
+html[data-mode="dark"] .soon-card{background:var(--surface)}
+html[data-mode="dark"] thead th{background:var(--surface-2);color:var(--ink-3)}
+html[data-mode="dark"] tbody tr:hover{background:#0E1A16}
+html[data-mode="dark"] .kpi{background:var(--surface)}
+html[data-mode="dark"] .toast{background:#12211C;color:#EAF3EF;box-shadow:0 12px 30px -12px #000}
+html[data-mode="dark"] .ava{background:#17302A!important;color:#CFE6DE!important}
+html[data-mode="dark"] .hamb,html[data-mode="dark"] .icon-sm,html[data-mode="dark"] .search,html[data-mode="dark"] .lang button.on{background:var(--surface-2);border-color:var(--line)}
+html[data-mode="dark"] .seg button.on{background:var(--surface);color:var(--brand-700)}
+html[data-mode="dark"] .side-ver,html[data-mode="dark"] .org-meta{color:#8FA9A1}
+html[data-mode="dark"] ::selection{background:#1E4A3E}
 
 /* theme switch button */
 .theme-btn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
@@ -742,9 +744,9 @@ html[data-theme="dark"] ::selection{background:#1E4A3E}
 .theme-btn:hover{border-color:#CBD6CF;color:var(--ink)}
 .theme-btn svg{width:17px;height:17px}
 .theme-btn .ic-sun{display:none}
-html[data-theme="dark"] .theme-btn{background:var(--surface-2);border-color:var(--line);color:#C7D8D1}
-html[data-theme="dark"] .theme-btn .ic-sun{display:block}
-html[data-theme="dark"] .theme-btn .ic-moon{display:none}
+html[data-mode="dark"] .theme-btn{background:var(--surface-2);border-color:var(--line);color:#C7D8D1}
+html[data-mode="dark"] .theme-btn .ic-sun{display:block}
+html[data-mode="dark"] .theme-btn .ic-moon{display:none}
 .auth-theme{margin-inline-start:auto;margin-inline-end:8px;width:34px;height:34px}
 html[dir="rtl"] .auth-brand .auth-theme{margin-inline-start:0}
 
@@ -765,43 +767,43 @@ html[dir="rtl"] .auth-brand .auth-theme{margin-inline-start:0}
 @media (max-width:700px){.type-grid-3{grid-template-columns:1fr}}
 
 /* dark: components with literal light colours */
-html[data-theme="dark"] .search,
-html[data-theme="dark"] .lang,
-html[data-theme="dark"] .seg,
-html[data-theme="dark"] .mark,
-html[data-theme="dark"] .auth-switch{background:#0C1613;border-color:var(--line)}
-html[data-theme="dark"] .lang button.on{background:#1A2A24;color:var(--ink)}
-html[data-theme="dark"] .conn{background:#12312A;color:#63D6B0;border-color:#1E4A3E}
-html[data-theme="dark"] .conn i{background:#63D6B0}
-html[data-theme="dark"] .conn.off{background:#2A1616;color:#E79A9A;border-color:#4A2626}
-html[data-theme="dark"] .bell-i:hover,html[data-theme="dark"] .pick:hover{background:#14231E}
-html[data-theme="dark"] .sess-bar .bar,html[data-theme="dark"] .prog{background:#1B2A25}
-html[data-theme="dark"] .hintbox,html[data-theme="dark"] .hint-box{background:#241D11;color:#E3C98F;border-color:#4A3E1B}
-html[data-theme="dark"] .icon-sm.danger:hover{background:#2A1616;border-color:#4A2626;color:#E79A9A}
-html[data-theme="dark"] .wa{background:#101B17}
-html[data-theme="dark"] .wa-in{background:#16231E;box-shadow:none}
+html[data-mode="dark"] .search,
+html[data-mode="dark"] .lang,
+html[data-mode="dark"] .seg,
+html[data-mode="dark"] .mark,
+html[data-mode="dark"] .auth-switch{background:#0C1613;border-color:var(--line)}
+html[data-mode="dark"] .lang button.on{background:#1A2A24;color:var(--ink)}
+html[data-mode="dark"] .conn{background:#12312A;color:#63D6B0;border-color:#1E4A3E}
+html[data-mode="dark"] .conn i{background:#63D6B0}
+html[data-mode="dark"] .conn.off{background:#2A1616;color:#E79A9A;border-color:#4A2626}
+html[data-mode="dark"] .bell-i:hover,html[data-mode="dark"] .pick:hover{background:#14231E}
+html[data-mode="dark"] .sess-bar .bar,html[data-mode="dark"] .prog{background:#1B2A25}
+html[data-mode="dark"] .hintbox,html[data-mode="dark"] .hint-box{background:#241D11;color:#E3C98F;border-color:#4A3E1B}
+html[data-mode="dark"] .icon-sm.danger:hover{background:#2A1616;border-color:#4A2626;color:#E79A9A}
+html[data-mode="dark"] .wa{background:#101B17}
+html[data-mode="dark"] .wa-in{background:#16231E;box-shadow:none}
 .org-av,.ava,.logo-prev{position:relative;overflow:hidden}
 .logo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .logo-ini{display:inline-block;line-height:1}
-html[data-theme="dark"] .inp,
-html[data-theme="dark"] input.inp,
-html[data-theme="dark"] select.inp,
-html[data-theme="dark"] textarea.inp{background:#16241F;border-color:#2A3D35;color:#E9F2EE}
-html[data-theme="dark"] .inp::placeholder{color:#6F857E}
-html[data-theme="dark"] .inp:focus{background:#182822;border-color:#3FB79A}
+html[data-mode="dark"] .inp,
+html[data-mode="dark"] input.inp,
+html[data-mode="dark"] select.inp,
+html[data-mode="dark"] textarea.inp{background:#16241F;border-color:#2A3D35;color:#E9F2EE}
+html[data-mode="dark"] .inp::placeholder{color:#6F857E}
+html[data-mode="dark"] .inp:focus{background:#182822;border-color:#3FB79A}
 
 /* danger + warning (delete academy) */
 .btn-danger{background:#A93B3B;color:#fff;box-shadow:0 1px 2px rgba(90,20,20,.3)}
 .btn-danger:hover{background:#8F3030}
-html[data-theme="dark"] .btn-danger{background:#8F3030;color:#FFE9E9}
-html[data-theme="dark"] .btn-danger:hover{background:#A33A3A}
+html[data-mode="dark"] .btn-danger{background:#8F3030;color:#FFE9E9}
+html[data-mode="dark"] .btn-danger:hover{background:#A33A3A}
 .warn-box{background:var(--red-50);border:1px solid #F0D6D6;border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .warn-t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:#97352F;margin-bottom:8px}
 .warn-t svg{width:17px;height:17px;flex:none}
 .warn-list{margin:0;padding-inline-start:18px;font-size:12.6px;line-height:1.95;color:#7E3B36}
-html[data-theme="dark"] .warn-box{background:#2A1616;border-color:#4A2626}
-html[data-theme="dark"] .warn-t{color:#E79A9A}
-html[data-theme="dark"] .warn-list{color:#D8AFAD}
+html[data-mode="dark"] .warn-box{background:#2A1616;border-color:#4A2626}
+html[data-mode="dark"] .warn-t{color:#E79A9A}
+html[data-mode="dark"] .warn-list{color:#D8AFAD}
 
 /* ======================= attendance ======================= */
 .att-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
@@ -813,10 +815,10 @@ html[data-theme="dark"] .warn-list{color:#D8AFAD}
 .seg-att button.on-a{background:#A93B3B;color:#fff}
 .seg-att button.on-l{background:#9A6B12;color:#fff}
 .seg-att button.on-e{background:#2B5B9B;color:#fff}
-html[data-theme="dark"] .seg-att button.on-p{background:#1E7A57;color:#EAF7F1}
-html[data-theme="dark"] .seg-att button.on-a{background:#8F3030;color:#FFE9E9}
-html[data-theme="dark"] .seg-att button.on-l{background:#7A5410;color:#FFF1D6}
-html[data-theme="dark"] .seg-att button.on-e{background:#2B5B9B;color:#EAF1FB}
+html[data-mode="dark"] .seg-att button.on-p{background:#1E7A57;color:#EAF7F1}
+html[data-mode="dark"] .seg-att button.on-a{background:#8F3030;color:#FFE9E9}
+html[data-mode="dark"] .seg-att button.on-l{background:#7A5410;color:#FFF1D6}
+html[data-mode="dark"] .seg-att button.on-e{background:#2B5B9B;color:#EAF1FB}
 @media (max-width:760px){.att-controls{grid-template-columns:1fr}.att-btns{justify-content:flex-start}}
 
 /* ======================= terminology ======================= */
@@ -875,7 +877,7 @@ html[data-theme="dark"] .seg-att button.on-e{background:#2B5B9B;color:#EAF1FB}
   border-radius:18px;padding:34px 26px;box-shadow:var(--sh-1)}
 .paused-ic{width:56px;height:56px;border-radius:17px;background:#FBF1DF;color:#8A5A12;display:grid;place-items:center;margin:0 auto 16px}
 .paused-ic svg{width:26px;height:26px}
-html[data-theme="dark"] .paused-ic{background:#3A2E14;color:#E4C27A}
+html[data-mode="dark"] .paused-ic{background:#3A2E14;color:#E4C27A}
 .paused-t{font-size:19px;font-weight:800;margin-bottom:10px}
 .paused-s{font-size:13.6px;line-height:1.85;color:var(--ink-3);margin-bottom:10px}
 .paused-who{font-size:12.4px;color:var(--ink-3);margin:14px 0 18px;padding-top:14px;border-top:1px solid var(--line)}
@@ -883,7 +885,7 @@ html[data-theme="dark"] .paused-ic{background:#3A2E14;color:#E4C27A}
 /* ===== read-only subscription banner ===== */
 .ro-banner{display:flex;align-items:center;gap:10px;padding:11px 18px;font-size:13px;line-height:1.6;
   background:#FBF1DF;color:#7A4E0E;border-bottom:1px solid #EFDFC2}
-html[data-theme="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-bottom-color:#4A3A18}
+html[data-mode="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-bottom-color:#4A3A18}
 .ro-banner.hide{display:none}
 .ro-banner svg{width:17px;height:17px;flex:none}
 @media (max-width:700px){.ro-banner{padding:10px 14px;font-size:12.2px}}
@@ -963,8 +965,84 @@ html[data-theme="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-botto
 .sup-banner svg{width:18px;height:18px;flex:0 0 18px}
 .sup-banner #supText{flex:1 1 auto;min-width:0}
 .sup-banner .btn{flex:0 0 auto}
-html[data-theme="dark"] .sup-banner{background:#2A2416;color:#E8CE93;border-bottom-color:#463B21}
+html[data-mode="dark"] .sup-banner{background:#2A2416;color:#E8CE93;border-bottom-color:#463B21}
 .nav-item .dot{width:7px;height:7px;border-radius:50%;background:#C0392B;display:inline-block;margin-inline-start:auto}
+
+/* ======================= palettes =======================
+   data-theme carries the palette, data-mode carries light/dark.
+   Each palette must stay legible in Arabic RTL and in both modes. */
+html[data-theme="navy"]{
+  --bg:#F2F4F8;--surface:#FFFFFF;--surface-2:#F8FAFC;--ink:#0F1B2D;--ink-2:#4A5A72;--ink-3:#77869B;
+  --line:#E1E6EF;--line-2:#EDF1F6;--brand:#1E4E8C;--brand-700:#173E71;--brand-800:#102A4E;
+  --brand-50:#EAF1FA;--brand-100:#D8E5F6;
+  --side-grad:linear-gradient(178deg,#123A63 0%,#0E2E50 55%,#0A2340 100%);
+}
+html[data-theme="sand"]{
+  --bg:#F7F4EE;--surface:#FFFFFF;--surface-2:#FBF8F2;--ink:#241C0F;--ink-2:#5E5340;--ink-3:#8A7F6B;
+  --line:#E8E1D3;--line-2:#F1ECE2;--brand:#8A6A2F;--brand-700:#6E5424;--brand-800:#4E3B19;
+  --brand-50:#F6EFDF;--brand-100:#EFE3C9;
+  --side-grad:linear-gradient(178deg,#3A2F1C 0%,#2E2516 55%,#221B10 100%);
+}
+html[data-theme="rose"]{
+  --bg:#F9F3F4;--surface:#FFFFFF;--surface-2:#FDF8F9;--ink:#2A1219;--ink-2:#6B4753;--ink-3:#96737E;
+  --line:#EEDDE1;--line-2:#F6EAEC;--brand:#9C2E4E;--brand-700:#7E233E;--brand-800:#5C182C;
+  --brand-50:#FAEBEF;--brand-100:#F3D8E0;
+  --side-grad:linear-gradient(178deg,#4A1B2A 0%,#3A1421 55%,#2A0E18 100%);
+}
+html[data-theme="violet"]{
+  --bg:#F5F3FA;--surface:#FFFFFF;--surface-2:#FAF9FD;--ink:#1D1730;--ink-2:#544A70;--ink-3:#7F7597;
+  --line:#E4DFEF;--line-2:#EFEBF7;--brand:#5B3FA0;--brand-700:#493080;--brand-800:#35235E;
+  --brand-50:#F0EBFA;--brand-100:#E2D9F5;
+  --side-grad:linear-gradient(178deg,#2C2150 0%,#221A3F 55%,#191330 100%);
+}
+html[data-theme="slate"]{
+  --bg:#F4F5F6;--surface:#FFFFFF;--surface-2:#F9FAFA;--ink:#14181B;--ink-2:#4C555B;--ink-3:#7C858B;
+  --line:#E2E5E7;--line-2:#EEF0F1;--brand:#37474F;--brand-700:#2A363C;--brand-800:#1C2529;
+  --brand-50:#EDF0F1;--brand-100:#DCE2E4;
+  --side-grad:linear-gradient(178deg,#243036 0%,#1C262B 55%,#141B1F 100%);
+}
+
+html[data-theme="navy"][data-mode="dark"]{
+  --bg:#0A1220;--surface:#111C2E;--surface-2:#0D1727;--ink:#E8EEF8;--ink-2:#A6B6CC;--ink-3:#7C8CA3;
+  --line:#1D2B40;--line-2:#162234;--brand:#5C93D8;--brand-700:#7FB0EC;--brand-800:#0F2A4A;
+  --brand-50:#122238;--brand-100:#1B2F4A;
+  --side-grad:linear-gradient(178deg,#0A1D33 0%,#081728 55%,#050F1C 100%);
+}
+html[data-theme="sand"][data-mode="dark"]{
+  --bg:#141109;--surface:#1E1A10;--surface-2:#181409;--ink:#F3EBD9;--ink-2:#C2B495;--ink-3:#94886D;
+  --line:#2C2617;--line-2:#221D11;--brand:#D0A85C;--brand-700:#E3C079;--brand-800:#3A2C12;
+  --brand-50:#241E11;--brand-100:#302818;
+  --side-grad:linear-gradient(178deg,#241C0E 0%,#1B150A 55%,#120E06 100%);
+}
+html[data-theme="rose"][data-mode="dark"]{
+  --bg:#170B0F;--surface:#23131A;--surface-2:#1C0F15;--ink:#F8E9EE;--ink-2:#CFA3B0;--ink-3:#A37D89;
+  --line:#331C24;--line-2:#28161C;--brand:#E08AA6;--brand-700:#F0A9C0;--brand-800:#3E1122;
+  --brand-50:#2A141B;--brand-100:#361B24;
+  --side-grad:linear-gradient(178deg,#2A0E18 0%,#1F0A12 55%,#14060B 100%);
+}
+html[data-theme="violet"][data-mode="dark"]{
+  --bg:#100D1B;--surface:#181428;--surface-2:#141020;--ink:#EEEAF9;--ink-2:#B6AAD4;--ink-3:#8B80AB;
+  --line:#241E38;--line-2:#1C172C;--brand:#A18BE8;--brand-700:#BDAAFA;--brand-800:#2C1F55;
+  --brand-50:#1A1530;--brand-100:#241D3F;
+  --side-grad:linear-gradient(178deg,#1A1333 0%,#130E26 55%,#0C0819 100%);
+}
+html[data-theme="slate"][data-mode="dark"]{
+  --bg:#0D1012;--surface:#151A1D;--surface-2:#111619;--ink:#E9EDEF;--ink-2:#A9B3B8;--ink-3:#7E888D;
+  --line:#212A2E;--line-2:#192124;--brand:#8FA6B0;--brand-700:#AFC4CD;--brand-800:#1E2A30;
+  --brand-50:#161D21;--brand-100:#1E272C;
+  --side-grad:linear-gradient(178deg,#151D22 0%,#101619 55%,#0A0E11 100%);
+}
+
+/* the theme picker */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
+.theme-card{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);cursor:pointer;
+  display:flex;flex-direction:column;gap:6px;transition:.15s}
+.theme-card:hover{border-color:var(--brand)}
+.theme-card.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-50)}
+.theme-sw{display:flex;gap:3px;height:26px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.theme-sw i{flex:1}
+.theme-nm{font-size:12.2px;font-weight:600;text-align:center;color:var(--ink)}
+.theme-card .chk{position:absolute;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1582,7 +1660,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.3", at: "2026-12-29T22:26:05+02:00" };
+const BUILD = { version: "3.4", at: "2026-12-29T22:56:03+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -1739,7 +1817,33 @@ const ROLES = {
   teacher:    { ar:"مدرس",  en:"Teacher",       screens:["dash","students","groups","att","msg"],
                 perms:["att.edit"] }
 };
-function can(p){ const r = S.profile && ROLES[S.profile.role]; return !!(r && r.perms.indexOf(p) >= 0); }
+const PERMS = [
+  ["students.add", "إضافة وتعديل الطلاب", "Add and edit students"],
+  ["groups.add",   "إضافة وتعديل المجموعات", "Add and edit groups"],
+  ["att.edit",     "تسجيل الحضور", "Take attendance"],
+  ["fees.view",    "رؤية الاشتراكات والمدفوعات", "See fees and payments"],
+  ["fees.edit",    "تسجيل المدفوعات", "Record payments"],
+  ["export",       "تصدير التقارير", "Export reports"],
+  ["users.manage", "إدارة المستخدمين والصلاحيات", "Manage users and permissions"]
+];
+function can(p){
+  if (!S.profile) return false;
+  if (Array.isArray(S.profile.perms)) return S.profile.perms.indexOf(p) >= 0;
+  const r = ROLES[S.profile.role];
+  return !!(r && r.perms.indexOf(p) >= 0);
+}
+/* a custom permission set also decides which screens are open */
+function customScreens(pr){
+  const out = ["dash", "msg", "settings"];
+  const has = p => (pr.perms || []).indexOf(p) >= 0;
+  if (has("students.add") || has("fees.view")) out.push("students");
+  if (has("groups.add") || has("att.edit")) out.push("groups");
+  if (has("att.edit")) out.push("att");
+  if (has("fees.view") || has("fees.edit")) out.push("fees", "payments");
+  if (has("users.manage")) out.push("users");
+  if (pr.role === "admin" && has("users.manage")) out.push("trash");
+  return out;
+}
 const ACADEMY_SCREENS = ["dash","students","groups","att","fees","payments","msg","users","settings","trash"];
 function hasAcademy(){ return !!(S.profile && S.profile.academy_id); }
 function canScreen(id){
@@ -1751,6 +1855,7 @@ function canScreen(id){
     /* an operator with no academy still needs their own settings (password, theme) */
     if (!(id === "settings" && S.profile && S.profile.is_operator)) return false;
   }
+  if (S.profile && Array.isArray(S.profile.perms)) return customScreens(S.profile).indexOf(id) >= 0;
   const r = S.profile && ROLES[S.profile.role];
   return !!(r && r.screens.indexOf(id) >= 0);
 }
@@ -1847,8 +1952,12 @@ const DB = {
     S.students = st.data || [];
     S.groups = gr.data || [];
     if (can("users.manage")){
-      const pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at")
+      let pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at,perms")
         .eq("academy_id", aid).order("created_at", { ascending: true });
+      if (pr.error && /perms/i.test(pr.error.message || "")){
+        pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at")
+          .eq("academy_id", aid).order("created_at", { ascending: true });
+      }
       if (pr.error) throw pr.error;
       S.staff = pr.data || [];
     } else {
@@ -2089,6 +2198,26 @@ const DB = {
     const row = Array.isArray(data) ? data[0] : data;
     return row || { active:false, granted_at:null, expires_at:null, seconds_left:0 };
   },
+  async setMyTheme(value){
+    const { error } = await sb.rpc("set_my_theme", { p_value: value });
+    if (error) throw error;
+    return true;
+  },
+  async setAcademyTheme(value){
+    const { data, error } = await sb.rpc("set_academy_theme", { p_value: value });
+    if (error) throw error;
+    return data;
+  },
+  async academySetRole(userId, role){
+    const { data, error } = await sb.rpc("academy_set_role", { p_user: userId, p_role: role });
+    if (error) throw error;
+    return data;
+  },
+  async academySetPerms(userId, perms){
+    const { data, error } = await sb.rpc("academy_set_perms", { p_user: userId, p_perms: perms });
+    if (error) throw error;
+    return data;
+  },
   async supportNotice(){
     const { data, error } = await sb.rpc("support_notice");
     if (error) throw error;
@@ -2235,34 +2364,76 @@ const DB = {
       if (/row-level security|permission denied/i.test(e2.message)) throw new Error("need-policy");
       throw e2;
     }
-    const pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at")
+    let pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at,perms")
       .eq("academy_id", S.profile.academy_id).order("created_at", { ascending: true });
+    if (pr.error && /perms/i.test(pr.error.message || "")){
+      pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at")
+        .eq("academy_id", S.profile.academy_id).order("created_at", { ascending: true });
+    }
     if (!pr.error) S.staff = pr.data || [];
   }
 };
 
 /* ---------- theme ---------- */
+const THEMES = [
+  { id:"emerald", ar:"زمردي",  en:"Emerald", c:["#0C3F35","#0E6B57","#D6E7E0"] },
+  { id:"navy",    ar:"بحري",   en:"Navy",    c:["#123A63","#1E4E8C","#D8E5F6"] },
+  { id:"sand",    ar:"رملي",   en:"Sand",    c:["#3A2F1C","#8A6A2F","#EFE3C9"] },
+  { id:"rose",    ar:"وردي",   en:"Rose",    c:["#4A1B2A","#9C2E4E","#F3D8E0"] },
+  { id:"violet",  ar:"بنفسجي", en:"Violet",  c:["#2C2150","#5B3FA0","#E2D9F5"] },
+  { id:"slate",   ar:"رمادي",  en:"Slate",   c:["#243036","#37474F","#DCE2E4"] }
+];
 const Theme = {
-  key(){ return "darb.theme" + (S.profile && S.profile.id ? "." + S.profile.id : ""); },
-  current(){ return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; },
-  apply(t){
-    const dark = t === "dark";
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    try {
-      localStorage.setItem(this.key(), dark ? "dark" : "light");
-      /* also the device-wide key, so the auth screens remember the choice before sign-in */
-      localStorage.setItem("darb.theme", dark ? "dark" : "light");
-    } catch (e) {}
-    $$(".theme-btn").forEach(b => { b.setAttribute("aria-pressed", dark ? "true" : "false"); });
-    const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", dark ? "#0A1210" : "#0E6B57");
+  cur: { name: "emerald", mode: "light" },
+  key(){ return "darb.theme2" + (S.profile && S.profile.id ? "." + S.profile.id : ""); },
+  parse(v){
+    const m = String(v || "").match(/^([a-z]{3,12}):(light|dark)$/);
+    if (!m) return null;
+    if (!THEMES.some(t => t.id === m[1])) return null;
+    return { name: m[1], mode: m[2] };
   },
+  value(){ return this.cur.name + ":" + this.cur.mode; },
+  paint(){
+    const h = document.documentElement;
+    h.setAttribute("data-theme", this.cur.name);
+    h.setAttribute("data-mode", this.cur.mode);
+    $$(".theme-btn").forEach(b => b.setAttribute("aria-pressed", this.cur.mode === "dark" ? "true" : "false"));
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", this.cur.mode === "dark" ? "#0A1210" : "#0E6B57");
+  },
+  apply(v){ const p = this.parse(v); if (!p) return false; this.cur = p; this.paint(); return true; },
+  remember(){
+    try {
+      localStorage.setItem(this.key(), this.value());
+      localStorage.setItem("darb.theme2", this.value());
+    } catch (e) {}
+  },
+  /* before sign-in: the device's last choice */
   stored(){
-    try { return localStorage.getItem(this.key()) || localStorage.getItem("darb.theme") || "light"; }
-    catch (e) { return "light"; }
+    try {
+      const v = localStorage.getItem(this.key()) || localStorage.getItem("darb.theme2");
+      if (v) return v;
+      const old = localStorage.getItem("darb.theme");
+      return old === "dark" ? "emerald:dark" : "emerald:light";
+    } catch (e) { return "emerald:light"; }
   },
   init(){ this.apply(this.stored()); },
-  toggle(){ this.apply(this.current() === "dark" ? "light" : "dark"); }
+  /* after sign-in: mine if I picked one, else my academy's default, else this device */
+  sync(){
+    const mine = S.profile && S.profile.theme;
+    const acad = S.academy && S.academy.theme;
+    if (this.apply(mine || acad || this.stored())) this.remember();
+  },
+  set(v){
+    if (!this.apply(v)) return;
+    this.remember();
+    if (S.profile && S.profile.id && DB.setMyTheme) DB.setMyTheme(this.value()).catch(() => {});
+    if (S.profile) S.profile.theme = this.value();
+  },
+  setName(name){ this.set(name + ":" + this.cur.mode); },
+  setMode(mode){ this.set(this.cur.name + ":" + mode); },
+  toggle(){ this.setMode(this.cur.mode === "dark" ? "light" : "dark"); },
+  name(){ const t = THEMES.find(x => x.id === this.cur.name); return t ? (I18n.lang === "ar" ? t.ar : t.en) : this.cur.name; }
 };
 
 /* ---------- academy logo (public bucket, one file per academy) ---------- */
@@ -2693,7 +2864,13 @@ const Auth = {
 const App = {
   async startSession(uid){
     let { data, error } = await sb.from("profiles")
-      .select("id,academy_id,username,name_ar,name_en,role,active,is_operator").eq("id", uid).maybeSingle();
+      .select("id,academy_id,username,name_ar,name_en,role,active,is_operator,perms,theme").eq("id", uid).maybeSingle();
+    if (error && /perms|theme/i.test(error.message || "")){
+      /* the roles/themes card has not been run yet: sign in normally */
+      const r0 = await sb.from("profiles")
+        .select("id,academy_id,username,name_ar,name_en,role,active,is_operator").eq("id", uid).maybeSingle();
+      data = r0.data; error = r0.error;
+    }
     if (error && /is_operator/i.test(error.message || "")){
       /* the operator SQL has not been run yet: log in normally, no operator layer */
       const r2 = await sb.from("profiles")
@@ -2707,6 +2884,7 @@ const App = {
     }
     S.profile = data;
     S.students = []; S.groups = []; S.staff = [];
+    try { Theme.sync(); } catch (e) {}
     /* the operator stopped this account: it signs in but reaches nothing */
     if (data.active === false){
       S.academy = null; S.paused = true;
@@ -2722,8 +2900,12 @@ const App = {
     Theme.init();
     if (data.academy_id){
       let acRes = await sb.from("academies")
-        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only").eq("id", data.academy_id).maybeSingle();
+        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only,theme").eq("id", data.academy_id).maybeSingle();
       /* the wording and plan SQL may not have been run yet: step down a column at a time */
+      if (acRes.error && /theme/i.test(acRes.error.message || "")){
+        acRes = await sb.from("academies")
+          .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only").eq("id", data.academy_id).maybeSingle();
+      }
       if (acRes.error && /subscription_start|paid_until|gift_months|read_only/i.test(acRes.error.message || "")){
         acRes = await sb.from("academies")
           .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms").eq("id", data.academy_id).maybeSingle();
@@ -2751,6 +2933,7 @@ const App = {
       S.subUntil = S.paidUntil ? addMonths(S.paidUntil, S.giftMonths) : null;
       S.notStarted = !!(S.subStart && S.subStart > todayISO());
       S.readOnly = !!(acRes.data.read_only || S.notStarted || (S.subUntil && S.subUntil < todayISO()));
+      try { Theme.sync(); } catch (e) {}
       await DB.loadAll();
     } else {
       S.academy = null;
@@ -2936,7 +3119,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   /* a parent link opens a read-only page instead of the app */
   const pTok = new URLSearchParams(location.search).get("p");
   if (pTok && typeof ParentPage !== "undefined"){
-    Theme.apply();
+    Theme.paint();
     await ParentPage.show(pTok);
     return;
   }
@@ -4206,6 +4389,25 @@ R.settings = function(){
       </div>
     </div>
 
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><div><div class="card-t">${T2("المظهر", "Appearance")}</div>
+        <div class="card-s">${T2("الثيم ده بيخصك انت لوحدك — مش بيغيّر شاشة حد تاني", "This theme is yours alone — it changes nobody else's screen")}</div></div>
+        <div class="card-a"><span class="pill p-grey"><i></i>${esc(Theme.name())}</span></div></div>
+      <div class="card-b">
+        <div class="theme-grid" id="themeGrid">
+          ${THEMES.map(t => `<button class="theme-card ${Theme.cur.name === t.id ? "on" : ""}" onclick="App.pickTheme('${t.id}')">
+            <span class="theme-sw"><i style="background:${t.c[0]}"></i><i style="background:${t.c[1]}"></i><i style="background:${t.c[2]}"></i></span>
+            <span class="theme-nm">${esc(I18n.lang === "ar" ? t.ar : t.en)}</span></button>`).join("")}
+        </div>
+        <div class="rowline" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+          <button class="btn ${Theme.cur.mode === "light" ? "btn-p" : "btn-g"} btn-sm" onclick="App.pickMode('light')">${T2("فاتح", "Light")}</button>
+          <button class="btn ${Theme.cur.mode === "dark" ? "btn-p" : "btn-g"} btn-sm" onclick="App.pickMode('dark')">${T2("غامق", "Dark")}</button>
+          ${can("users.manage") && hasAc ? `<button class="btn btn-g btn-sm" style="margin-inline-start:auto" onclick="App.setAcademyTheme()">${T2("خلّيه افتراضي الأكاديمية", "Make it the academy default")}</button>` : ""}
+        </div>
+        <div class="hint" style="margin-top:8px">${T2("بيتحفظ لوحده، وهتلاقيه زي ما هو أول ما تدخل تاني.", "Saved automatically, and it comes back exactly as it is next time you sign in.")}</div>
+      </div>
+    </div>
+
     ${hasAc ? `
     <div class="card" style="margin-top:14px">
       <div class="card-h">
@@ -4257,6 +4459,22 @@ App.changePassword = async function(){
   } finally {
     busy(btn, false);
   }
+};
+
+App.pickTheme = function(id){
+  Theme.setName(id);
+  App.renderScreen("settings");
+};
+App.pickMode = function(mode){
+  Theme.setMode(mode);
+  App.renderScreen("settings");
+};
+App.setAcademyTheme = async function(){
+  try {
+    await DB.setAcademyTheme(Theme.value());
+    if (S.academy) S.academy.theme = Theme.value();
+    toast(T2("بقى افتراضي الأكاديمية", "This is now the academy default"));
+  } catch (e){ toast(errText(e), "err"); }
 };
 
 App.termReset = function(k){
@@ -5756,13 +5974,24 @@ UI.staffEdit = function(id){
       <div class="modal-s">${esc(u.name_ar || u.username)} · <span dir="ltr">${esc(u.username)}</span></div></div>
     <div class="modal-b">
       <div class="field"><label>${T2("الدور", "Role")}</label>
-        <select class="inp" id="suRole" ${me ? "disabled" : ""}>
+        <select class="inp" id="suRoleSel" ${me ? "disabled" : ""}>
           ${["admin","accountant","teacher"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${roleName(r)}</option>`).join("")}
         </select></div>
       <label class="switch-row" style="margin-top:12px">
         <input type="checkbox" id="suActive" ${u.active === false ? "" : "checked"} ${me ? "disabled" : ""}>
         <span>${T2("الحساب شغال ويقدر يدخل", "This account can sign in")}</span>
       </label>
+      <div class="field" style="margin-top:14px"><label>${T2("إيه المسموح له يعمله", "What they are allowed to do")}</label>
+        <div id="suPerms" style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+          ${PERMS.map(([k, ar, en]) => {
+            const eff = Array.isArray(u.perms) ? u.perms : ((ROLES[u.role] || {}).perms || []);
+            return `<label class="switch-row"><input type="checkbox" class="su-perm" value="${k}" ${eff.indexOf(k) >= 0 ? "checked" : ""} ${me ? "disabled" : ""}><span>${T2(ar, en)}</span></label>`;
+          }).join("")}
+        </div>
+        <div class="t-sub" style="margin-top:6px">${u.perms
+          ? T2("دي صلاحيات مخصّصة لهذا الموظف، مش قواعد الدور.", "These are custom rules for this person, not the role's defaults.")
+          : T2("دلوقتي ماشي على قواعد الدور. لو غيّرت أي مربع، الصلاحيات دي هي اللي تتحكم.", "They follow the role's defaults right now. Change any box and these rules take over.")}</div>
+      </div>
       <div class="hint" style="margin-top:10px">${me
         ? T2("ده حسابك انت — متقدرش توقف نفسك أو تغيّر دورك.", "This is your own account — you cannot stop it or change its role.")
         : T2("لو وقفت الحساب، الموظف مش هيقدر يدخل، وبياناته وتاريخه بيفضلوا زي ما هم.", "Stopping the account blocks sign-in; their records and history stay exactly as they are.")}</div>
@@ -5777,9 +6006,25 @@ UI.staffEdit = function(id){
 App.saveStaff = async function(id){
   if (roBlock()) return;
   const btn = $("#suSave"), err = $("#suErr");
+  const u = (S.staff || []).find(x => x.id === id) || {};
+  const role = ($("#suRoleSel") || {}).value;
+  const active = $("#suActive").checked;
+  const boxes = Array.from(document.querySelectorAll(".su-perm"));
+  const picked = boxes.filter(b => b.checked).map(b => b.value);
+  const roleDefault = (ROLES[role] || {}).perms || [];
+  const custom = boxes.length && (picked.length !== roleDefault.length || picked.some(p => roleDefault.indexOf(p) < 0));
   busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
   try {
-    await DB.updateStaff(id, { role: $("#suRole").value, active: $("#suActive").checked });
+    if (role !== u.role){
+      /* the server keeps an academy from losing its last active admin */
+      await DB.academySetRole(id, role);
+    }
+    if (active !== (u.active !== false)){
+      await DB.updateStaff(id, { active });
+    }
+    if (boxes.length && !document.querySelector("#suPerms input:disabled")){
+      await DB.academySetPerms(id, custom ? picked : null);
+    }
     UI.closeModal();
     toast(T2("تم تحديث الصلاحية", "Access updated"));
     await DB.loadAll();
