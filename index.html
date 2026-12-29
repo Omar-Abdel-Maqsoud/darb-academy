@@ -1525,7 +1525,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.0", at: "2026-12-29T18:38:00+02:00" };
+const BUILD = { version: "3.0", at: "2026-12-29T18:55:15+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -1704,7 +1704,7 @@ function roleName(role){
 /* ---------- app state ---------- */
 const S = {
   profile: null, academy: null,
-  students: [], groups: [], staff: [],
+  students: [], groups: [], staff: [], stuLimit: 60, feeLimit: 60,
   route: "dash", query: "", groupFilter: "all", academies: [],
   busy: false, online: true,
   support: null, supportState: null, spTimer: null, setupOpen: null, email: null, naType: "academy",
@@ -1731,6 +1731,26 @@ const NAV = [
 ];
 
 /* ---------- data layer ---------- */
+/* PostgREST answers at most 1000 rows per request, so anything bigger is fetched in
+   pages until the server returns a short one. No cap on how many students an academy can hold. */
+async function fetchAll(table, cols, aid, order, asc){
+  const CHUNK = 1000;
+  let from = 0, out = [];
+  for (let guard = 0; guard < 200; guard++){
+    const r = await sb.from(table).select(cols).eq("academy_id", aid)
+      .is("deleted_at", null).order(order, { ascending: asc })
+      .range(from, from + CHUNK - 1);
+    if (r.error) return { data: out, error: r.error, partial: true };
+    const rows = r.data || [];
+    out = out.concat(rows);
+    if (rows.length < CHUNK) return { data: out, error: null };
+    from += CHUNK;
+    if (typeof toast === "function" && from % 5000 === 0)
+      toast(T2("جارٍ تحميل " + arNum(out.length) + "…", "Loading " + out.length + "…"));
+  }
+  return { data: out, error: null };
+}
+
 const DB = {
   async loadAll(){
     if (!S.profile || !S.profile.academy_id){ S.students = []; S.groups = []; S.staff = []; return; }
@@ -1739,10 +1759,23 @@ const DB = {
     const GR_COLS = "id,code,name_ar,name_en,subject_ar,subject_en,sport_ar,sport_en,coach_ar,coach_en,fee,capacity,days,starts_at,birth_year";
     /* the trash columns arrive with the SQL card; if they are missing the app still runs, minus the trash */
     const live = async (table, cols, order, asc) => {
-      let r = await sb.from(table).select(cols).eq("academy_id", aid).is("deleted_at", null).order(order, { ascending: asc });
+      let r = await fetchAll(table, cols, aid, order, asc);
       if (r.error && /deleted_at/.test(String(r.error.message || ""))){
         S.noTrash = true;
-        r = await sb.from(table).select(cols).eq("academy_id", aid).order(order, { ascending: asc });
+        const plain = async () => {
+          const CHUNK = 1000; let from = 0, out = [];
+          for (let g = 0; g < 200; g++){
+            const q = await sb.from(table).select(cols).eq("academy_id", aid)
+              .order(order, { ascending: asc }).range(from, from + CHUNK - 1);
+            if (q.error) return { data: out, error: q.error };
+            const rows = q.data || [];
+            out = out.concat(rows);
+            if (rows.length < CHUNK) return { data: out, error: null };
+            from += CHUNK;
+          }
+          return { data: out, error: null };
+        };
+        r = await plain();
       }
       return r;
     };
@@ -2826,7 +2859,17 @@ R.dash = function(){
       <td class="num hide-sm">${g.capacity || "—"}</td>
     </tr>`).join("");
 
+  const lastBk = (typeof lastBackupAt === "function") ? lastBackupAt() : null;
+  const bkDays = (typeof daysSince === "function") ? daysSince(lastBk) : null;
+  const needBackup = can("export") && (bkDays === null || bkDays >= 7);
   $("#s-dash").innerHTML = `
+  ${needBackup ? `<div class="card" style="margin-bottom:14px;border-color:#E7D8A8;background:#FBF7EA">
+    <div class="card-b" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div class="hint" style="margin:0">${bkDays === null
+        ? T2("لسه مأخدتش نسخة احتياطية من بيانات الأكاديمية. خد واحدة دلوقتي — ملف واحد فيه كل حاجة.", "You have not taken a backup of this academy yet. Take one now — a single file with everything.")
+        : T2("آخر نسخة احتياطية كانت من " + arNum(bkDays) + " يوم. خد واحدة جديدة عشان بياناتك تفضل في إيدك.", "Your last backup was " + arNum(bkDays) + " days ago. Take a fresh one so your data stays in your hands.")}</div>
+      <div class="rowline"><button class="btn btn-p btn-sm" onclick="App.backup()">${T2("نسخة احتياطية الآن", "Back up now")}</button></div>
+    </div></div>` : ""}
   <div class="sec-head">
     <div>
       <div class="sec-title">${D.dash.hello}</div>
@@ -2877,8 +2920,10 @@ R.students = function(){
   });
 
   const groupOpts = S.groups.map(g => `<option value="${g.id}" ${S.groupFilter===g.id?"selected":""}>${esc(groupName(g))}</option>`).join("");
+  const totalShown = list.length;
+  const pageList = list.slice(0, S.stuLimit || 60);
 
-  const rows = list.map(s => {
+  const rows = pageList.map(s => {
     const g = groupById(s.group_id);
     const nm = I18n.lang === "ar" ? s.name_ar : (s.name_en || s.name_ar);
     return `<tr>
@@ -2930,8 +2975,9 @@ R.students = function(){
         <th class="hide-sm">${D.students.cParent}</th><th class="num">${T2("الاشتراك", "Fee")}</th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="5"><div class="empty"><b>${D.students.empty}</b>${D.students.emptySub}</div></td></tr>`}</tbody>
     </table></div>
-    <div class="card-b" style="border-top:1px solid var(--line-2)">
-      <div class="hint">${D.common.showing} <b class="num">${list.length}</b> ${D.common.of} <b class="num">${(S.stuView === "archived" ? S.students.filter(isArchived) : activeStudents()).length}</b></div>
+    <div class="card-b" style="border-top:1px solid var(--line-2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="hint">${D.common.showing} <b class="num">${arNum(pageList.length)}</b> ${D.common.of} <b class="num">${arNum(totalShown)}</b></div>
+      ${totalShown > pageList.length ? `<button class="btn btn-g btn-sm" onclick="App.stuMore()">${T2("عرض المزيد", "Show more")} (${arNum(totalShown - pageList.length)})</button>` : ""}
     </div>
   </div>`}`;
 };
@@ -2946,7 +2992,8 @@ App.delGroup = async function(id){
     await DB.loadAll(); R.groups(); R.students();
   } catch (e){ toast(errText(e), "err"); }
 };
-App.stuView = function(v){ S.stuView = v === "archived" ? "archived" : "active"; R.students(); };
+App.stuView = function(v){ S.stuView = v === "archived" ? "archived" : "active"; S.stuLimit = 60; R.students(); };
+App.stuMore = function(){ S.stuLimit = (S.stuLimit || 60) + 120; R.students(); };
 
 App.archiveStudent = async function(id){
   if (roBlock()) return;
@@ -2978,9 +3025,9 @@ App.hardDeleteStudent = async function(id){
   } catch (e){ toast(errText(e), "err"); }
 };
 
-App.onlyOwing = function(v){ S.onlyOwing = !!v; R.students(); };
-App.search = function(v){ S.query = v; R.students(); const el = $("#stSearch"); if (el){ el.focus(); el.setSelectionRange(v.length, v.length); } };
-App.filterGroup = function(v){ S.groupFilter = v; R.students(); };
+App.onlyOwing = function(v){ S.onlyOwing = !!v; S.stuLimit = 60; R.students(); };
+App.search = function(v){ S.query = v; S.stuLimit = 60; R.students(); const el = $("#stSearch"); if (el){ el.focus(); el.setSelectionRange(v.length, v.length); } };
+App.filterGroup = function(v){ S.groupFilter = v; S.stuLimit = 60; R.students(); };
 
 /* ---------- groups (read only in stage 1) ---------- */
 R.groups = function(){
@@ -3471,7 +3518,8 @@ R.fees = function(){
   const gOpts = [`<option value="all" ${F.groupId==="all"?"selected":""}>${T2("كل ال{groups}", "All {groups}")}</option>`]
     .concat(S.groups.map(g => `<option value="${g.id}" ${g.id===F.groupId?"selected":""}>${esc(groupName(g))}</option>`)).join("");
 
-  const body = shown.map(x => {
+  const feePage = shown.slice(0, S.feeLimit || 60);
+  const body = feePage.map(x => {
     const st = x.student;
     const nm = esc(I18n.lang === "ar" ? (st.name_ar || st.name_en || "?") : (st.name_en || st.name_ar || "?"));
     const grp = esc(groupName(S.groups.find(g => g.id === st.group_id)));
@@ -3532,12 +3580,14 @@ R.fees = function(){
 
     <div class="card">
       <div class="card-h"><div><div class="card-t">${esc(monthLabel(F.period))}</div>
-        <div class="card-s">${arNum(shown.length)} ${T2("{student}", "{students}")}</div></div>
+        <div class="card-s">${arNum(feePage.length)} ${T2("من", "of")} ${arNum(shown.length)} ${T2("{student}", "{students}")}</div></div>
         <div class="card-a"><span class="pill ${totalLeft > 0 ? "p-gold" : "p-green"}"><i></i>${totalLeft > 0 ? T2("فيه متبقي", "Open balances") : T2("الكل محصّل", "All collected")}</span></div></div>
       ${shown.length ? `<div class="tbl-wrap"><table>
         <thead><tr><th>${T2("ال{student}", "{Student}")}</th><th class="hide-sm">${T2("المستحق", "Due")}</th><th class="hide-sm">${T2("المدفوع", "Paid")}</th>
           <th>${T2("المتبقي", "Left")}</th><th>${T2("الحالة", "Status")}</th><th></th></tr></thead>
-        <tbody>${body}</tbody></table></div>`
+        <tbody>${body}</tbody></table></div>
+        ${shown.length > feePage.length ? `<div class="card-b" style="border-top:1px solid var(--line-2);text-align:center">
+          <button class="btn btn-g btn-sm" onclick="App.feeMore()">${T2("عرض المزيد", "Show more")} (${arNum(shown.length - feePage.length)})</button></div>` : ""}`
       : `<div class="card-b">${emptyState(T2("مفيش اشتراكات لهذا الشهر", "No fees for this month yet"),
           T2("اضغط توليد اشتراكات الشهر وتتولّد لكل ال{students} بملبغ اشتراكهم.", "Use create this month's fees and every {student} gets their own amount."),
           "", "", IC.fees)}</div>`}
@@ -3570,8 +3620,9 @@ App.feesGroup = function(v){
   R.fees();
 };
 
-App.feesStatus = function(v){ S.fees.status = v || "all"; R.fees(); };
-App.feesSearch = function(v){ S.fees.q = v; R.fees(); };
+App.feesStatus = function(v){ S.fees.status = v || "all"; S.feeLimit = 60; R.fees(); };
+App.feesSearch = function(v){ S.fees.q = v; S.feeLimit = 60; R.fees(); };
+App.feeMore = function(){ S.feeLimit = (S.feeLimit || 60) + 120; R.fees(); };
 
 App.feesGen = async function(){
   if (roBlock()) return;
@@ -5865,6 +5916,12 @@ DB.probeSchema = async function(){
   } catch (e){ return null; }
 };
 
+DB.recordEvents = async function(limit){
+  const { data, error } = await sb.rpc("record_events_list", { p_limit: limit || 100 });
+  if (error) return [];
+  return data || [];
+};
+
 /* ---------- 7. payments log ---------- */
 S.pay = { from: "", to: "", method: "all", q: "", rows: [], loading: false };
 DB.loadPayments = async function(){
@@ -5967,6 +6024,7 @@ R.payments = function(){
 
 /* ---------- 8. trash screen ---------- */
 App.trashLoad = async function(){
+  if (hasAcademy()){ try { S.recEvents = await DB.recordEvents(100); } catch (e){ S.recEvents = []; } }
   if (!hasAcademy()){
     if (S.schemaOk == null) S.schemaOk = await DB.probeSchema();
     S.trash = [];
@@ -6044,6 +6102,7 @@ R.trash = function(){
     <div class="sec-actions">
       ${items.length ? `<button class="btn btn-g btn-sm" onclick="App.restoreAll()">${T2("استرجاع الكل", "Restore all")}</button>` : ""}
       <button class="btn btn-g btn-sm" onclick="App.backup()">${T2("نسخة احتياطية كاملة", "Full backup")}</button>
+      <button class="btn btn-g btn-sm" onclick="App.pickBackup()">${T2("استرجاع من نسخة", "Restore a backup")}</button>
       ${reportBar("trash")}
     </div>
   </div>
@@ -6054,6 +6113,20 @@ R.trash = function(){
       <tbody>${rows || `<tr><td colspan="4"><div class="empty">${T2("السلة فاضية", "The trash is empty")}</div></td></tr>`}</tbody>
     </table></div>
   </div>
+  ${(S.recEvents && S.recEvents.length) ? `<div class="card" style="margin-top:14px">
+    <div class="card-h"><div><div class="card-t">${T2("آخر العمليات", "Recent activity")}</div>
+      <div class="card-s">${T2("مين مسح إيه وامتى، ومين رجّعه — لكل حاجة في الأكاديمية", "Who removed what and when, and who restored it — across the whole academy")}</div></div></div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>${T2("العملية", "Action")}</th><th>${T2("النوع", "Type")}</th><th>${T2("التفاصيل", "Details")}</th>
+      <th>${T2("بواسطة", "By")}</th><th class="hide-sm num">${T2("الوقت", "When")}</th></tr></thead><tbody>
+      ${S.recEvents.map(e => `<tr>
+        <td><span class="pill ${e.action === "restore" ? "p-green" : "p-gold"}"><i></i>${e.action === "restore" ? T2("استرجاع", "Restored") : T2("حذف", "Removed")}</span></td>
+        <td>${esc(TRASH.label(e.table_name) || e.table_name)}</td>
+        <td>${esc(e.label || "—")}</td>
+        <td>${esc(e.actor_name || "—")}</td>
+        <td class="hide-sm num" dir="ltr">${esc(String(e.created_at || "").slice(0,16).replace("T"," "))}</td>
+      </tr>`).join("")}</tbody></table></div>
+  </div>` : ""}
   ${(S.profile && S.profile.is_operator) ? `<div class="hint" style="margin-top:10px">${T2("دي سلة الأكاديمية: اللاعبين والدفعات والحصص جوّاها. الأكاديميات نفسها ليها سلة تانية عند المشغّل، في لوحة المشغّل.", "This is the academy's trash: students, payments and sessions inside it. Academies themselves have their own trash on the operator dashboard.")}</div>` : ""}
   <div class="hint" style="margin-top:10px">${T2("الحذف مبيّمسحش حاجة من الداتابيز: الدفعة أو ال{student} بيتشال من الحسابات والقوايم بس، ويرجع زي ما كان بالزرار. عشان كده الأرقام بتتغيّر مع الحذف وترجع مع الاسترجاع.", "Nothing is erased from the database: a payment or a {student} leaves the totals and the lists, and the button puts it back exactly as it was. That is why the figures change on delete and return on restore.")}</div>`;
 };
@@ -6209,6 +6282,105 @@ App.purgeAcademy = async function(id, slug){
     UI.closeModal();
     toast(T2("اتمسحت نهائياً", "Deleted for good"));
     App.loadOperator();
+  } catch (e){
+    if (err) err.textContent = errText(e);
+  } finally {
+    busy(btn, false);
+  }
+};
+
+/* ---------- 14. backup: reminder + restore ---------- */
+const BACKUP_KEY = "darb-last-backup-";
+function lastBackupAt(){
+  try { return localStorage.getItem(BACKUP_KEY + ((S.academy && S.academy.id) || "")) || null; } catch (e){ return null; }
+}
+function markBackup(){
+  try { localStorage.setItem(BACKUP_KEY + ((S.academy && S.academy.id) || ""), new Date().toISOString()); } catch (e){}
+}
+function daysSince(iso){
+  if (!iso) return null;
+  const d = new Date(iso); if (isNaN(d)) return null;
+  return Math.floor((Date.now() - d.getTime()) / 86400000);
+}
+
+App.backup = async function(){
+  try {
+    const data = await DB.fullBackup();
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    RPT.download(blob, "backup-" + ((S.academy && S.academy.slug) || "academy") + "-" + todayISO() + ".json");
+    markBackup();
+    toast(T2("تم تنزيل نسخة كاملة", "Full backup downloaded"));
+    if (S.route === "dash") R.dash();
+  } catch (e){ toast(errText(e), "err"); }
+};
+
+App.pickBackup = function(){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = () => { if (inp.files && inp.files[0]) App.readBackup(inp.files[0]); };
+  inp.click();
+};
+
+App.readBackup = function(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    let data = null;
+    try { data = JSON.parse(String(rd.result)); } catch (e){ toast(T2("الملف مش نسخة احتياطية صالحة", "That file is not a valid backup"), "err"); return; }
+    if (!data || !data.tables){ toast(T2("الملف مش نسخة احتياطية صالحة", "That file is not a valid backup"), "err"); return; }
+    const t = data.tables;
+    const n = k => (t[k] || []).length;
+    UI.openModal(`
+      <div class="modal-h"><div class="modal-t">${T2("استرجاع من نسخة احتياطية", "Restore from a backup")}</div>
+        <div class="modal-s">${esc(String(data.exported_at || "").slice(0,16).replace("T"," "))}</div></div>
+      <div class="modal-b">
+        <div class="hint">${T2("الملف فيه:", "The file holds:")}</div>
+        <ul class="warn-list" style="margin-top:6px">
+          <li>${arNum(n("students"))} ${T2("{student}", "{students}")} · ${arNum(n("groups"))} ${T2("{group}", "{groups}")}</li>
+          <li>${arNum(n("fee_periods"))} ${T2("شهر اشتراك", "fee months")} · ${arNum(n("payments"))} ${T2("دفعة", "payments")}</li>
+          <li>${arNum(n("attendance_sessions"))} ${T2("حصة", "sessions")} · ${arNum(n("attendance_marks"))} ${T2("تسجيل حضور", "attendance marks")}</li>
+        </ul>
+        <div class="hint" style="margin-top:10px">${T2("الاسترجاع بيضيف اللي مش موجود وبيحدّث اللي موجود بنفس الرقم — مش بيمسح حاجة. البيانات بترجع لنفس الأكاديمية اللي انت فيها دلوقتي.", "Restoring adds what is missing and updates what already exists by id — it deletes nothing. The data lands in the academy you are signed into now.")}</div>
+        <div class="auth-err" id="bkErr"></div>
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+        <button class="btn btn-p" id="bkBtn" onclick="App.restoreBackup()">${T2("استرجاع", "Restore")}</button>
+      </div>`);
+    window.__backup = data;
+  };
+  rd.readAsText(file);
+};
+
+DB.restoreBackup = async function(data, onProgress){
+  const aid = AID();
+  if (!aid) throw NO_ACADEMY();
+  const order = ["groups","students","fee_periods","payments","attendance_sessions","attendance_marks","message_templates"];
+  const total = order.reduce((n, k) => n + ((data.tables[k] || []).length), 0);
+  let done = 0;
+  for (const table of order){
+    const rows = (data.tables[table] || []).map(r => ({ ...r, academy_id: aid }));
+    for (let i = 0; i < rows.length; i += 200){
+      const chunk = rows.slice(i, i + 200);
+      const r = await sb.from(table).upsert(chunk, { onConflict: "id" });
+      if (r.error) throw r.error;
+      done += chunk.length;
+      if (onProgress) onProgress(done, total);
+    }
+  }
+  return total;
+};
+
+App.restoreBackup = async function(){
+  if (roBlock()) return;
+  const data = window.__backup, btn = $("#bkBtn"), err = $("#bkErr");
+  if (!data) return;
+  busy(btn, true, T2("جارٍ الاسترجاع…", "Restoring…"));
+  try {
+    const n = await DB.restoreBackup(data, (d, t) => { if (btn) btn.textContent = arNum(d) + " / " + arNum(t); });
+    UI.closeModal();
+    toast(T2("رجع " + arNum(n) + " سجل", "Restored " + n + " records"));
+    await DB.loadAll(); await DB.loadBalances();
+    App.renderAll(); App.go("students");
   } catch (e){
     if (err) err.textContent = errText(e);
   } finally {
