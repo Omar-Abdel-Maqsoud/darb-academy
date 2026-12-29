@@ -1677,7 +1677,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.6", at: "2026-12-29T23:41:34+02:00" };
+const BUILD = { version: "3.7", at: "2026-12-29T23:43:02+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -1767,7 +1767,12 @@ function TV(s){
 
 const T2 = (ar, en) => TV(I18n.lang === "ar" ? ar : en);
 function L(obj, base){ return I18n.lang === "ar" ? (obj[base + "Ar"] || "") : (obj[base + "En"] || obj[base + "Ar"] || ""); }
-function money(n){ const v = Number(n || 0).toLocaleString("en-US"); return I18n.lang === "ar" ? v + " ج.م" : "EGP " + v; }
+function money(n){
+  const x = Number(n == null || n === "" ? 0 : n);
+  if (!isFinite(x)) return "—";
+  const v = x.toLocaleString("en-US");
+  return I18n.lang === "ar" ? v + " ج.م" : "EGP " + v;
+}
 function fmtDate(d){
   if (!d) return "—";
   const dt = new Date(d + "T00:00:00");
@@ -3881,8 +3886,15 @@ function addDays(iso, n){
   return d.toISOString().slice(0,10);
 }
 function monthLabel(period){
-  const d = new Date(period + "T00:00:00");
-  const m = I18n.d.months[d.getMonth()];
+  /* a period is a date from the database, but an old or half-filled row must read as "—",
+     never as "undefined NaN" */
+  let s = String(period == null ? "" : period).trim();
+  if (!s) return "—";
+  if (/^\d{4}-\d{2}$/.test(s)) s += "-01";
+  const d = new Date(s.length <= 10 ? s + "T00:00:00" : s);
+  if (isNaN(d.getTime())) return "—";
+  const m = (I18n.d.months || [])[d.getMonth()];
+  if (!m) return "—";
   return (I18n.lang === "ar" ? m : m.slice(0,3)) + " " + d.getFullYear();
 }
 function feeMethodLabel(m){
@@ -4327,7 +4339,10 @@ App.attSave = async function(){
 
 /* ---------- settings: client-controlled support access ---------- */
 const AR_D = "٠١٢٣٤٥٦٧٨٩";
-function arNum(n){ return I18n.lang === "ar" ? String(n).replace(/\d/g, d => AR_D[+d]) : String(n); }
+function arNum(n){
+  if (n == null || n === "" || (typeof n === "number" && !isFinite(n))) return "—";
+  return I18n.lang === "ar" ? String(n).replace(/\d/g, d => AR_D[+d]) : String(n);
+}
 function fmtLeft(sec){
   sec = Math.max(0, Math.floor(Number(sec) || 0));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
