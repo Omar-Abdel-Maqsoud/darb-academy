@@ -1677,7 +1677,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.7", at: "2026-12-29T23:43:02+02:00" };
+const BUILD = { version: "3.8", at: "2026-12-30T00:14:13+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -1937,6 +1937,22 @@ async function fetchAll(table, cols, aid, order, asc){
   return { data: out, error: null };
 }
 
+/* PostgREST answers at most 1000 rows per request. Every list that can outgrow that
+   goes through here, so a big academy never sees a silently short list or a wrong total. */
+async function fetchPaged(makeQuery, chunk){
+  const N = chunk || 1000;
+  let from = 0, out = [];
+  for (let guard = 0; guard < 500; guard++){
+    const r = await makeQuery().range(from, from + N - 1);
+    if (r.error) return { data: out, error: r.error };
+    const rows = r.data || [];
+    out = out.concat(rows);
+    if (rows.length < N) return { data: out, error: null };
+    from += N;
+  }
+  return { data: out, error: null };
+}
+
 const DB = {
   async loadAll(){
     if (!S.profile || !S.profile.academy_id){ S.students = []; S.groups = []; S.staff = []; return; }
@@ -1974,11 +1990,11 @@ const DB = {
     S.students = st.data || [];
     S.groups = gr.data || [];
     if (can("users.manage")){
-      let pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at,perms")
-        .eq("academy_id", aid).order("created_at", { ascending: true });
+      let pr = await fetchPaged(() => sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at,perms")
+        .eq("academy_id", aid).order("created_at", { ascending: true }));
       if (pr.error && /perms/i.test(pr.error.message || "")){
-        pr = await sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at")
-          .eq("academy_id", aid).order("created_at", { ascending: true });
+        pr = await fetchPaged(() => sb.from("profiles").select("id,username,name_ar,name_en,role,active,created_at")
+          .eq("academy_id", aid).order("created_at", { ascending: true }));
       }
       if (pr.error) throw pr.error;
       S.staff = pr.data || [];
@@ -2102,15 +2118,21 @@ const DB = {
   async attendanceHistory(groupId){
     if (!AID()) return { sessions: [], marks: [] };
     const aid = S.profile.academy_id;
-    const ses = await sb.from("attendance_sessions").select("id,session_date")
+    const ses = await fetchPaged(() => sb.from("attendance_sessions").select("id,session_date")
       .eq("academy_id", aid).eq("group_id", groupId).is("deleted_at", null)
-      .order("session_date", { ascending: false }).limit(120);
+      .order("session_date", { ascending: false }));
     if (ses.error) throw ses.error;
     const ids = (ses.data || []).map(x => x.id);
     if (!ids.length) return { sessions: [], marks: [] };
-    const mk = await sb.from("attendance_marks").select("session_id,student_id,status").in("session_id", ids);
-    if (mk.error) throw mk.error;
-    return { sessions: ses.data || [], marks: mk.data || [] };
+    let marks = [];
+    for (let i = 0; i < ids.length; i += 200){
+      const slice = ids.slice(i, i + 200);
+      const mk = await fetchPaged(() => sb.from("attendance_marks")
+        .select("session_id,student_id,status").in("session_id", slice).order("session_id", { ascending: true }));
+      if (mk.error) throw mk.error;
+      marks = marks.concat(mk.data || []);
+    }
+    return { sessions: ses.data || [], marks };
   },
   async saveTerms(terms){
     if (!AID()) throw NO_ACADEMY();
@@ -2124,13 +2146,12 @@ const DB = {
   async loadFees(period){
     if (!AID()) return { rows: [], arrears: [] };
     const aid = S.profile.academy_id;
-    const cur = await sb.from("v_student_balance")
-      .select("student_id,fee_period_id,period,amount,due_on,paid,balance")
-      .eq("academy_id", aid).eq("period", period);
+    const COLS = "student_id,fee_period_id,period,amount,due_on,paid,balance";
+    const cur = await fetchPaged(() => sb.from("v_student_balance").select(COLS)
+      .eq("academy_id", aid).eq("period", period).order("student_id", { ascending: true }));
     if (cur.error) throw cur.error;
-    const old = await sb.from("v_student_balance")
-      .select("student_id,fee_period_id,period,amount,due_on,paid,balance")
-      .eq("academy_id", aid).lt("period", period).gt("balance", 0);
+    const old = await fetchPaged(() => sb.from("v_student_balance").select(COLS)
+      .eq("academy_id", aid).lt("period", period).gt("balance", 0).order("student_id", { ascending: true }));
     if (old.error) throw old.error;
     return { rows: cur.data || [], arrears: old.data || [] };
   },
@@ -6722,7 +6743,8 @@ DB.mergeStudents = async function(keepId, dropId){
 DB.loadBalances = async function(){
   S.balances = {};
   if (!AID()) return S.balances;
-  const { data, error } = await sb.from("v_student_balance").select("student_id,balance").eq("academy_id", AID());
+  const { data, error } = await fetchPaged(() => sb.from("v_student_balance")
+    .select("student_id,balance").eq("academy_id", AID()).order("student_id", { ascending: true }));
   if (error){ S.balances = {}; return S.balances; }
   (data || []).forEach(r => {
     S.balances[r.student_id] = (S.balances[r.student_id] || 0) + Number(r.balance || 0);
@@ -6803,13 +6825,20 @@ RPT.print = function(kind){ PRINT.go(kind); };
 DB.fullBackup = async function(){
   const aid = AID();
   if (!aid) throw NO_ACADEMY();
-  const tables = ["academies","groups","students","fee_periods","payments","attendance_sessions","attendance_marks","message_templates","message_sends"];
+  const tables = ["academies","profiles","groups","students","fee_periods","payments","attendance_sessions","attendance_marks","message_templates","message_sends"];
   const out = { exported_at: new Date().toISOString(), academy_id: aid, version: (typeof VERSION !== "undefined" ? VERSION : ""), tables: {} };
   for (const t of tables){
-    let q = sb.from(t).select("*");
-    if (t !== "academies") q = q.eq("academy_id", aid);
-    else q = q.eq("id", aid);
-    const { data, error } = await q;
+    /* the same pager the screens use: a backup that stops at the first 1000 rows
+       would silently lose fee months and payments, which is the one thing it must never do */
+    /* attendance marks have no id column: their key is the session and the student */
+    const build = () => {
+      let q = (t === "academies" ? sb.from(t).select("*").eq("id", aid)
+                                 : sb.from(t).select("*").eq("academy_id", aid));
+      if (t === "attendance_marks") q = q.order("session_id", { ascending: true }).order("student_id", { ascending: true });
+      else if (t !== "academies") q = q.order("id", { ascending: true });
+      return q;
+    };
+    const { data, error } = await fetchPaged(build);
     if (error) throw error;
     out.tables[t] = data || [];
   }
@@ -6836,15 +6865,18 @@ DB.recordEvents = async function(limit){
 S.pay = { from: "", to: "", method: "all", q: "", rows: [], loading: false };
 DB.loadPayments = async function(){
   if (!AID()) return [];
-  let q = sb.from("payments")
-    .select("id,amount,method,paid_at,note,fee_period_id,student_id,students(name_ar,name_en),fee_periods(period)")
-    .eq("academy_id", AID()).is("deleted_at", null)
-    .order("paid_at", { ascending: false }).limit(500);
   const P = S.pay;
-  if (P.from) q = q.gte("paid_at", P.from + "T00:00:00");
-  if (P.to) q = q.lte("paid_at", P.to + "T23:59:59");
-  if (P.method !== "all") q = q.eq("method", P.method);
-  const { data, error } = await q;
+  const build = () => {
+    let q = sb.from("payments")
+      .select("id,amount,method,paid_at,note,fee_period_id,student_id,students(name_ar,name_en),fee_periods(period)")
+      .eq("academy_id", AID()).is("deleted_at", null)
+      .order("paid_at", { ascending: false }).order("id", { ascending: true });
+    if (P.from) q = q.gte("paid_at", P.from + "T00:00:00");
+    if (P.to) q = q.lte("paid_at", P.to + "T23:59:59");
+    if (P.method !== "all") q = q.eq("method", P.method);
+    return q;
+  };
+  const { data, error } = await fetchPaged(build);
   if (error) throw error;
   const term = (P.q || "").trim().toLowerCase();
   return (data || []).filter(r => !term ||
@@ -7251,6 +7283,7 @@ App.readBackup = function(file){
           <li>${arNum(n("attendance_sessions"))} ${T2("حصة", "sessions")} · ${arNum(n("attendance_marks"))} ${T2("تسجيل حضور", "attendance marks")}</li>
         </ul>
         <div class="hint" style="margin-top:10px">${T2("الاسترجاع بيضيف اللي مش موجود وبيحدّث اللي موجود بنفس الرقم — مش بيمسح حاجة. البيانات بترجع لنفس الأكاديمية اللي انت فيها دلوقتي.", "Restoring adds what is missing and updates what already exists by id — it deletes nothing. The data lands in the academy you are signed into now.")}</div>
+        <div class="hint" style="margin-top:8px">${T2("حسابات الدخول مش بترجع من الملف — أسماء المستخدمين والأدوار محفوظة فيه للمراجعة، لكن إنشاء الحسابات نفسها من لوحة المشغّل.", "Sign-in accounts are not restored from the file — usernames and roles are kept in it for reference, but the accounts themselves are recreated from the operator dashboard.")}</div>
         <div class="auth-err" id="bkErr"></div>
       </div>
       <div class="modal-f">
