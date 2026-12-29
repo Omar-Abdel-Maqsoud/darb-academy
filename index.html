@@ -232,7 +232,7 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
   flex:none;letter-spacing:.01em;
 }
 .ava-lg{width:46px;height:46px;font-size:14.5px}
-.who-n{font-weight:600;font-size:13.6px;line-height:1.35;white-space:nowrap}
+.who-n{overflow-wrap:anywhere;word-break:break-word;font-weight:600;font-size:13.6px;line-height:1.35;white-space:normal}
 .who-m{font-size:11.6px;color:var(--ink-3);line-height:1.35;white-space:nowrap}
 .t-sub{font-size:11.8px;color:var(--ink-3);margin-top:2px}
 .strong{font-weight:650}
@@ -884,6 +884,23 @@ html[data-theme="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-botto
 .pkg-list{display:flex;flex-direction:column;gap:2px}
 .pkg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .pkg-row:first-child{border-top:0}
+
+/* ===== operator: card layout on a phone ===== */
+@media (max-width:700px){
+  #s-operator .tbl-wrap{overflow:visible}
+  #s-operator table, #s-operator thead, #s-operator tbody, #s-operator tr, #s-operator td{display:block;width:auto}
+  #s-operator thead{display:none}
+  #s-operator tbody tr{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--surface)}
+  #s-operator tbody td{border:0;padding:3px 0;display:flex;align-items:center;gap:8px;justify-content:space-between}
+  #s-operator tbody td:first-child{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  #s-operator tbody td .rowline{justify-content:flex-end}
+  #s-operator tbody td::before{content:attr(data-label);font-size:11px;color:var(--ink-3);font-weight:600}
+  #s-operator tbody td:empty::before{content:""}
+  #s-operator tbody td[data-label=""]::before{content:""}
+  #s-operator tbody td:last-child{display:block}
+  #s-operator tbody td:last-child::before{display:block;margin-bottom:6px}
+  #s-operator tbody td:last-child .t-sub{text-align:start}
+}
 </style>
 </head>
 <body>
@@ -1492,7 +1509,7 @@ const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
-const VERSION = "2.5";
+const VERSION = "2.6";
 
 let sb = null;        // main client, persists the session
 let sbStaff = null;   // throwaway client used only to create staff accounts
@@ -1604,6 +1621,7 @@ const IC = {
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg>',
   undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h9a5 5 0 0 1 0 10H8"/><path d="m8 6-4 4 4 4"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4 16.5z"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>',
@@ -1678,7 +1696,7 @@ const DB = {
     if (!S.profile || !S.profile.academy_id){ S.students = []; S.groups = []; S.staff = []; return; }
     const aid = S.profile.academy_id;
     const [st, gr] = await Promise.all([
-      sb.from("students").select("id,name_ar,name_en,parent_ar,parent_en,phone,grade_ar,group_id,fee,female,joined_on,created_at")
+      sb.from("students").select("id,name_ar,name_en,parent_ar,parent_en,phone,grade_ar,group_id,fee,female,joined_on,created_at,archived_at")
         .eq("academy_id", aid).order("created_at", { ascending: false }),
       sb.from("groups").select("id,code,name_ar,name_en,subject_ar,subject_en,sport_ar,sport_en,coach_ar,coach_en,fee,capacity,days,starts_at,birth_year")
         .eq("academy_id", aid).order("name_ar", { ascending: true })
@@ -1695,6 +1713,19 @@ const DB = {
     } else {
       S.staff = [];
     }
+  },
+  async archiveStudent(id, on){
+    if (!AID()) throw NO_ACADEMY();
+    const { data, error } = await sb.from("students")
+      .update({ archived_at: on ? new Date().toISOString() : null })
+      .eq("id", id).eq("academy_id", AID()).select("id,archived_at").single();
+    if (error) throw error;
+    return data;
+  },
+  async deleteStudentHard(id){
+    if (!AID()) throw NO_ACADEMY();
+    const { error } = await sb.from("students").delete().eq("id", id).eq("academy_id", AID());
+    if (error) throw error;
   },
   async addStudent(row){
     const payload = { ...row, academy_id: S.profile.academy_id };
@@ -2068,8 +2099,12 @@ function errText(e){
   if (/slug already taken/i.test(m)) return T2("الرابط المختصر مستعمل بالفعل", "That short link is already taken");
   if (/already belongs to an academy/i.test(m)) return T2("هذا الحساب مرتبط بأكاديمية بالفعل", "That account already belongs to an academy");
   if (m === "need-policy") return T2("قاعدة البيانات تحتاج سياسة إضافة موظفين (انظر التقرير)", "The database still needs the staff-insert policy (see report)");
+  if (/payment exceeds balance/i.test(m)) return T2("المبلغ أكبر من المتبقي على الشهر — راجع المبلغ", "That is more than what is left on the month — check the amount");
+  if (/group has attendance/i.test(m)) return T2("مش ممكن تمسح {group} عليها حضور مسجّل — الحضور هيضيع. سيبها زي ما هي.", "You cannot delete a {group} that has attendance recorded — the history would be lost.");
   if (m === "username-taken") return T2("اسم المستخدم مستعمل بالفعل", "That username is already taken");
-  return m || T2("حدث خطأ غير متوقع", "Something went wrong");
+  /* anything unmapped is a database or network detail the client cannot act on */
+  try { if (typeof console !== "undefined") console.warn("[darb]", m); } catch (e) {}
+  return T2("حصلت مشكلة مؤقتة — جرّب تاني. لو فضلت، ابعت لمشغّل النظام وقتها.", "Something went wrong — try again. If it keeps happening, tell the operator when it happened.");
 }
 function toast(msg, kind){
   const t = document.createElement("div");
@@ -2676,7 +2711,11 @@ function groupName(g){
   return v || T2("بدون {group}", "No {group}");
 }
 function groupById(id){ return S.groups.find(g => g.id === id) || null; }
-function studentsIn(id){ return S.students.filter(s => s.group_id === id); }
+/* archived students stay in S.students so their money and history keep their names,
+   but they are out of every list and picker unless they still owe something */
+function isArchived(s){ return !!(s && s.archived_at); }
+function activeStudents(){ return S.students.filter(s => !isArchived(s)); }
+function studentsIn(id){ return S.students.filter(s => s.group_id === id && !isArchived(s)); }
 function emptyState(title, sub, cta, action, icon){
   return `<div class="empty-state">
     <div class="es-ic">${icon || IC.students}</div>
@@ -2695,8 +2734,8 @@ function soonCard(title, sub){
 /* ---------- dashboard ---------- */
 R.dash = function(){
   const D = I18n.d;
-  const noGroup = S.students.filter(s => !s.group_id).length;
-  const latest = S.students.slice(0, 5);
+  const noGroup = activeStudents().filter(s => !s.group_id).length;
+  const latest = activeStudents().slice(0, 5);
   const rows = latest.map(s => {
     const g = groupById(s.group_id);
     return `<div class="att-row" style="padding:9px 18px">
@@ -2725,7 +2764,7 @@ R.dash = function(){
   </div>
 
   <div class="kpis">
-    ${kpi(IC.students, T2("ال{students}", "{Students}"), S.students.length, T2("{student}", "{students}"), `${S.groups.length} ${T2("{group}", "{groups}")}`)}
+    ${kpi(IC.students, T2("ال{students}", "{Students}"), activeStudents().length, T2("{student}", "{students}"), `${S.groups.length} ${T2("{group}", "{groups}")}`)}
     ${kpi(IC.groups, T2("ال{groups}", "{Groups}"), S.groups.length, T2("{group}", "{groups}"), `${noGroup} ${T2("{student} بدون {group}", "{students} without a {group}")}`)}
     ${can("users.manage") ? kpi(IC.users, T2("فريق العمل", "Staff"), S.staff.length, T2("حساب", "accounts"), T2("مدير · محاسب · {teacher}", "admin · accountant · {teacher}")) : ""}
   </div>
@@ -2755,7 +2794,7 @@ R.dash = function(){
 R.students = function(){
   const D = I18n.d;
   const q = (S.query || "").trim().toLowerCase();
-  let list = S.students.filter(s => {
+  let list = (S.stuView === "archived" ? S.students.filter(isArchived) : activeStudents()).filter(s => {
     if (S.groupFilter === "none" && s.group_id) return false;
     if (S.groupFilter !== "all" && S.groupFilter !== "none" && s.group_id !== S.groupFilter) return false;
     if (!q) return true;
@@ -2774,8 +2813,11 @@ R.students = function(){
       <td class="hide-sm" dir="ltr">${esc(s.phone || "—")}</td>
       <td class="num">${money(s.fee)}</td>
       <td class="num">${can("students.add") ? `<div class="row-actions">
-        <button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل", "Edit")}">${IC.edit}</button>
-        <button class="icon-sm danger" onclick="App.confirmDelete('${s.id}')" title="${T2("حذف", "Delete")}">${IC.trash}</button>
+        ${isArchived(s)
+          ? `<button class="icon-sm" onclick="App.unarchiveStudent('${s.id}')" title="${T2("استرجاع", "Restore")}">${IC.undo}</button>
+             <button class="icon-sm danger" onclick="UI.hardDelete('${s.id}')" title="${T2("حذف نهائي", "Delete for good")}">${IC.trash}</button>`
+          : `<button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل", "Edit")}">${IC.edit}</button>
+             <button class="icon-sm" onclick="UI.archiveStudent('${s.id}')" title="${T2("أرشفة", "Archive")}">${IC.box}</button>`}
       </div>` : ""}</td>
     </tr>`;
   }).join("");
@@ -2783,14 +2825,15 @@ R.students = function(){
   $("#s-students").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.students.title}</div>
-      <div class="sec-sub">${S.students.length} ${T2("{student}", "{students}")} · ${S.groups.length} ${T2("{group}", "{groups}")}</div></div>
+      <div class="sec-sub">${activeStudents().length} ${T2("{student}", "{students}")} · ${S.groups.length} ${T2("{group}", "{groups}")}</div></div>
     <div class="sec-actions">
       ${reportBar("students")}
+      ${S.students.some(isArchived) ? `<button class="btn btn-g" onclick="App.stuView('${S.stuView === "archived" ? "active" : "archived"}')">${S.stuView === "archived" ? T2("رجوع لل{students}", "Back to {students}") : T2("المؤرشفون", "Archived") + " (" + arNum(S.students.filter(isArchived).length) + ")"}</button>` : ""}
       ${can("students.add") ? `<button class="btn btn-p" onclick="UI.studentModal()">${IC.plus}${D.students.addStudent}</button>` : ""}
     </div>
   </div>
 
-  ${!S.students.length ? emptyState(T2("لا يوجد {students} بعد", "No {students} yet"),
+  ${!activeStudents().length && S.stuView !== "archived" ? emptyState(T2("لا يوجد {students} بعد", "No {students} yet"),
       T2("أضف أول {student}، وسيظهر فوراً على كل الأجهزة المسجّلة في الأكاديمية.", "Add your first {student} and it appears on every device signed in to this academy."),
       can("students.add") ? D.students.addStudent : "", "UI.studentModal()") : `
   <div class="card">
@@ -2811,9 +2854,38 @@ R.students = function(){
       <tbody>${rows || `<tr><td colspan="5"><div class="empty"><b>${D.students.empty}</b>${D.students.emptySub}</div></td></tr>`}</tbody>
     </table></div>
     <div class="card-b" style="border-top:1px solid var(--line-2)">
-      <div class="hint">${D.common.showing} <b class="num">${list.length}</b> ${D.common.of} <b class="num">${S.students.length}</b></div>
+      <div class="hint">${D.common.showing} <b class="num">${list.length}</b> ${D.common.of} <b class="num">${(S.stuView === "archived" ? S.students.filter(isArchived) : activeStudents()).length}</b></div>
     </div>
   </div>`}`;
+};
+
+App.stuView = function(v){ S.stuView = v === "archived" ? "archived" : "active"; R.students(); };
+
+App.archiveStudent = async function(id){
+  try {
+    await DB.archiveStudent(id, true);
+    toast(T2("تم أرشفة ال{student} — بياناته وحساباته محفوظة", "Student archived — their history and payments are kept"));
+    await DB.loadAll();
+    R.students();
+  } catch (e){ toast(errText(e), "err"); }
+};
+
+App.unarchiveStudent = async function(id){
+  try {
+    await DB.archiveStudent(id, false);
+    toast(T2("رجع ال{student} للقائمة", "Student restored"));
+    await DB.loadAll();
+    R.students();
+  } catch (e){ toast(errText(e), "err"); }
+};
+
+App.hardDeleteStudent = async function(id){
+  try {
+    await DB.deleteStudentHard(id);
+    toast(T2("تم الحذف النهائي", "Deleted for good"));
+    await DB.loadAll();
+    R.students();
+  } catch (e){ toast(errText(e), "err"); }
 };
 
 App.search = function(v){ S.query = v; R.students(); const el = $("#stSearch"); if (el){ el.focus(); el.setSelectionRange(v.length, v.length); } };
@@ -2988,7 +3060,7 @@ R.msg = function(){
   }
   const M = S.msg;
   const tpl = M.text[M.kind] != null ? M.text[M.kind] : msgDefault(M.kind);
-  const pool = (M.groupId === "all" ? S.students : studentsIn(M.groupId));
+  const pool = (M.groupId === "all" ? activeStudents() : studentsIn(M.groupId));
   const picked = pool.filter(st => M.selected[st.id]);
   const canEdit = can("users.manage");
 
@@ -3093,7 +3165,7 @@ App.msgPick = function(id, on){
 
 App.msgAll = function(on){
   const M = S.msg;
-  const pool = (M.groupId === "all" ? S.students : studentsIn(M.groupId));
+  const pool = (M.groupId === "all" ? activeStudents() : studentsIn(M.groupId));
   if (on) pool.forEach(st => { M.selected[st.id] = true; });
   else pool.forEach(st => { delete M.selected[st.id]; });
   R.msg();
@@ -3139,7 +3211,7 @@ App.msgCopy = async function(studentId){
 App.msgCopyAll = async function(){
   const M = S.msg;
   const tpl = App.msgTplValue() || msgDefault(M.kind);
-  const pool = (M.groupId === "all" ? S.students : studentsIn(M.groupId)).filter(st => M.selected[st.id]);
+  const pool = (M.groupId === "all" ? activeStudents() : studentsIn(M.groupId)).filter(st => M.selected[st.id]);
   const all = pool.map(st => {
     const nm = I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar);
     return "— " + nm + " —\n" + msgFill(tpl, st);
@@ -3245,8 +3317,9 @@ function feeRows(){
       arrears: arr, total: Number(r.balance||0) + arr
     });
   });
-  out.sort((a,b) => (b.total - a.total) || String(a.student && a.student.name_ar || "").localeCompare(String(b.student && b.student.name_ar || ""), "ar"));
-  return out;
+  const kept = out.filter(x => x.student && (!isArchived(x.student) || x.total > 0));
+  kept.sort((a,b) => (b.total - a.total) || String(a.student && a.student.name_ar || "").localeCompare(String(b.student && b.student.name_ar || ""), "ar"));
+  return kept;
 }
 
 R.fees = function(){
@@ -3269,7 +3342,7 @@ R.fees = function(){
   const totalPaid = shown.reduce((n,x) => n + x.paid, 0);
   const totalLeft = shown.reduce((n,x) => n + x.total, 0);
   const lateCount = shown.filter(x => x.total > 0 && x.row && x.row.due_on < todayISO()).length;
-  const missing = (F.groupId === "all" ? S.students : studentsIn(F.groupId))
+  const missing = (F.groupId === "all" ? activeStudents() : studentsIn(F.groupId))
     .filter(st => !(F.rows || []).some(r => r.student_id === st.id)).length;
 
   const gOpts = [`<option value="all" ${F.groupId==="all"?"selected":""}>${T2("كل ال{groups}", "All {groups}")}</option>`]
@@ -3368,7 +3441,7 @@ App.feesGen = async function(){
   if (roBlock()) return;
   const F = S.fees, btn = $("#feeGen");
   const period = F.period || monthStart();
-  const pool = (F.groupId === "all" ? S.students : studentsIn(F.groupId));
+  const pool = (F.groupId === "all" ? activeStudents() : studentsIn(F.groupId));
   const list = pool.filter(st => !(F.rows || []).some(r => r.student_id === st.id))
     .map(st => {
       const g = S.groups.find(x => x.id === st.group_id);
@@ -4196,12 +4269,12 @@ App.loadOperator = async function(){
         <div><div class="strong">${esc(nm)}</div><div class="t-sub" dir="ltr">${esc(r.slug)}</div></div></div></td>
       <td class="hide-sm"><div class="link-mini" dir="ltr">?a=${esc(r.slug)}</div>
         <button class="linkish" onclick="App.copyText('${esc(link(r.slug))}')">${T2("نسخ الرابط", "Copy link")}</button></td>
-      <td class="num">${r.staff_count}</td>
-      <td class="num">${r.student_count}</td>
-      <td><span class="pill ${r.support_active ? "p-green" : "p-grey"}"><i></i>${r.support_active ? T2("مفتوح", "Open") : T2("مقفول", "Off")}</span>
+      <td class="num" data-label="${T2("الحسابات","Staff")}">${r.staff_count}</td>
+      <td class="num" data-label="${T2("ال{students}","{Students}")}">${r.student_count}</td>
+      <td data-label="${T2("الدعم","Support")}"><span class="pill ${r.support_active ? "p-green" : "p-grey"}"><i></i>${r.support_active ? T2("مفتوح", "Open") : T2("مقفول", "Off")}</span>
         ${r.support_active ? `<button class="linkish" onclick="App.openSupport('${r.id}')">${T2("عرض", "Open")}</button>` : ""}</td>
-      <td class="hide-sm">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
-      <td><div class="rowline" style="gap:8px;flex-wrap:nowrap">
+      <td class="hide-sm" data-label="${T2("تاريخ الإنشاء","Created")}">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
+      <td data-label="${T2("الحالة","Status")}"><div class="rowline" style="gap:8px;flex-wrap:wrap">
           ${subPill}
           <button class="icon-sm" title="${T2("تجديد الاشتراك", "Renew the subscription")}" onclick="UI.planAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${startOn || ""}','${paid || ""}',${gift},${roManual ? "true" : "false"})">${IC.edit}</button>
           <button class="icon-sm" title="${paused ? T2("تشغيل الآن", "Resume now") : T2("إيقاف مؤقت", "Pause")}" onclick="UI.pauseAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${until ? esc(String(until)) : ""}')">${paused ? IC.check : IC.clock}</button>
@@ -4367,6 +4440,19 @@ App.saveStudent = async function(id){
     group_id: $("#stGroup").value || null,
     fee: Number($("#stFee").value || 0)
   };
+  /* the same name, group and phone already on the roster is almost always a double entry */
+  const same = S.students.filter(x => !isArchived(x) && x.id !== id &&
+    String(x.name_ar || "").trim() === nameAr &&
+    (x.group_id || null) === (payload.group_id || null) &&
+    String(x.phone || "").trim() === String(payload.phone || "").trim());
+  const fp = JSON.stringify([nameAr, payload.group_id || null, String(payload.phone || "").trim()]);
+  if (same.length && window.__dupOk !== fp){
+    window.__dupOk = fp;
+    err.innerHTML = `<div>${T2("فيه {student} تاني بنفس الاسم ورقم ولي الأمر. متأكد إنه مش مكرر؟", "Another {student} already has the same name and the same parent number. Sure it is not a duplicate?")}</div>
+      <button class="btn btn-g btn-sm" style="margin-top:8px" onclick="App.saveStudent('${id || ""}')">${T2("أيوه، متأكد", "Yes, I am sure")}</button>`;
+    return;
+  }
+  window.__dupOk = null;
   busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
   try {
     if (id) await DB.updateStudent(id, payload);
@@ -4920,6 +5006,48 @@ UI.packageModal = function(id){
     </div>`);
 };
 
+/* ---------- archive / hard delete ---------- */
+UI.archiveStudent = function(id){
+  const s = S.students.find(x => x.id === id);
+  if (!s) return;
+  const nm = I18n.lang === "ar" ? (s.name_ar || s.name_en) : (s.name_en || s.name_ar);
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("أرشفة {student}", "Archive {student}")}</div>
+      <div class="modal-s">${esc(nm)}</div>
+    </div>
+    <div class="modal-b">
+      <div class="hint">${T2("الأرشفة بتشيله من القوايم والحضور والاشتراكات الجديدة، لكن كل مدفوعاته وحضوره القديم بيفضلوا محفوظين ومحسوبين في التقارير. وتقدر ترجّعه في أي وقت.", "Archiving takes them out of the lists and out of new attendance and fees, but every payment and attendance record stays and stays counted in the reports. You can restore them at any time.")}</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" onclick="UI.closeModal();App.archiveStudent('${id}')">${T2("أرشفة", "Archive")}</button>
+    </div>`);
+};
+
+UI.hardDelete = function(id){
+  const s = S.students.find(x => x.id === id);
+  if (!s) return;
+  const nm = I18n.lang === "ar" ? (s.name_ar || s.name_en) : (s.name_en || s.name_ar);
+  UI.openModal(`
+    <div class="modal-h">
+      <div class="modal-t">${T2("حذف نهائي — لا يمكن الرجوع", "Delete for good — this cannot be undone")}</div>
+      <div class="modal-s">${esc(nm)}</div>
+    </div>
+    <div class="modal-b">
+      <div class="hint" style="color:#97352F">${T2("هيتم حذف " + esc(nm) + " نهائياً، ومعه كل سجلات الدفع والحضور والاشتراكات بتاعته. مجاميع الشهر والتقارير هتتغيّر بعد الحذف، ومش هينفع ترجّعه.", "This deletes " + esc(nm) + " permanently, together with every payment, attendance record and fee of theirs. This month's totals and your reports will change, and it cannot be undone.")}</div>
+      <div class="hint" style="margin-top:8px">${T2("لو عايز تخفيه من القوايم بس وبياناته تفضل موجودة، استخدم الأرشفة بدل الحذف.", "If you only want them out of the lists and to keep their records, use Archive instead.")}</div>
+      <label class="switch-row" style="margin-top:14px">
+        <input type="checkbox" id="hardOk" onchange="document.getElementById('hardBtn').disabled = !this.checked">
+        <span>${T2("فاهم إن ده هيحذف سجل المدفوعات نهائياً", "I understand this erases the payment history for good")}</span>
+      </label>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
+      <button class="btn btn-p" id="hardBtn" disabled onclick="UI.closeModal();App.hardDeleteStudent('${id}')" style="background:#97352F">${T2("حذف نهائي", "Delete for good")}</button>
+    </div>`);
+};
+
 /* =========================================================
    Reports — shared export / import module
    Every live section registers itself here; attendance, fees
@@ -5069,6 +5197,12 @@ const RPT = {
     const checked = rows.map((raw, i) => imp.validate(raw, { index: i, seen }));
     const ok = checked.filter(r => r.ok);
     const bad = checked.filter(r => !r.ok);
+    /* rows that look like someone already on the roster, or twice in the same file */
+    const sig = d => [String(d.name_ar || d.name || "").trim(), String(d.group_id || ""), String(d.phone || "").trim()].join("|");
+    const existing = new Set((S.students || []).filter(x => !isArchived(x)).map(x => [String(x.name_ar||"").trim(), String(x.group_id||""), String(x.phone||"").trim()].join("|")));
+    const seenSig = new Set();
+    let dupCount = 0;
+    ok.forEach(r => { const k = sig(r.data); if (existing.has(k) || seenSig.has(k)) dupCount++; seenSig.add(k); });
 
     const body = checked.slice(0, 60).map((r, i) => `<tr>
       <td class="num">${i + 1}</td>
@@ -5087,7 +5221,9 @@ const RPT = {
           <div class="it"><div class="v" style="color:#136B48">${ok.length}</div><div class="k">${T2("جاهز للإضافة", "ready")}</div></div>
           <div class="it"><div class="v" style="color:#97352F">${bad.length}</div><div class="k">${T2("سيُتخطى", "skipped")}</div></div>
           <div class="it"><div class="v">${checked.length}</div><div class="k">${T2("إجمالي الصفوف", "rows")}</div></div>
+          ${dupCount ? `<div class="it"><div class="v" style="color:#8A5A12">${dupCount}</div><div class="k">${T2("ممكن يكون مكرر", "possible duplicates")}</div></div>` : ""}
         </div>
+        ${dupCount ? `<div class="hint" style="margin-bottom:8px">${T2("في " + arNum(dupCount) + " صف بنفس الاسم و{group} ورقم ولي الأمر لطالب موجود بالفعل — راجعهم قبل ما تضيف، لأن الاستيراد مش بيمنع التكرار.", arNum(dupCount) + " rows have the same name, {group} and parent number as a student you already have — check them before adding, because the import does not block duplicates.")}</div>` : ""}
         <div class="tbl-wrap" style="max-height:320px;overflow:auto"><table>
           <thead><tr><th class="num">#</th><th>${T2("الاسم", "Name")}</th><th class="hide-sm">${T2("ال{group}", "{Group}")}</th>
             <th class="num">${T2("الاشتراك", "Fee")}</th><th>${T2("الحالة", "Status")}</th></tr></thead>
