@@ -1677,7 +1677,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "3.8", at: "2026-12-30T00:14:13+02:00" };
+const BUILD = { version: "4.0", at: "2026-12-30T00:18:00+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -2520,6 +2520,7 @@ function typeLabel(t){
 function errText(e){
   const m = (e && (e.message || e.error_description || e.error)) || String(e || "");
   if (/invalid login credentials|invalid_grant/i.test(m)) return T2("اسم المستخدم أو كلمة المرور غير صحيحة", "Wrong username or password");
+  if (/jwt expired|pgrst301|token is expired|refresh.?token/i.test(m)) return T2("انتهت الجلسة — سجّل الدخول من جديد", "Your session has ended — sign in again");
   if (/already registered|already been registered|user already exists/i.test(m)) return T2("اسم المستخدم مستعمل بالفعل", "That username is already taken");
   if (/password should be at least|Password should contain/i.test(m)) return T2("كلمة المرور قصيرة — ٦ أحرف على الأقل", "Password too short — at least 6 characters");
   if (/rate limit|too many/i.test(m)) return T2("محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى", "Too many attempts — wait a moment and try again");
@@ -3161,6 +3162,9 @@ const App = {
     if (el) el.classList.add("on");
     $$("#nav .nav-item").forEach(b => b.classList.toggle("on", b.dataset.id === id));
     if (S.spTimer){ clearInterval(S.spTimer); S.spTimer = null; }
+    /* paint the screen fresh every time it opens: a list that was empty when the app
+       started must not still say "nothing here yet" after the user created the thing */
+    try { this.renderScreen(id); } catch (e) {}
     this.paintHeader();
     UI.closeNav();
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -3325,7 +3329,7 @@ R.dash = function(){
     </div></div>` : ""}
   <div class="sec-head">
     <div>
-      <div class="sec-title">${D.dash.hello}</div>
+      <div class="sec-title">${helloName()}</div>
       <div class="sec-sub">${esc(App.academyName())} · <span class="conn ${S.online ? "" : "off"}"><i></i>${T2("متصل بقاعدة البيانات", "Connected to the database")}</span></div>
     </div>
     <div class="sec-actions">
@@ -3906,6 +3910,14 @@ function addDays(iso, n){
   d.setDate(d.getDate()+n);
   return d.toISOString().slice(0,10);
 }
+/* the dashboard greeting: whoever is signed in, in their own language */
+function helloName(){
+  const p = S.profile || {};
+  const nm = I18n.lang === "ar" ? (p.name_ar || p.name_en || p.username) : (p.name_en || p.name_ar || p.username);
+  const first = String(nm || "").replace(/^(م\.|أ\.|د\.)\s*/, "").split(" ").filter(Boolean)[0] || "";
+  return (I18n.lang === "ar" ? "أهلاً بك" : "Welcome back") + (first ? (I18n.lang === "ar" ? "، " : ", ") + first : "");
+}
+
 function monthLabel(period){
   /* a period is a date from the database, but an old or half-filled row must read as "—",
      never as "undefined NaN" */
@@ -4056,8 +4068,9 @@ R.fees = function(){
         ${shown.length > feePage.length ? `<div class="card-b" style="border-top:1px solid var(--line-2);text-align:center">
           <button class="btn btn-g btn-sm" onclick="App.feeMore()">${T2("عرض المزيد", "Show more")} (${arNum(shown.length - feePage.length)})</button></div>` : ""}`
       : `<div class="card-b">${emptyState(T2("مفيش اشتراكات لهذا الشهر", "No fees for this month yet"),
-          T2("اضغط توليد اشتراكات الشهر وتتولّد لكل ال{students} بملبغ اشتراكهم.", "Use create this month's fees and every {student} gets their own amount."),
-          "", "", IC.fees)}</div>`}
+          T2("تتولّد لكل ال{students} بملبغ اشتراكهم — مرة واحدة، وبعدها تسجّل الدفع.", "One tap creates this month for every {student} at their own amount — then you record the payments."),
+          can("fees.edit") ? T2("توليد اشتراكات الشهر", "Create this month's fees") : "",
+          "App.feesGen()", IC.fees)}</div>`}
     </div>`;
 };
 
