@@ -1687,7 +1687,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "4.9", at: "2026-12-30T10:22:30+02:00" };
+const BUILD = { version: "5.0", at: "2026-12-30T10:47:58+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -3041,6 +3041,10 @@ const Auth = {
   async logout(){
     if (S.noticeTimer){ clearInterval(S.noticeTimer); S.noticeTimer = null; }
     try { await sb.auth.signOut(); } catch (e) {}
+    /* the person has left: the screen goes back to Arabic so the next teacher starts clean */
+    I18n.lang = "ar";
+    try { localStorage.setItem("darb.lang", "ar"); } catch (e) {}
+    try { document.documentElement.dir = I18n.d.dir; document.documentElement.lang = "ar"; } catch (e) {}
     S.profile = null; S.academy = null; S.students = []; S.groups = []; S.staff = [];
     S.support = null;
     this.loginMode = "academy";
@@ -3053,7 +3057,13 @@ const Auth = {
 const App = {
   async startSession(uid){
     let { data, error } = await sb.from("profiles")
-      .select("id,academy_id,username,name_ar,name_en,role,active,is_operator,perms,theme").eq("id", uid).maybeSingle();
+      .select("id,academy_id,username,name_ar,name_en,role,active,is_operator,perms,theme,lang").eq("id", uid).maybeSingle();
+    if (error && /lang/i.test(error.message || "")){
+      /* the language card has not been run yet: everything else still loads */
+      const rl = await sb.from("profiles")
+        .select("id,academy_id,username,name_ar,name_en,role,active,is_operator,perms,theme").eq("id", uid).maybeSingle();
+      data = rl.data; error = rl.error;
+    }
     if (error && /perms|theme/i.test(error.message || "")){
       /* the roles/themes card has not been run yet: sign in normally */
       const r0 = await sb.from("profiles")
@@ -3072,6 +3082,9 @@ const App = {
       throw new Error(T2("هذا الحساب مش تابع لأي أكاديمية. لو أكاديميتك اتقفلت أو اتمسحت، مش هتقدر تدخل — تواصل مع مشغّل النظام.", "This account is not linked to any academy. If your academy was closed or deleted you cannot sign in — contact the system operator."));
     }
     S.profile = data;
+    /* the language belongs to the person: apply it before the first paint, so no screen
+       is ever drawn in someone else's language and then corrected */
+    if (data.lang === "ar" || data.lang === "en") I18n.lang = data.lang;
     S.students = []; S.groups = []; S.staff = [];
     try { Theme.sync(); } catch (e) {}
     /* the operator stopped this account: it signs in but reaches nothing */
@@ -3189,8 +3202,13 @@ const App = {
 
   setLang(l){
     if (l !== "ar" && l !== "en") return;
-    /* the choice has to survive a reload: an owner who reads English gets English next time */
+    /* the choice follows the person across devices, and the device value stays as the
+       fallback for the screens that have no user (the sign-in screen and the parent link) */
     try { localStorage.setItem("darb.lang", l); } catch (e) {}
+    if (S.profile && S.profile.id){
+      S.profile.lang = l;
+      try { sb.rpc("set_my_lang", { p_value: l }).then(() => {}, () => {}); } catch (e) {}
+    }
     if (I18n.lang === l) return;
     I18n.lang = l;
     if (S.profile){
@@ -3333,21 +3351,33 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   Theme.init();
   try { const sl = localStorage.getItem("darb.lang"); if (sl === "en" || sl === "ar") I18n.lang = sl; } catch (e) {}
-  Auth.labels();
-  try { Auth.paintType(); } catch (e) {}
-  /* a parent link opens a read-only page instead of the app */
+  /* a parent link opens a read-only page instead of the app: a parent is not a user,
+     so that page keeps following the device */
   const pTok = new URLSearchParams(location.search).get("p");
   if (pTok && typeof ParentPage !== "undefined"){
+    Auth.labels();
     Theme.paint();
     await ParentPage.show(pTok);
     return;
   }
+  /* nothing is painted until we know whether someone is signed in, because the language
+     belongs to the person and painting first would show their screen in the wrong one */
+  try { $("#auth").classList.add("hide"); } catch (e) {}
   try {
-    const { data } = await sb.auth.getSession();
+    /* a hung token refresh must never leave a blank page: after six seconds the sign-in
+       screen takes over and the session can be restored on the next load */
+    const sess = await Promise.race([
+      sb.auth.getSession().then(r => r).catch(() => null),
+      new Promise(res => setTimeout(() => res(null), 6000))
+    ]);
+    const data = sess && sess.data;
     if (data && data.session && data.session.user){
       try { await App.startSession(data.session.user.id); return; }
       catch (e){ await sb.auth.signOut(); }
     }
+    Auth.labels();
+    try { Auth.paintType(); } catch (e) {}
+    try { $("#auth").classList.remove("hide"); } catch (e) {}
     const lockedOk = await Auth.resolveLocked();
     if (Auth.lockedSlug && !lockedOk){
       Auth.showLogin();
