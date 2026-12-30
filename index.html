@@ -622,6 +622,21 @@ html[dir="rtl"] .wa-body{font-size:14.4px;line-height:1.9}
 .auth-org{font-size:12.4px;color:var(--brand-700);font-weight:600;margin:-10px 0 14px}
 
 /* ===== v1.3 additions ===== */
+/* ===== v5.6: the academy is ready ===== */
+.rdy{display:flex;flex-direction:column;gap:8px;margin:2px 0 14px}
+.rdy-name{font-size:14.6px;font-weight:700;letter-spacing:-.01em;margin:-6px 0 13px}
+.rdy-row{background:var(--brand-50);border:1px solid var(--line-2);border-radius:12px;padding:9px 12px}
+.rdy-l{font-size:10.8px;color:var(--ink-3);margin-bottom:2px}
+.rdy-v{font-size:13.2px;font-weight:650;word-break:break-all;line-height:1.45}
+.rdy-v.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.6px}
+.rdy-copy{border:0;background:none;color:var(--brand-700);font:inherit;font-size:11.6px;cursor:pointer;
+  padding:3px 0 0;text-decoration:underline;text-underline-offset:3px}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:9px;height:44px;border-radius:12px;
+  background:#1FA855;color:#fff;font-weight:650;font-size:14px;text-decoration:none;border:0;
+  box-shadow:0 6px 16px rgba(31,168,85,.22)}
+.wa-btn:hover{background:#178A45;color:#fff}
+.wa-btn svg{width:19px;height:19px;flex:0 0 auto}
+.rdy-note{font-size:11.7px;color:var(--ink-3);text-align:center;margin-top:7px;line-height:1.5}
 .auth-card.hide{display:none}
 .linkish{background:none;border:0;padding:0;font:inherit;font-size:12.4px;color:var(--brand);
   cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -1116,7 +1131,7 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
       <button type="button" class="linkish" id="toOperator" onclick="Auth.setLoginMode('operator')">دخول المشغّل</button>
       <span id="hintSep" class="auth-sep">·</span>
       <button type="button" class="linkish" id="toAcademy" onclick="Auth.setLoginMode('academy')" style="display:none">رجوع لدخول الأكاديمية</button>
-      <button type="button" class="linkish" id="toSetup" onclick="Auth.showSetup()">أول مرة؟ إعداد الأكاديمية</button>
+      <a class="linkish" id="toSetup" href="#" target="_blank" rel="noopener">اطلب السيستم الآن على واتساب</a>
     </div>
     <div class="auth-foot"><span id="authFoot"></span></div>
   </div>
@@ -1144,9 +1159,6 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
         <button type="button" class="type-card on" data-mode="operator" onclick="Auth.pickMode('operator')">
           <div class="type-t" id="modeOpT">أنا مشغّل النظام</div>
           <div class="type-s" id="modeOpS">أدير أكاديميات عملاء من لوحة واحدة — بدون أكاديمية خاصة</div></button>
-        <button type="button" class="type-card" data-mode="academy" onclick="Auth.pickMode('academy')">
-          <div class="type-t" id="modeAcT">عندي أكاديمية</div>
-          <div class="type-s" id="modeAcS">أعمل حساب أكاديمية لنفسي وأديرها</div></button>
       </div>
       <div id="academyFields" class="hide">
       <div class="field"><label id="lblAcAr">اسم الأكاديمية بالعربية</label>
@@ -1180,6 +1192,49 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
       <button type="button" class="linkish" id="toLogin" onclick="Auth.showLogin()">لديك حساب؟ تسجيل الدخول</button>
     </div>
     <div class="auth-foot"><span id="setupFoot"></span></div>
+  </div>
+
+  <div class="auth-card hide" id="readyCard">
+    <div class="auth-brand">
+      <div class="auth-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44" style="display:block"><defs><linearGradient id="bgicR" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#0C3128"/><stop offset="1" stop-color="#04140F"/></linearGradient></defs><rect width="100" height="100" rx="23" fill="url(#bgicR)"/><g transform="translate(50,50) scale(0.80) translate(-50,-50)"><defs><filter id="blicR" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="M82 88 C70 68 56 36 22 14" fill="none" stroke="#2BE79B" stroke-width="21.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.30" filter="url(#blicR)"/><path d="M82 88 C70 68 56 36 22 14" fill="none" stroke="#2BE79B" stroke-width="13.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" filter="url(#blicR)"/><path d="M82 88 C70 68 56 36 22 14" fill="none" stroke="#2BE79B" stroke-width="8.0" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 88 C70 68 56 36 22 14" fill="none" stroke="#C8FFE6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82.0" cy="88.0" r="9.4" fill="#2BE79B" opacity="0.35" filter="url(#blicR)"/><circle cx="82.0" cy="88.0" r="3.9" fill="#2BE79B"/><circle cx="82.0" cy="88.0" r="1.6" fill="#C8FFE6"/><circle cx="60.3" cy="51.8" r="7.9" fill="#FFB03A" opacity="0.35" filter="url(#blicR)"/><circle cx="60.3" cy="51.8" r="3.3" fill="#FFB03A"/><circle cx="60.3" cy="51.8" r="1.4" fill="#FFE7BC"/><circle cx="22.0" cy="14.0" r="14.4" fill="#FFB03A" opacity="0.35" filter="url(#blicR)"/><circle cx="22.0" cy="14.0" r="6.0" fill="#FFB03A"/><circle cx="22.0" cy="14.0" r="2.5" fill="#FFE7BC"/></g></svg></div>
+      <div style="min-width:0">
+        <div class="auth-name">درب</div>
+        <div class="auth-tag" id="readyTag">تم إنشاء الأكاديمية</div>
+      </div>
+      <button class="theme-btn auth-theme" type="button" onclick="Theme.toggle()" aria-label="الوضع الليلي / الفاتح" title="الوضع الليلي / الفاتح">
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
+      </button>
+      <div class="auth-switch" id="readySwitch">
+        <button type="button" data-lang="ar" class="on" onclick="App.setLang('ar')">ع</button>
+        <button type="button" data-lang="en" onclick="App.setLang('en')">EN</button>
+      </div>
+    </div>
+    <div class="auth-title" id="readyTitle">أكاديميتك جاهزة</div>
+    <div class="auth-sub" id="readySub">هي دي صفحة الدخول بتاعتكم — احفظها، وهتلاقيها كمان في الإعدادات.</div>
+    <div class="rdy-name" id="readyName"></div>
+    <div class="rdy">
+      <div class="rdy-row">
+        <div class="rdy-l" id="readyLinkL">رابط الأكاديمية</div>
+        <div class="rdy-v" id="readyLink" dir="ltr"></div>
+        <button type="button" class="rdy-copy" id="readyCopy" onclick="Auth.copyLink()">نسخ الرابط</button>
+      </div>
+      <div class="rdy-row">
+        <div class="rdy-l" id="readySlugL">الرابط المختصر</div>
+        <div class="rdy-v mono" id="readySlug" dir="ltr"></div>
+      </div>
+      <div class="rdy-row">
+        <div class="rdy-l" id="readyUserL">اسم المستخدم</div>
+        <div class="rdy-v mono" id="readyUser" dir="ltr"></div>
+      </div>
+    </div>
+    <a class="wa-btn" id="readyWa" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
+      <span id="readyWaLbl">فعّل الاشتراك على واتساب</span>
+    </a>
+    <div class="rdy-note" id="readyWaNote">الاشتراك بيتفعّل بعد ما تبعتلنا رسالة على واتساب.</div>
+    <button class="btn btn-p auth-btn" type="button" id="readyGo" onclick="Auth.readyEnter()" style="margin-top:16px">الدخول إلى الأكاديمية</button>
+    <div class="auth-hint" style="text-align:center"><span id="readyHint" style="font-size:11.9px;color:var(--ink-3);line-height:1.6">تلاقي الشاشة دي تاني من الإعدادات ← أكاديميتك.</span></div>
   </div>
 </div>
 
@@ -1693,7 +1748,34 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "5.5", at: "2026-12-30T20:08:37+02:00" };
+const BUILD = { version: "5.8", at: "2026-12-30T23:07:00+02:00" };
+/* the number the academy owner writes to, to activate a subscription */
+const WA_NUM = "201014237270";
+/* the academy's own address. Served from the web it is that address; opened as a file
+   (or anywhere without http/https) it falls back to the published one, never to a local path. */
+const APP_BASE = "https://omar-abdel-maqsoud.github.io/darb-academy/";
+function acUrl(slug){
+  let base = APP_BASE;
+  try {
+    if (location.protocol === "http:" || location.protocol === "https:")
+      base = location.origin + location.pathname;
+  } catch (e) {}
+  base = String(base).replace(/[?#].*$/, "");
+  if (!/\/$/.test(base) && !/\.html$/i.test(base)) base += "/";
+  return base + "?a=" + encodeURIComponent(slug || "");
+}
+function waOrderUrl(){
+  const txt = I18n.lang === "ar"
+    ? "السلام عليكم، عايز أطلب سيستم درب لأكاديميتي."
+    : "Hello, I would like to order Darb for my academy.";
+  return "https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent(txt);
+}
+function waActivateUrl(name, slug){
+  const txt = I18n.lang === "ar"
+    ? "السلام عليكم، أنشأت أكاديمية «" + (name || "") + "» على درب — الرابط المختصر: " + (slug || "") + ". عايز أفعّل الاشتراك."
+    : "Hello, I created the academy \"" + (name || "") + "\" on Darb — short name: " + (slug || "") + ". I would like to activate the subscription.";
+  return "https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent(txt);
+}
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -2709,6 +2791,18 @@ const Auth = {
     const set = (id, txt) => { const el = $("#" + id); if (el) el.textContent = txt; };
     set("authName", T2("درب", "Darb"));
     set("brandSub", T2("إدارة الأكاديمية", "Academy management"));
+    set("readyTag", T2("تم إنشاء الأكاديمية", "Academy created"));
+    set("readyTitle", T2("أكاديميتك جاهزة", "Your academy is ready"));
+    set("readySub", T2("هي دي صفحة الدخول بتاعتكم — احفظها، وهتلاقيها كمان في الإعدادات.", "This is your academy's sign-in page — keep it, and you will find it again in Settings."));
+    set("readyLinkL", T2("رابط الأكاديمية", "Academy link"));
+    set("readyCopy", T2("نسخ الرابط", "Copy link"));
+    set("readySlugL", T2("الرابط المختصر", "Short name"));
+    set("readyUserL", T2("اسم المستخدم", "Username"));
+    set("readyWaLbl", T2("فعّل الاشتراك على واتساب", "Activate on WhatsApp"));
+    set("readyWaNote", T2("الاشتراك بيتفعّل بعد ما تبعتلنا رسالة على واتساب.", "The subscription is activated after you message us on WhatsApp."));
+    set("readyGo", T2("الدخول إلى الأكاديمية", "Enter your academy"));
+    set("readyHint", T2("تلاقي الشاشة دي تاني من الإعدادات ← أكاديميتك.", "You will find this screen again in Settings → Your academy."));
+    try { this.paintReady(); } catch (e) {}
     set("authTag", T2("نظام إدارة الأكاديميات", "Academy management"));
     set("lblType", T2("بتدخل على إيه؟", "What are you signing in to?"));
     set("tbtnEdu", T2("سنتر تعليمي", "Teaching centre"));
@@ -2737,7 +2831,8 @@ const Auth = {
     set("lblPass", T2("كلمة المرور", "Password"));
     set("loginBtn", T2("دخول", "Sign in"));
     set("authFoot", T2("الإصدار ", "Version ") + VERSION + " · " + buildTimeLabel());
-    set("toSetup", T2("أول مرة؟ إعداد الأكاديمية", "First time? Set up your academy"));
+    set("toSetup", T2("اطلب السيستم الآن على واتساب", "Order the system now on WhatsApp"));
+    const ts0 = $("#toSetup"); if (ts0) ts0.href = waOrderUrl();
     /* the signed-out screens need the same names and the same wording: labels() is the only
        paint that runs before anyone is signed in */
     paintAria();
@@ -2925,17 +3020,57 @@ const Auth = {
     this.labels();
     $("#loginCard").classList.remove("hide");
     $("#setupCard").classList.add("hide");
+    const rc0 = $("#readyCard"); if (rc0) rc0.classList.add("hide");
     $("#auth").classList.remove("hide");
     this.setLoginMode(this.loginMode);
     const err = $("#loginErr"); if (err) err.textContent = "";
   },
   showSetup(){
-    if (S.setupOpen === false) this.mode = "academy";
+    /* no academy is created from the app: a customer orders on WhatsApp and the operator
+       sets the academy up. This card is only ever the operator's own first run. */
+    this.mode = "operator";
     this.pickMode(this.mode);
     $("#loginCard").classList.add("hide");
+    const rc1 = $("#readyCard"); if (rc1) rc1.classList.add("hide");
     $("#setupCard").classList.remove("hide");
     $("#auth").classList.remove("hide");
     const err = $("#setupErr"); if (err) err.textContent = "";
+  },
+  /* the screen the owner sees the moment the academy exists: the link, the short name,
+     and the WhatsApp step that activates the subscription */
+  showReady(info){
+    this.ready = info || this.ready;
+    this.paintReady();
+    this.labels();
+    $("#loginCard").classList.add("hide");
+    $("#setupCard").classList.add("hide");
+    $("#readyCard").classList.remove("hide");
+    $("#auth").classList.remove("hide");
+    try { window.scrollTo(0, 0); } catch (e) {}
+  },
+  paintReady(){
+    const r = this.ready; if (!r) return;
+    const nm = (I18n.lang === "ar" ? (r.name || r.nameEn) : (r.nameEn || r.name));
+    const link = acUrl(r.slug);
+    const el = id => document.getElementById(id);
+    if (el("readyName")) el("readyName").textContent = nm;
+    if (el("readyLink")) el("readyLink").textContent = link;
+    if (el("readySlug")) el("readySlug").textContent = r.slug;
+    if (el("readyUser")) el("readyUser").textContent = r.username;
+    const wa = el("readyWa");
+    if (wa) wa.href = waActivateUrl(nm, r.slug);
+  },
+  copyLink(){
+    const r = this.ready; if (!r) return;
+    copyText(acUrl(r.slug)).then(() => toast(T2("اتنسخ رابط الأكاديمية", "Academy link copied")));
+  },
+  async readyEnter(){
+    const r = this.ready;
+    if (!r || !r.uid){ this.showLogin(); return; }
+    const btn = $("#readyGo");
+    busy(btn, true, T2("جارٍ الدخول…", "Signing in…"));
+    try { await App.startSession(r.uid); }
+    catch (ex) { busy(btn, false); const e2 = $("#readyWaNote"); if (e2) e2.textContent = errText(ex); }
   },
   hide(){ $("#auth").classList.add("hide"); },
   pickMode(m){
@@ -3047,8 +3182,7 @@ const Auth = {
         p_full_ar: owner || u, p_full_en: owner || u
       });
       if (e2) throw e2;
-      await App.startSession(data.user.id);
-      toast(T2("تم إنشاء الأكاديمية", "Academy created"));
+      Auth.showReady({ uid: data.user.id, name: acAr, nameEn: acEn || acAr, slug: slug, username: u });
     } catch (ex) {
       err.textContent = errText(ex);
       try { await sb.auth.signOut(); } catch (e) {}
@@ -3121,7 +3255,12 @@ const App = {
     Theme.init();
     if (data.academy_id){
       let acRes = await sb.from("academies")
-        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only,theme,student_limit").eq("id", data.academy_id).maybeSingle();
+        .select("id,slug,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only,theme,student_limit").eq("id", data.academy_id).maybeSingle();
+      /* the operator SQL may not have been run yet: the slug column comes with it */
+      if (acRes.error && /slug/i.test(acRes.error.message || "")){
+        acRes = await sb.from("academies")
+          .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only,theme,student_limit").eq("id", data.academy_id).maybeSingle();
+      }
       /* the student-cap card may not have been run yet: load everything else */
       if (acRes.error && /student_limit/i.test(acRes.error.message || "")){
         acRes = await sb.from("academies")
@@ -4574,11 +4713,34 @@ R.settings = function(){
   const hasAc = hasAcademy();
   const isOp = !!(S.profile && S.profile.is_operator);
   const initials = (S.academy && (I18n.lang === "ar" ? S.academy.name_ar : (S.academy.name_en || S.academy.name_ar)) || "—").trim().slice(0, 2);
+  const acSlug = (S.academy && S.academy.slug) || "";
+  const acName = (S.academy && (I18n.lang === "ar" ? S.academy.name_ar : (S.academy.name_en || S.academy.name_ar))) || "";
 
   $("#s-settings").innerHTML = `
     <div class="sec-head"><div><div class="sec-title">${T2("الإعدادات", "Settings")}</div>
       <div class="sec-sub">${hasAc ? T2("هوية أكاديميتك، كلمة المرور، وصلاحية الدعم", "Your academy identity, your password, and support access")
                                    : T2("حساب المشغّل — كلمة المرور والمظهر", "Your operator account — password and appearance")}</div></div></div>
+
+    ${hasAc && acSlug ? `
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><div><div class="card-t">${T2("أكاديميتك", "Your academy")}</div>
+        <div class="card-s">${T2("رابط الدخول، والتفعيل على واتساب", "The sign-in link, and activation on WhatsApp")}</div></div></div>
+      <div class="card-b">
+        <div class="rdy-row">
+          <div class="rdy-l">${T2("رابط الأكاديمية", "Academy link")}</div>
+          <div class="rdy-v" dir="ltr">${esc(acUrl(acSlug))}</div>
+        </div>
+        <div class="rdy-row" style="margin-top:8px">
+          <div class="rdy-l">${T2("الرابط المختصر", "Short name")}</div>
+          <div class="rdy-v mono" dir="ltr">${esc(acSlug)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-g" type="button" onclick="copyText(acUrl('${esc(acSlug)}')).then(() => toast(T2('اتنسخ رابط الأكاديمية', 'Academy link copied')))">${T2("نسخ الرابط", "Copy link")}</button>
+          <a class="btn btn-g" href="${esc(waActivateUrl(acName, acSlug))}" target="_blank" rel="noopener">${T2("تفعيل الاشتراك على واتساب", "Activate on WhatsApp")}</a>
+        </div>
+        <div class="hint" style="margin-top:9px">${T2("الاشتراك بيتفعّل بعد ما تبعتلنا رسالة على واتساب.", "The subscription is activated after you message us on WhatsApp.")}</div>
+      </div>
+    </div>` : ""}
 
     ${hasAc ? `
     <div class="card">
