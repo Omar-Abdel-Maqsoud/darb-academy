@@ -1687,7 +1687,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "5.0", at: "2026-12-30T10:47:58+02:00" };
+const BUILD = { version: "5.2", at: "2026-12-30T17:47:12+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -1851,6 +1851,15 @@ function paintAria(){
   set("#suOut", "تسجيل الخروج", "Sign out");
   set(".hamb", "القائمة", "Menu");
   const tl = $("#toLogin"); if (tl) tl.textContent = T2("لديك حساب؟ تسجيل الدخول", "Already have an account? Sign in");
+}
+/* the student cap: how many active students the academy may hold, and where it stands.
+   A limit of null means no cap, so an academy nobody has sold a tier to is untouched. */
+function capInfo(){
+  const raw = S.academy ? S.academy.student_limit : null;
+  const lim = (raw === null || raw === undefined || raw === "") ? null : Number(raw);
+  const used = (S.students || []).filter(x => !x.deleted_at && !x.archived).length;
+  const capped = lim !== null && isFinite(lim) && lim > 0;
+  return { lim: capped ? lim : null, used, left: capped ? Math.max(0, lim - used) : null, at: capped && used >= lim };
 }
 function fmtStamp(v){
   if (!v) return "—";
@@ -2613,6 +2622,7 @@ function errText(e){
   if (/failed to fetch|networkerror|load failed/i.test(m)) return T2("تعذر الاتصال بالخادم — تحقق من الإنترنت", "Cannot reach the server — check the internet");
   if (/row-level security|permission denied/i.test(m)) return T2("ليس لديك صلاحية لهذا الإجراء", "You do not have permission for this action");
   if (/terms/i.test(m) && /column|schema cache/i.test(m)) return T2("مسميات الأكاديمية غير مُفعّلة بعد — شغّل ملف «darb-step-terms.sql» في Supabase","The wording column is not installed yet — run darb-step-terms.sql in Supabase");
+  if (/student cap/i.test(m)) return T2("وصلتوا للحد الأقصى لل{students} في أكاديميتكم. عشان تزود العدد، كلّم مشغّل النظام.", "Your academy has reached its student limit. To raise it, contact the system owner.");
   if (/^no-academy$/.test(m) || /no-academy/.test(m)) return T2("الحساب ده مش تابع لأكاديمية، والعملية دي بتحتاج أكاديمية. اختار أكاديمية من لوحة المشغّل الأول.", "This account has no academy, and this action needs one. Pick an academy from the operator dashboard first.");
   if (/confirmation does not match/i.test(m)) return T2("الرابط المختصر غير مطابق — اكتبه بالظبط زي ما هو", "That does not match the short link — type it exactly");
   if (/you cannot delete your own academy/i.test(m)) return T2("مش ممكن تمسح أكاديميتك انت", "You cannot delete your own academy");
@@ -3102,7 +3112,12 @@ const App = {
     Theme.init();
     if (data.academy_id){
       let acRes = await sb.from("academies")
-        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only,theme").eq("id", data.academy_id).maybeSingle();
+        .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only,theme,student_limit").eq("id", data.academy_id).maybeSingle();
+      /* the student-cap card may not have been run yet: load everything else */
+      if (acRes.error && /student_limit/i.test(acRes.error.message || "")){
+        acRes = await sb.from("academies")
+          .select("id,name_ar,name_en,centre_ar,centre_en,type,version,terms,subscription_start,paid_until,gift_months,read_only,theme").eq("id", data.academy_id).maybeSingle();
+      }
       /* the wording and plan SQL may not have been run yet: step down a column at a time */
       if (acRes.error && /theme/i.test(acRes.error.message || "")){
         acRes = await sb.from("academies")
@@ -3544,7 +3559,8 @@ R.students = function(){
   $("#s-students").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.students.title}</div>
-      <div class="sec-sub">${countOf(activeStudents().length, "students")} · ${countOf(S.groups.length, "groups")}</div></div>
+      <div class="sec-sub">${countOf(activeStudents().length, "students")} · ${countOf(S.groups.length, "groups")}${capInfo().lim
+        ? ` · <span class="pill ${capInfo().at ? "p-red" : (capInfo().left <= Math.max(1, Math.round(capInfo().lim * 0.1)) ? "p-gold" : "p-grey")}"><i></i>${arNum(capInfo().used)} / ${arNum(capInfo().lim)}</span>` : ""}</div></div>
     <div class="sec-actions">
       ${reportBar("students")}
       ${can("students.add") ? `<button class="btn btn-g" onclick="UI.mergeStudents()">${T2("دمج مكرر", "Merge duplicates")}</button>` : ""}
@@ -5389,7 +5405,7 @@ App.loadOperator = async function(){
       <td class="hide-sm"><div class="link-mini" dir="ltr">?a=${esc(r.slug)}</div>
         <button class="linkish" onclick="App.copyText('${esc(link(r.slug))}')">${T2("نسخ الرابط", "Copy link")}</button></td>
       <td class="num" data-label="${T2("الحسابات","Staff")}">${arNum(r.staff_count)}</td>
-      <td class="num" data-label="${T2("ال{students}","{Students}")}">${arNum(r.student_count)}</td>
+      <td class="num" data-label="${T2("ال{students}","{Students}")}">${arNum(r.student_count)}${r.student_limit ? " / " + arNum(r.student_limit) : ""}</td>
       <td data-label="${T2("الدعم","Support")}"><span class="pill ${r.support_active ? "p-green" : "p-grey"}"><i></i>${r.support_active ? T2("مفتوح", "Open") : T2("مقفول", "Off")}</span>
         ${r.support_active ? `<button class="linkish" onclick="App.openSupport('${r.id}')">${T2("عرض", "Open")}</button>` : ""}</td>
       <td class="hide-sm" data-label="${T2("تاريخ الإنشاء","Created")}">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
@@ -5616,6 +5632,15 @@ App.saveStudent = async function(id){
     return;
   }
   window.__dupOk = null;
+  /* the cap is checked here, before anything is written, so nothing is ever half-saved */
+  if (!id){
+    const c = capInfo();
+    if (c.at){
+      err.textContent = T2("وصلتوا للحد الأقصى: " + arNum(c.lim) + " {student}. عشان تزود العدد، كلّم مشغّل النظام.",
+                           "You have reached the limit: " + c.lim + " " + plural(c.lim, "student", "students") + ". To raise it, contact the system owner.");
+      return;
+    }
+  }
   busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
   try {
     if (id) await DB.updateStudent(id, payload);
@@ -6102,6 +6127,11 @@ UI.planAcademy = function(id, name, startISO, paidISO, gift, readOnly){
       </div>
       <div id="planTabSub">
         ${planBlock("ed", cur)}
+        <div class="field" style="margin-top:12px">
+          <label>${T2("الحد الأقصى لل{students} — سيبها فاضية لو مفيش حد", "Maximum {students} — leave it empty for no limit")}</label>
+          <input class="inp num" id="planCap" type="number" min="0" value="${(S.opAcademies || []).find(x => x.id === id && x.student_limit) ? Number((S.opAcademies || []).find(x => x.id === id).student_limit) : ""}">
+          <div class="hint">${T2("الأكاديمية بتشوف العدد والحد، وبتمتنع عن الإضافة لما توصل له.", "The academy sees its count against this number and cannot add beyond it.")}</div>
+        </div>
         <div class="auth-err" id="planErr"></div>
       </div>
       <div id="planTabStaff" class="hide">
@@ -6160,6 +6190,14 @@ UI.planSave = function(id){
   const v = UI.planValues("ed");
   const e = $("#planErr");
   if (v.start && v.paidUntil && v.paidUntil < v.start){ if (e) e.textContent = T2("النهاية قبل البداية", "The end is before the start"); return; }
+  const capEl = $("#planCap");
+  if (capEl){
+    const raw = String(capEl.value || "").trim();
+    const lim = raw === "" ? null : Number(raw);
+    if (lim !== null && (!isFinite(lim) || lim < 0 || Math.round(lim) !== lim)){ if (e) e.textContent = T2("الحد لازم يكون رقم صحيح أو فاضي", "The limit must be a whole number, or empty"); return; }
+    try { sb.rpc("operator_set_student_limit", { p_academy: id, p_limit: lim }).then(() => {}, () => {}); } catch (err) {}
+    const rec = (S.opAcademies || []).find(x => x.id === id); if (rec) rec.student_limit = lim;
+  }
   App.setPlan(id, v);
 };
 
@@ -6544,7 +6582,7 @@ const RPT = {
       { label: T2("الاشتراك", "Fee"), key: "fee" }
     ];
     const body = checked.slice(0, 60).map((r, i) => `<tr>
-      <td class="num">${i + 1}</td>
+      <td class="num">${arNum(i + 1)}</td>
       ${cols.map(c => `<td>${esc(r.preview[c.key] == null || r.preview[c.key] === "" ? "—" : r.preview[c.key])}</td>`).join("")}
       <td>${r.ok ? `<span class="pill p-green"><i></i>${T2("سيُضاف", "will be added")}</span>`
                  : `<span class="pill p-red"><i></i>${esc(r.error)}</span>`}</td>
@@ -6555,10 +6593,10 @@ const RPT = {
         <div class="modal-s">${T2("لن يُضاف أي صف قبل تأكيدك", "Nothing is added before you confirm")}</div></div>
       <div class="modal-b">
         <div class="imp-sum">
-          <div class="it"><div class="v" style="color:#136B48">${ok.length}</div><div class="k">${T2("جاهز للإضافة", "Ready")}</div></div>
-          <div class="it"><div class="v" style="color:#97352F">${bad.length}</div><div class="k">${T2("سيُتخطى", "Skipped")}</div></div>
-          <div class="it"><div class="v">${checked.length}</div><div class="k">${T2("إجمالي الصفوف", "Rows")}</div></div>
-          ${dupCount ? `<div class="it"><div class="v" style="color:#8A5A12">${dupCount}</div><div class="k">${T2("ممكن يكون مكرر", "Possible duplicates")}</div></div>` : ""}
+          <div class="it"><div class="v" style="color:#136B48">${arNum(ok.length)}</div><div class="k">${T2("جاهز للإضافة", "Ready")}</div></div>
+          <div class="it"><div class="v" style="color:#97352F">${arNum(bad.length)}</div><div class="k">${T2("سيُتخطى", "Skipped")}</div></div>
+          <div class="it"><div class="v">${arNum(checked.length)}</div><div class="k">${T2("إجمالي الصفوف", "Rows")}</div></div>
+          ${dupCount ? `<div class="it"><div class="v" style="color:#8A5A12">${arNum(dupCount)}</div><div class="k">${T2("ممكن يكون مكرر", "Possible duplicates")}</div></div>` : ""}
         </div>
         ${dupCount ? `<div class="hint" style="margin-bottom:8px">${T2("في " + arNum(dupCount) + " " + arCount(dupCount, "صف", "صفين", "صفوف", "صفاً") + " بنفس الاسم و{group} ورقم ولي الأمر لطالب موجود بالفعل — راجعهم قبل ما تضيف، لأن الاستيراد مش بيمنع التكرار.", arNum(dupCount) + " rows have the same name, {group} and parent number as a student you already have — check them before adding, because the import does not block duplicates.")}</div>` : ""}
         <div class="tbl-wrap" style="max-height:320px;overflow:auto"><table>
@@ -6570,13 +6608,24 @@ const RPT = {
       <div class="modal-f">
         <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
         <button class="btn btn-p" id="impGo" ${ok.length ? "" : "disabled"} onclick='RPT.commit("${kind}", ${JSON.stringify(ok.map(r => r.data)).replace(/'/g, "&#39;")})'>
-          ${IC.check}${T2("إضافة", "Add")} ${ok.length}</button>
+          ${IC.check}${T2("إضافة", "Add")} ${arNum(ok.length)}</button>
       </div>`);
   },
 
   async commit(kind, rows){
     if (roBlock()) return;
     const c = this.cfg(kind), btn = $("#impGo"), err = $("#impErr");
+    /* the whole file is checked against the cap first: a file that would go over is refused
+       as a whole, so nothing is imported and nothing is silently dropped */
+    if (kind === "students"){
+      const cap = capInfo();
+      if (cap.lim !== null && cap.used + rows.length > cap.lim){
+        const over = cap.used + rows.length - cap.lim;
+        err.textContent = T2("الملف فيه " + arNum(rows.length) + " {student}، وعندك " + arNum(cap.used) + " من " + arNum(cap.lim) + " — هتعدي الحد بـ " + arNum(over) + ". قسّم الملف أو كلّم مشغّل النظام.",
+                             "The file has " + rows.length + " " + plural(rows.length, "student", "students") + ", and you have " + cap.used + " of " + cap.lim + " — that is " + over + " over. Split the file, or contact the system owner.");
+        return;
+      }
+    }
     busy(btn, true, T2("جارٍ الإضافة…", "Adding…"));
     try {
       await c.importCfg.insert(rows);
@@ -7539,6 +7588,9 @@ App.restoreBackup = async function(){
   const data = window.__backup, btn = $("#bkBtn"), err = $("#bkErr");
   if (!data) return;
   busy(btn, true, T2("جارٍ الاسترجاع…", "Restoring…"));
+  /* a disaster restore must never be refused by the cap: it is the academy's own data coming back.
+     the cap is lifted for the length of the restore and put back immediately after. */
+  try { await sb.rpc("set_restore_mode", { p_on: true }); } catch (e) {}
   try {
     const n = await DB.restoreBackup(data, (d, t) => { if (btn) btn.textContent = arNum(d) + " / " + arNum(t); });
     UI.closeModal();
@@ -7548,6 +7600,8 @@ App.restoreBackup = async function(){
   } catch (e){
     if (err) err.textContent = errText(e);
   } finally {
+    /* the cap goes back on whatever happened, so a failed restore cannot leave it lifted */
+    try { await sb.rpc("set_restore_mode", { p_on: false }); } catch (e) {}
     busy(btn, false);
   }
 };
