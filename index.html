@@ -1687,7 +1687,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "4.8", at: "2026-12-30T10:07:13+02:00" };
+const BUILD = { version: "4.9", at: "2026-12-30T10:22:30+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -4383,7 +4383,7 @@ R.att = function(){
           <div class="field"><label>${T2("تاريخ ال{session}", "{Session} date")}</label>
             <input class="inp" type="date" value="${A.date}" max="${todayISO()}" onchange="App.attDate(this.value)"></div>
           <div class="field"><label>${T2("بحث", "Search")}</label>
-            <input class="inp" value="${esc(A.q || "")}" placeholder="${T2("اسم ال{student}", "Student name")}" oninput="App.attSearch(this.value)"></div>
+            <input class="inp" value="${esc(A.q || "")}" placeholder="${T2("اسم ال{student}", "{Student} name")}" oninput="App.attSearch(this.value)"></div>
           <div class="att-btns">
             ${A.session ? `<button class="btn btn-g" onclick="App.attDeleteSession()">${T2("حذف ال{session}", "Delete session")}</button>` : ""}
             <button class="btn btn-g" onclick="App.attAll()">${IC.check}${T2("الكل حاضر", "All present")}</button>
@@ -5555,7 +5555,8 @@ App.saveStudent = async function(id){
   let fee = 0;
   if (feeRaw !== ""){
     const n = amountFrom(feeRaw);
-    if (n == null){ err.textContent = T2("الاشتراك لازم يكون رقم من غير سالب (مثال: ٥٠٠)", "The fee must be a number, not negative (for example 500)"); return; }
+    if (n == null){ err.textContent = T2("الاشتراك لازم يكون رقم من غير سالب، وبحد أقصى قرشين (مثال: ٥٠٠ أو ٥٠٠.٥٠)", "The fee must be a number, not negative, with at most two decimals (for example 500 or 500.50)"); return; }
+    if (n > 1000000){ err.textContent = T2("الرقم ده كبير جداً على اشتراك شهري — راجع المبلغ", "That is too large for a monthly fee — check the amount"); return; }
     fee = n;
   }
   const phoneRaw = latinDigits(($("#stPhone").value || "").trim()).replace(/[^\d+]/g, "");
@@ -5872,7 +5873,7 @@ UI.staffPassModal = function(id, name){
         <input class="inp" id="spPass" type="password" dir="ltr" autocomplete="new-password"></div>
       <div class="field"><label>${T2("تأكيد كلمة المرور", "Confirm the new password")}</label>
         <input class="inp" id="spPass2" type="password" dir="ltr" autocomplete="new-password"></div>
-      <div class="hint">${T2("سلّمها للموظف بنفسك. الجلسة المفتوحة عنده تفضل شغالة لحد ما تنتهي وحدها (حوالي ساعة)، وبعدها يدخل بالجديدة.", "Hand it to the staff member yourself. Any {session} already open on their device keeps working until it expires (about an hour), then they sign in with the new one.")}</div>
+      <div class="hint">${T2("سلّمها للموظف بنفسك. الجلسة المفتوحة عنده تفضل شغالة لحد ما تنتهي وحدها (حوالي ساعة)، وبعدها يدخل بالجديدة.", "Hand it to the staff member yourself. Any sign-in already open on their device keeps working until it expires (about an hour), then they sign in with the new one.")}</div>
       <div class="auth-err" id="spPassErr"></div>
     </div>
     <div class="modal-f">
@@ -5908,7 +5909,7 @@ UI.deleteAcademy = function(id, slug, name, staffCount, studentCount){
       <div class="modal-s">${esc(name || slug)} · ${esc(slug)}</div>
     </div>
     <div class="modal-b">
-      <div class="hint">${T2("هتتشال من لوحة المشغّل ومن قايمة الدخول حالاً، وحساباتها (" + arNum(staffCount || 0) + ") مش هتقدر تدخل. البيانات كلها — " + arNum(studentCount || 0) + " {student} وكل ال{groups} والحضور والدفعات — بتفضل موجودة زي ما هي.", "It disappears from your dashboard and from the sign-in list immediately, and its " + arNum(staffCount || 0) + " accounts can no longer sign in. Every record stays exactly as it is — " + arNum(studentCount || 0) + " " + plural(studentCount || 0, "student", "students") + ", all the " + plural(groups || 0, "group", "groups") + ", attendance and payments.")}</div>
+      <div class="hint">${T2("هتتشال من لوحة المشغّل ومن قايمة الدخول حالاً، وحساباتها (" + arNum(staffCount || 0) + ") مش هتقدر تدخل. البيانات كلها — " + arNum(studentCount || 0) + " {student} وكل ال{groups} والحضور والدفعات — بتفضل موجودة زي ما هي.", "It disappears from your dashboard and from the sign-in list immediately, and its " + arNum(staffCount || 0) + " accounts can no longer sign in. Every record stays exactly as it is — " + arNum(studentCount || 0) + " " + plural(studentCount || 0, "student", "students") + ", all its " + VOC.get("groups") + ", attendance and payments.")}</div>
       <div class="hint" style="margin-top:8px">${T2("ترجّعها في أي وقت من «سلة الأكاديميات» بنفس اللينك ونفس الحسابات.", "You can bring it back at any time from the academy trash — same link, same accounts.")}</div>
     </div>
     <div class="modal-f">
@@ -6239,14 +6240,27 @@ App.saveGroup = async function(id){
   const btn = $("#grSave"), err = $("#grErr");
   const nameAr = ($("#grNameAr").value || "").trim();
   if (!nameAr){ err.textContent = T2("اكتب اسم ال{group}", "Enter the {group} name"); return; }
+  if (nameAr.length > 60){ err.textContent = T2("الاسم طويل جداً — ٦٠ حرفاً كحد أقصى", "That name is too long — 60 characters at most"); return; }
+  /* a negative fee would generate negative months, and a non-number would be saved as nothing */
+  const grFeeRaw = ($("#grFee").value || "").trim();
+  const grFee = grFeeRaw === "" ? 0 : amountFrom(grFeeRaw);
+  if (grFee == null){ err.textContent = T2("الاشتراك لازم يكون رقم من غير سالب، وبحد أقصى قرشين (مثال: ٥٠٠ أو ٥٠٠.٥٠)", "The fee must be a number, not negative, with at most two decimals (for example 500 or 500.50)"); return; }
+  if (grFee > 1000000){ err.textContent = T2("الرقم ده كبير جداً على اشتراك شهري — راجع المبلغ", "That is too large for a monthly fee — check the amount"); return; }
+  const grCapRaw = ($("#grCap").value || "").trim();
+  let grCap = null;
+  if (grCapRaw !== ""){
+    const c = Number(latinDigits(grCapRaw));
+    if (!isFinite(c) || c < 0 || Math.round(c) !== c){ err.textContent = T2("السعة لازم تكون رقم صحيح من غير سالب (مثال: ٢٠)", "Capacity must be a whole number, not negative (for example 20)"); return; }
+    grCap = c || null;
+  }
   const payload = {
     name_ar: nameAr,
-    name_en: ($("#grNameAr").value || "").trim(),
+    name_en: ($("#grNameEn") ? $("#grNameEn").value : $("#grNameAr").value || "").trim() || nameAr,
     code: ($("#grCode").value || "").trim() || null,
     subject_ar: ($("#grSubject").value || "").trim() || null,
     coach_ar: ($("#grCoach").value || "").trim() || null,
-    fee: Number($("#grFee").value || 0),
-    capacity: Number($("#grCap").value || 0) || null,
+    fee: grFee,
+    capacity: grCap,
     days: ($("#grDays").value || "").trim() || null
   };
   busy(btn, true, T2("جارٍ الحفظ…", "Saving…"));
@@ -6538,7 +6552,7 @@ const RPT = {
       await c.importCfg.insert(rows);
       UI.closeModal();
       App.go(kind);
-      toast(T2("تمت إضافة ", "Added ") + rows.length + T2(" {student}اً", " {students}"));
+      toast(T2("تمت إضافة ", "Added ") + countOf(rows.length, "students"));
     } catch (e) {
       err.textContent = errText(e) + " — " + T2("لم يُضف أي صف", "Nothing was added");
     } finally {
@@ -6646,7 +6660,7 @@ RPT.register("groups", {
       const name = pick([T2("اسم ال{group}", "{Group} name"), "الاسم", "name"]);
       const code = pick([T2("الكود", "Code"), "code"]);
       const subject = pick([T2("المادة", "Subject"), "المادة", "subject"]);
-      const coach = pick([T2("المعلم", "{Teacher}"), "المعلم", "coach"]);
+      const coach = pick([T2("ال{teacher}", "{Teacher}"), VOC.get("teacher"), "المعلم", "coach", "teacher"]);
       const feeRaw = pick([T2("الاشتراك", "Fee"), "الاشتراك", "fee"]);
       const capRaw = pick([T2("السعة", "Capacity"), "السعة", "capacity"]);
       const preview = { name, code, fee: feeRaw };
@@ -7195,7 +7209,7 @@ R.trash = function(){
       <div class="card"><div class="card-b">
         <div class="hint">${T2("افتح أكاديمية من لوحة المشغّل الأول، وبعدها السلة بتعرض كل اللي اتحذف فيها.", "Open an academy from the operator dashboard first; the trash then lists everything deleted inside it.")}</div>
         <div class="hint" style="margin-top:10px">${S.schemaOk === false
-          ? T2("ومعلومة مهمة: قاعدة البيانات لسه محتاجة تحديث السلة (القسم ١١ في ملف الـ SQL).", "One more thing: the database still needs the trash update (section 11 of the SQL card).")
+          ? T2("ومعلومة مهمة: قاعدة البيانات لسه محتاجة تحديث السلة (القسم ١١ في ملف SQL).", "One more thing: the database still needs the trash update (section 11 of the SQL card).")
           : (S.schemaOk === true ? T2("قاعدة البيانات محدّثة وفيها السلة ✅", "The database is up to date and has the trash ✅") : "")}</div>
       </div></div>`;
     return;
@@ -7456,7 +7470,7 @@ App.readBackup = function(file){
         <ul class="warn-list" style="margin-top:6px">
           <li>${countOf(n("students"), "students")} · ${countOf(n("groups"), "groups")}</li>
           <li>${arNum(n("fee_periods"))} ${T2(arCount(n("fee_periods"), "شهر اشتراك", "شهرين اشتراك", "شهور اشتراك", "شهر اشتراك"), "fee " + plural(n("fee_periods"), "month", "months"))} · ${arNum(n("payments"))} ${T2(arCount(n("payments"), "دفعة", "دفعتين", "دفعات", "دفعة"), plural(n("payments"), "payment", "payments"))}</li>
-          <li>${arNum(n("attendance_sessions"))} ${T2("حصة", "sessions")} · ${arNum(n("attendance_marks"))} ${T2("تسجيل حضور", "attendance marks")}</li>
+          <li>${arNum(n("attendance_sessions"))} ${T2(arCount(n("attendance_sessions"), "حصة", "حصتين", "حصص", "حصة"), plural(n("attendance_sessions"), "session", "sessions"))} · ${arNum(n("attendance_marks"))} ${T2(arCount(n("attendance_marks"), "تسجيل حضور", "تسجيلين حضور", "تسجيلات حضور", "تسجيل حضور"), plural(n("attendance_marks"), "attendance mark", "attendance marks"))}</li>
         </ul>
         <div class="hint" style="margin-top:10px">${T2("الاسترجاع بيضيف اللي مش موجود وبيحدّث اللي موجود بنفس الرقم — مش بيمسح حاجة. البيانات بترجع لنفس الأكاديمية اللي انت فيها دلوقتي.", "Restoring adds what is missing and updates what already exists by id — it deletes nothing. The data lands in the academy you are signed into now.")}</div>
         <div class="hint" style="margin-top:8px">${T2("حسابات الدخول مش بترجع من الملف — أسماء المستخدمين والأدوار محفوظة فيه للمراجعة، لكن إنشاء الحسابات نفسها من لوحة المشغّل.", "Sign-in accounts are not restored from the file — usernames and roles are kept in it for reference, but the accounts themselves are recreated from the operator dashboard.")}</div>
@@ -7498,7 +7512,7 @@ App.restoreBackup = async function(){
   try {
     const n = await DB.restoreBackup(data, (d, t) => { if (btn) btn.textContent = arNum(d) + " / " + arNum(t); });
     UI.closeModal();
-    toast(T2("رجع " + arNum(n) + " سجل", "Restored " + n + " records"));
+    toast(T2("رجع " + arNum(n) + " " + arCount(n, "سجل", "سجلين", "سجلات", "سجل"), "Restored " + n + " " + plural(n, "record", "records")));
     await DB.loadAll(); await DB.loadBalances();
     App.renderAll(); App.go("students");
   } catch (e){
