@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>درب — إدارة السنتر أو الأكاديمية من الموبايل</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20width%3D%2232%22%20height%3D%2232%22%20style%3D%22display%3Ablock%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bgfav%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220.4%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230C3128%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2304140F%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2223%22%20fill%3D%22url%28%23bgfav%29%22%2F%3E%3Cg%20transform%3D%22translate%2850%2C50%29%20scale%280.80%29%20translate%28-50%2C-50%29%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22blfav%22%20x%3D%22-70%25%22%20y%3D%22-70%25%22%20width%3D%22240%25%22%20height%3D%22240%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%226%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M82%2088%20C70%2068%2056%2036%2022%2014%22%20fill%3D%22none%22%20stroke%3D%22%232BE79B%22%20stroke-width%3D%2211.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2282.0%22%20cy%3D%2288.0%22%20r%3D%225.2%22%20fill%3D%22%232BE79B%22%2F%3E%3Ccircle%20cx%3D%2260.3%22%20cy%3D%2251.8%22%20r%3D%224.8%22%20fill%3D%22%23FFB03A%22%2F%3E%3Ccircle%20cx%3D%2222.0%22%20cy%3D%2214.0%22%20r%3D%228.6%22%20fill%3D%22%23FFB03A%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <meta name="description" content="درب بيدير السناتر والأكاديميات التعليمية والرياضية: الطلاب أو اللاعبين، المجموعات أو الفرق، الحضور، الاشتراكات، الدفعات، وفريق العمل — من الموبايل.">
 <style>
   :root{--ink:#12211b;--muted:#5d6a64;--line:#dfe4e0;--bg:#f7f8f7;--card:#fff;--green:#136B48;--radius:16px}
-  *{box-sizing:border-box}
-  [hidden]{display:none!important}
+  *{box-sizing:border-box} [hidden]{display:none!important}
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI",Tahoma,-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif}
   .wrap{max-width:960px;margin:0 auto;padding:0 18px}
@@ -18,8 +18,15 @@
   header{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
   header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
-  .mark{width:34px;height:34px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800}
-  header .btn{padding:9px 16px;font-size:14px}
+  .chip{display:inline-flex;align-items:center;padding:6px 11px;border-radius:11px;background:linear-gradient(160deg,#0C3F35,#07231E);box-shadow:0 1px 2px rgba(6,40,32,.18)}
+  .chip .lk{display:block;line-height:0}
+  .chip .lk svg{display:block}
+  html[lang="en"] .chip .lk.ar,html[lang="ar"] .chip .lk.en{display:none}
+  .head-r{display:flex;align-items:center;gap:8px}
+  header .btn{padding:9px 14px;font-size:14px}
+  .lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .lang button{border:0;background:#fff;padding:7px 10px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+  .lang button.on{background:var(--green);color:#fff}
   .hero{padding:44px 0 10px;text-align:center}
   .hero h1{font-size:30px;line-height:1.35;margin:0 0 12px;letter-spacing:-.2px}
   .hero p{font-size:17px;color:var(--muted);margin:0 auto 22px;max-width:620px}
@@ -30,13 +37,12 @@
   .sub{color:var(--muted);margin:0 0 18px}
   .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   @media(max-width:640px){.grid{grid-template-columns:1fr}.hero h1{font-size:25px}.hero{padding-top:30px}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
   .card h3{margin:0 0 6px;font-size:16px}
   .card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.65}
-  .ic{width:30px;height:30px;border-radius:9px;background:#e8f1ec;color:var(--green);display:grid;place-items:center;margin-bottom:10px}
+  .ic{width:30px;height:30px;border-radius:9px;background:#e8f1ec;color:var(--green);display:grid;place-items:center;margin-bottom:10px;font-size:15px}
   .demo{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
   .demo ol{margin:10px 0 16px;padding-inline-start:22px}
-  .demo li{margin:4px 0}
   .cred{display:inline-flex;gap:10px;align-items:center;background:#f2f5f3;border:1px dashed #c9d4ce;border-radius:10px;padding:8px 12px;font-size:15px;margin:4px 6px 4px 0}
   .cred b{font-family:ui-monospace,Consolas,monospace;direction:ltr;display:inline-block}
   .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -48,135 +54,106 @@
   .cta-box h2{color:#fff;margin-bottom:8px}
   .cta-box p{color:#d9ece3;margin:0 auto 18px;max-width:560px}
   .cta-box .btn{background:#fff;color:var(--green)}
-  .price-slot{display:none}
   footer{border-top:1px solid var(--line);margin-top:20px;padding:20px 0 34px;color:var(--muted);font-size:13.5px}
   footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
   .kicker{display:inline-block;background:#e8f1ec;color:var(--green);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:12px}
 </style>
 </head>
-<body data-wa="" data-email="darb.academy@proton.me">
+<body>
 <header>
   <div class="wrap">
-    <div class="brand"><span class="mark">د</span> درب</div>
-    <a class="btn ghost" href="#demo">جرّبها دلوقتي</a>
+    <div class="brand"><span class="chip" aria-label="درب"><span class="lk ar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.46 -120.84 327.02 154.22" width="62.1" height="29.3" style="display:block"><g transform="translate(194.80,-118.88) scale(1.3064)"><defs><filter id="blwlAm" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="M82 88 C70 68 56 36 22 14" fill="none" stroke="#2BE79B" stroke-width="11.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82.0" cy="88.0" r="5.2" fill="#2BE79B"/><circle cx="60.3" cy="51.8" r="4.8" fill="#FFB03A"/><circle cx="22.0" cy="14.0" r="8.6" fill="#FFB03A"/></g><g transform="translate(0.00,0)"><defs><filter id="blwlAw" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="M150.5 -28.5Q148.5 -29.4 149.7 -32.9Q150.3 -34.6 150.95 -36.05Q151.6 -37.5 152.2 -38.7Q153.4 -41.1 155.4 -40Q167.7 -32.8 170.4 -19.3Q171.1 -15.7 171.05 -12.55Q171 -9.4 170 -6.7Q169 -3.4 167 -2.6Q156.4 1.7 149 2.1Q137.9 2.9 141.1 -9.9Q141.7 -12.4 143 -12.4Q144 -12.4 144.7 -11.2Q145.5 -10 153.8 -11Q162.1 -12 166.8 -14.3Q165.3 -21.9 150.5 -28.5ZM116.3 -29.5Q116.5 -30.4 117 -30.6Q118.1 -30.9 120.2 -28.3Q121.8 -26.4 123.2 -23.6Q124.6 -20.8 125.6 -17Q130.3 -0.2 119.6 13.6Q113.4 21.6 104.4 24Q101.1 24.9 98.8 23.8Q94.4 21.9 90.95 20.35Q87.5 18.8 85 17.6Q83.4 16.7 83.9 15.6Q84.5 14.4 86.1 14.8Q92.9 16.8 96.9 15.8Q101.2 14.7 107.9 10.7Q119.7 3.6 122.2 -3.1Q122.3 -3.3 122.3 -3.7Q121.4 -8.4 113.8 -16.3Q113.1 -17 113.4 -18.2ZM9.2 -7.4Q4.3 -13.5 7.6 -22.9Q8.3 -24.8 9.6 -26.85Q10.9 -28.9 12.8 -31.1Q14.2 -32.6 15.2 -31.6Q16.3 -30.6 14.9 -29.2Q11.3 -25.4 11.9 -22.1Q13.8 -10.6 41.9 -10.6Q53.8 -10.6 63.65 -12.75Q73.5 -14.9 81.3 -19.3Q80.4 -23.1 76.9 -26.1Q76 -27 76.5 -28.5L79.4 -37.3Q80.3 -40.1 82.5 -36.7Q87.6 -28.8 85.7 -17.3Q84.7 -11.7 81.4 -9.6Q73.2 -4.4 63.25 -1.45Q53.3 1.5 41.5 2.1Q17.9 3.3 9.2 -7.4ZM46.6 13.3Q47.2 12.5 48.3 12.8Q50.3 13.5 52.15 14.6Q54 15.7 55.6 17.1Q56.4 17.9 55.9 18.9L51.1 26.5Q50.4 27.5 49.3 26.7Q48.3 25.9 42.1 22.2Q41 21.5 41.7 20.5Z" fill="none" stroke="#2BE79B" stroke-width="10.1" opacity="0.30" filter="url(#blwlAw)"/><path d="M150.5 -28.5Q148.5 -29.4 149.7 -32.9Q150.3 -34.6 150.95 -36.05Q151.6 -37.5 152.2 -38.7Q153.4 -41.1 155.4 -40Q167.7 -32.8 170.4 -19.3Q171.1 -15.7 171.05 -12.55Q171 -9.4 170 -6.7Q169 -3.4 167 -2.6Q156.4 1.7 149 2.1Q137.9 2.9 141.1 -9.9Q141.7 -12.4 143 -12.4Q144 -12.4 144.7 -11.2Q145.5 -10 153.8 -11Q162.1 -12 166.8 -14.3Q165.3 -21.9 150.5 -28.5ZM116.3 -29.5Q116.5 -30.4 117 -30.6Q118.1 -30.9 120.2 -28.3Q121.8 -26.4 123.2 -23.6Q124.6 -20.8 125.6 -17Q130.3 -0.2 119.6 13.6Q113.4 21.6 104.4 24Q101.1 24.9 98.8 23.8Q94.4 21.9 90.95 20.35Q87.5 18.8 85 17.6Q83.4 16.7 83.9 15.6Q84.5 14.4 86.1 14.8Q92.9 16.8 96.9 15.8Q101.2 14.7 107.9 10.7Q119.7 3.6 122.2 -3.1Q122.3 -3.3 122.3 -3.7Q121.4 -8.4 113.8 -16.3Q113.1 -17 113.4 -18.2ZM9.2 -7.4Q4.3 -13.5 7.6 -22.9Q8.3 -24.8 9.6 -26.85Q10.9 -28.9 12.8 -31.1Q14.2 -32.6 15.2 -31.6Q16.3 -30.6 14.9 -29.2Q11.3 -25.4 11.9 -22.1Q13.8 -10.6 41.9 -10.6Q53.8 -10.6 63.65 -12.75Q73.5 -14.9 81.3 -19.3Q80.4 -23.1 76.9 -26.1Q76 -27 76.5 -28.5L79.4 -37.3Q80.3 -40.1 82.5 -36.7Q87.6 -28.8 85.7 -17.3Q84.7 -11.7 81.4 -9.6Q73.2 -4.4 63.25 -1.45Q53.3 1.5 41.5 2.1Q17.9 3.3 9.2 -7.4ZM46.6 13.3Q47.2 12.5 48.3 12.8Q50.3 13.5 52.15 14.6Q54 15.7 55.6 17.1Q56.4 17.9 55.9 18.9L51.1 26.5Q50.4 27.5 49.3 26.7Q48.3 25.9 42.1 22.2Q41 21.5 41.7 20.5Z" fill="none" stroke="#2BE79B" stroke-width="5.0" opacity="0.55" filter="url(#blwlAw)"/><path d="M150.5 -28.5Q148.5 -29.4 149.7 -32.9Q150.3 -34.6 150.95 -36.05Q151.6 -37.5 152.2 -38.7Q153.4 -41.1 155.4 -40Q167.7 -32.8 170.4 -19.3Q171.1 -15.7 171.05 -12.55Q171 -9.4 170 -6.7Q169 -3.4 167 -2.6Q156.4 1.7 149 2.1Q137.9 2.9 141.1 -9.9Q141.7 -12.4 143 -12.4Q144 -12.4 144.7 -11.2Q145.5 -10 153.8 -11Q162.1 -12 166.8 -14.3Q165.3 -21.9 150.5 -28.5ZM116.3 -29.5Q116.5 -30.4 117 -30.6Q118.1 -30.9 120.2 -28.3Q121.8 -26.4 123.2 -23.6Q124.6 -20.8 125.6 -17Q130.3 -0.2 119.6 13.6Q113.4 21.6 104.4 24Q101.1 24.9 98.8 23.8Q94.4 21.9 90.95 20.35Q87.5 18.8 85 17.6Q83.4 16.7 83.9 15.6Q84.5 14.4 86.1 14.8Q92.9 16.8 96.9 15.8Q101.2 14.7 107.9 10.7Q119.7 3.6 122.2 -3.1Q122.3 -3.3 122.3 -3.7Q121.4 -8.4 113.8 -16.3Q113.1 -17 113.4 -18.2ZM9.2 -7.4Q4.3 -13.5 7.6 -22.9Q8.3 -24.8 9.6 -26.85Q10.9 -28.9 12.8 -31.1Q14.2 -32.6 15.2 -31.6Q16.3 -30.6 14.9 -29.2Q11.3 -25.4 11.9 -22.1Q13.8 -10.6 41.9 -10.6Q53.8 -10.6 63.65 -12.75Q73.5 -14.9 81.3 -19.3Q80.4 -23.1 76.9 -26.1Q76 -27 76.5 -28.5L79.4 -37.3Q80.3 -40.1 82.5 -36.7Q87.6 -28.8 85.7 -17.3Q84.7 -11.7 81.4 -9.6Q73.2 -4.4 63.25 -1.45Q53.3 1.5 41.5 2.1Q17.9 3.3 9.2 -7.4ZM46.6 13.3Q47.2 12.5 48.3 12.8Q50.3 13.5 52.15 14.6Q54 15.7 55.6 17.1Q56.4 17.9 55.9 18.9L51.1 26.5Q50.4 27.5 49.3 26.7Q48.3 25.9 42.1 22.2Q41 21.5 41.7 20.5Z" fill="none" stroke="#2BE79B" stroke-width="2.4"/><path d="M150.5 -28.5Q148.5 -29.4 149.7 -32.9Q150.3 -34.6 150.95 -36.05Q151.6 -37.5 152.2 -38.7Q153.4 -41.1 155.4 -40Q167.7 -32.8 170.4 -19.3Q171.1 -15.7 171.05 -12.55Q171 -9.4 170 -6.7Q169 -3.4 167 -2.6Q156.4 1.7 149 2.1Q137.9 2.9 141.1 -9.9Q141.7 -12.4 143 -12.4Q144 -12.4 144.7 -11.2Q145.5 -10 153.8 -11Q162.1 -12 166.8 -14.3Q165.3 -21.9 150.5 -28.5ZM116.3 -29.5Q116.5 -30.4 117 -30.6Q118.1 -30.9 120.2 -28.3Q121.8 -26.4 123.2 -23.6Q124.6 -20.8 125.6 -17Q130.3 -0.2 119.6 13.6Q113.4 21.6 104.4 24Q101.1 24.9 98.8 23.8Q94.4 21.9 90.95 20.35Q87.5 18.8 85 17.6Q83.4 16.7 83.9 15.6Q84.5 14.4 86.1 14.8Q92.9 16.8 96.9 15.8Q101.2 14.7 107.9 10.7Q119.7 3.6 122.2 -3.1Q122.3 -3.3 122.3 -3.7Q121.4 -8.4 113.8 -16.3Q113.1 -17 113.4 -18.2ZM9.2 -7.4Q4.3 -13.5 7.6 -22.9Q8.3 -24.8 9.6 -26.85Q10.9 -28.9 12.8 -31.1Q14.2 -32.6 15.2 -31.6Q16.3 -30.6 14.9 -29.2Q11.3 -25.4 11.9 -22.1Q13.8 -10.6 41.9 -10.6Q53.8 -10.6 63.65 -12.75Q73.5 -14.9 81.3 -19.3Q80.4 -23.1 76.9 -26.1Q76 -27 76.5 -28.5L79.4 -37.3Q80.3 -40.1 82.5 -36.7Q87.6 -28.8 85.7 -17.3Q84.7 -11.7 81.4 -9.6Q73.2 -4.4 63.25 -1.45Q53.3 1.5 41.5 2.1Q17.9 3.3 9.2 -7.4ZM46.6 13.3Q47.2 12.5 48.3 12.8Q50.3 13.5 52.15 14.6Q54 15.7 55.6 17.1Q56.4 17.9 55.9 18.9L51.1 26.5Q50.4 27.5 49.3 26.7Q48.3 25.9 42.1 22.2Q41 21.5 41.7 20.5Z" fill="none" stroke="#C8FFE6" stroke-width="1.0"/></g></svg></span><span class="lk en"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7.84 -120.84 348.16 128.03" width="62.7" height="23.0" style="display:block"><g transform="translate(0.00,-118.88) scale(1.3064)"><defs><filter id="blwlEm" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="M82 88 C70 68 56 36 22 14" fill="none" stroke="#2BE79B" stroke-width="11.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82.0" cy="88.0" r="5.2" fill="#2BE79B"/><circle cx="60.3" cy="51.8" r="4.8" fill="#FFB03A"/><circle cx="22.0" cy="14.0" r="8.6" fill="#FFB03A"/></g><g transform="translate(141.64,0)"><defs><filter id="blwlEl" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="M7.3 -1.2L7.3 -68.8Q7.3 -69.3 7.65 -69.65Q8 -70 8.5 -70L32.9 -70Q40 -70 45.4 -67.5Q50.8 -65 53.75 -60.35Q56.7 -55.7 56.7 -49.5L56.7 -20.5Q56.7 -14.3 53.75 -9.65Q50.8 -5 45.4 -2.5Q40 0 32.9 0L8.5 0Q8 0 7.65 -0.35Q7.3 -0.7 7.3 -1.2ZM19.4 -10L33.4 -10Q38.7 -10 41.85 -13.35Q45 -16.7 45.1 -22.3L45.1 -47.6Q45.1 -53.3 41.9 -56.65Q38.7 -60 33.3 -60L19.4 -60Q18.9 -60 18.9 -59.5L18.9 -10.5Q18.9 -10 19.4 -10ZM108.6 -34.9L108.6 -1.2Q108.6 -0.7 108.25 -0.35Q107.9 0 107.4 0L98.2 0Q97.7 0 97.35 -0.35Q97 -0.7 97 -1.2L97 -4.4Q97 -4.7 96.8 -4.75Q96.6 -4.8 96.4 -4.6Q91.5 0.8 82.2 0.8Q74.7 0.8 69.85 -3Q65 -6.8 65 -14.3Q65 -22.1 70.45 -26.45Q75.9 -30.8 85.8 -30.8L96.5 -30.8Q97 -30.8 97 -31.3L97 -33.7Q97 -37.6 94.7 -39.75Q92.4 -41.9 87.8 -41.9Q84 -41.9 81.65 -40.55Q79.3 -39.2 78.7 -36.8Q78.4 -35.6 77.3 -35.8L67.6 -37Q67.1 -37.1 66.75 -37.35Q66.4 -37.6 66.5 -38Q67.3 -44.1 73.05 -48Q78.8 -51.9 87.5 -51.9Q93.8 -51.9 98.6 -49.7Q103.4 -47.5 106 -43.65Q108.6 -39.8 108.6 -34.9ZM97 -17.6L97 -22.3Q97 -22.8 96.5 -22.8L88.1 -22.8Q82.8 -22.8 79.75 -20.8Q76.7 -18.8 76.7 -15.1Q76.7 -11.9 79.05 -10.15Q81.4 -8.4 85.1 -8.4Q90 -8.4 93.5 -11Q97 -13.6 97 -17.6ZM149.6 -50.4Q150.4 -50 150.2 -48.9L148.5 -39.9Q148.4 -38.7 147.1 -39.2Q145.6 -39.7 143.6 -39.7Q142.3 -39.7 141.6 -39.6Q137.4 -39.4 134.6 -36.65Q131.8 -33.9 131.8 -29.5L131.8 -1.2Q131.8 -0.7 131.45 -0.35Q131.1 0 130.6 0L121.4 0Q120.9 0 120.55 -0.35Q120.2 -0.7 120.2 -1.2L120.2 -49.9Q120.2 -50.4 120.55 -50.75Q120.9 -51.1 121.4 -51.1L130.6 -51.1Q131.1 -51.1 131.45 -50.75Q131.8 -50.4 131.8 -49.9L131.8 -45.4Q131.8 -45 131.95 -44.95Q132.1 -44.9 132.3 -45.2Q136.5 -51.7 144 -51.7Q147.2 -51.7 149.6 -50.4ZM202.6 -25.7Q202.6 -18.6 200.7 -13.2Q198.5 -6.6 193.6 -2.9Q188.7 0.8 181.6 0.8Q174.6 0.8 170.1 -4.5Q169.9 -4.8 169.7 -4.7Q169.5 -4.6 169.5 -4.3L169.5 -1.2Q169.5 -0.7 169.15 -0.35Q168.8 0 168.3 0L159.1 0Q158.6 0 158.25 -0.35Q157.9 -0.7 157.9 -1.2L157.9 -68.8Q157.9 -69.3 158.25 -69.65Q158.6 -70 159.1 -70L168.3 -70Q168.8 -70 169.15 -69.65Q169.5 -69.3 169.5 -68.8L169.5 -47.1Q169.5 -46.8 169.7 -46.7Q169.9 -46.6 170.1 -46.8Q174.4 -51.9 181.5 -51.9Q188.9 -51.9 193.75 -48.2Q198.6 -44.5 200.9 -37.9Q202.6 -32.3 202.6 -25.7ZM190.7 -25.5Q190.7 -33.3 187.7 -37.7Q185 -41.9 179.7 -41.9Q174.8 -41.9 172.2 -37.5Q169.7 -33.4 169.7 -25.6Q169.7 -17.9 172 -14Q174.6 -9.2 179.8 -9.2Q182.6 -9.2 184.8 -10.45Q187 -11.7 188.3 -14Q190.7 -18.2 190.7 -25.5Z" fill="#2BE79B" opacity="0.45" filter="url(#blwlEl)"/><path d="M7.3 -1.2L7.3 -68.8Q7.3 -69.3 7.65 -69.65Q8 -70 8.5 -70L32.9 -70Q40 -70 45.4 -67.5Q50.8 -65 53.75 -60.35Q56.7 -55.7 56.7 -49.5L56.7 -20.5Q56.7 -14.3 53.75 -9.65Q50.8 -5 45.4 -2.5Q40 0 32.9 0L8.5 0Q8 0 7.65 -0.35Q7.3 -0.7 7.3 -1.2ZM19.4 -10L33.4 -10Q38.7 -10 41.85 -13.35Q45 -16.7 45.1 -22.3L45.1 -47.6Q45.1 -53.3 41.9 -56.65Q38.7 -60 33.3 -60L19.4 -60Q18.9 -60 18.9 -59.5L18.9 -10.5Q18.9 -10 19.4 -10ZM108.6 -34.9L108.6 -1.2Q108.6 -0.7 108.25 -0.35Q107.9 0 107.4 0L98.2 0Q97.7 0 97.35 -0.35Q97 -0.7 97 -1.2L97 -4.4Q97 -4.7 96.8 -4.75Q96.6 -4.8 96.4 -4.6Q91.5 0.8 82.2 0.8Q74.7 0.8 69.85 -3Q65 -6.8 65 -14.3Q65 -22.1 70.45 -26.45Q75.9 -30.8 85.8 -30.8L96.5 -30.8Q97 -30.8 97 -31.3L97 -33.7Q97 -37.6 94.7 -39.75Q92.4 -41.9 87.8 -41.9Q84 -41.9 81.65 -40.55Q79.3 -39.2 78.7 -36.8Q78.4 -35.6 77.3 -35.8L67.6 -37Q67.1 -37.1 66.75 -37.35Q66.4 -37.6 66.5 -38Q67.3 -44.1 73.05 -48Q78.8 -51.9 87.5 -51.9Q93.8 -51.9 98.6 -49.7Q103.4 -47.5 106 -43.65Q108.6 -39.8 108.6 -34.9ZM97 -17.6L97 -22.3Q97 -22.8 96.5 -22.8L88.1 -22.8Q82.8 -22.8 79.75 -20.8Q76.7 -18.8 76.7 -15.1Q76.7 -11.9 79.05 -10.15Q81.4 -8.4 85.1 -8.4Q90 -8.4 93.5 -11Q97 -13.6 97 -17.6ZM149.6 -50.4Q150.4 -50 150.2 -48.9L148.5 -39.9Q148.4 -38.7 147.1 -39.2Q145.6 -39.7 143.6 -39.7Q142.3 -39.7 141.6 -39.6Q137.4 -39.4 134.6 -36.65Q131.8 -33.9 131.8 -29.5L131.8 -1.2Q131.8 -0.7 131.45 -0.35Q131.1 0 130.6 0L121.4 0Q120.9 0 120.55 -0.35Q120.2 -0.7 120.2 -1.2L120.2 -49.9Q120.2 -50.4 120.55 -50.75Q120.9 -51.1 121.4 -51.1L130.6 -51.1Q131.1 -51.1 131.45 -50.75Q131.8 -50.4 131.8 -49.9L131.8 -45.4Q131.8 -45 131.95 -44.95Q132.1 -44.9 132.3 -45.2Q136.5 -51.7 144 -51.7Q147.2 -51.7 149.6 -50.4ZM202.6 -25.7Q202.6 -18.6 200.7 -13.2Q198.5 -6.6 193.6 -2.9Q188.7 0.8 181.6 0.8Q174.6 0.8 170.1 -4.5Q169.9 -4.8 169.7 -4.7Q169.5 -4.6 169.5 -4.3L169.5 -1.2Q169.5 -0.7 169.15 -0.35Q168.8 0 168.3 0L159.1 0Q158.6 0 158.25 -0.35Q157.9 -0.7 157.9 -1.2L157.9 -68.8Q157.9 -69.3 158.25 -69.65Q158.6 -70 159.1 -70L168.3 -70Q168.8 -70 169.15 -69.65Q169.5 -69.3 169.5 -68.8L169.5 -47.1Q169.5 -46.8 169.7 -46.7Q169.9 -46.6 170.1 -46.8Q174.4 -51.9 181.5 -51.9Q188.9 -51.9 193.75 -48.2Q198.6 -44.5 200.9 -37.9Q202.6 -32.3 202.6 -25.7ZM190.7 -25.5Q190.7 -33.3 187.7 -37.7Q185 -41.9 179.7 -41.9Q174.8 -41.9 172.2 -37.5Q169.7 -33.4 169.7 -25.6Q169.7 -17.9 172 -14Q174.6 -9.2 179.8 -9.2Q182.6 -9.2 184.8 -10.45Q187 -11.7 188.3 -14Q190.7 -18.2 190.7 -25.5Z" fill="#2BE79B"/></g></svg></span></span></div>
+    <div class="head-r">
+      <div class="lang" id="lang">
+        <button type="button" data-lang="ar" class="on">ع</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <a class="btn ghost" href="#demo" data-t="navTry">جرّبها دلوقتي</a>
+    </div>
   </div>
 </header>
 
 <div class="wrap">
   <div class="hero">
-    <span class="kicker">شغّالة من الموبايل</span>
-    <h1>سنترك أو أكاديميتك — كلها في مكان واحد</h1>
-    <p>طلاب أو لاعبين، مجموعات أو فرق، حضور واشتراكات ودفعات وفريق عمل — بدل الدفتر والملفات والورق اللي بيتوه.</p>
+    <span class="kicker" data-t="kick">شغّالة من الموبايل</span>
+    <h1 data-t="h1">سنترك أو أكاديميتك — كلها في مكان واحد</h1>
+    <p data-t="heroP">طلاب أو لاعبين، مجموعات أو فرق، حضور واشتراكات ودفعات وفريق عمل — بدل الدفتر والملفات والورق اللي بيتوه.</p>
     <div class="cta">
-      <a class="btn" href="#demo">شوفها بنفسك في دقيقة</a>
-      <a class="btn ghost wa-link" href="#" hidden>كلمني على واتساب</a>
-      <a class="btn ghost mail-link" href="#" hidden>أو ابعت إيميل</a>
+      <a class="btn" href="#demo" data-t="ctaSee">شوفها بنفسك في دقيقة</a>
+      <a class="btn ghost wa" id="waTop" href="#" target="_blank" rel="noopener" data-t="ctaWa">كلمني على واتساب</a>
     </div>
-    <div class="note">مفيش تحميل ومفيش تنصيب — بتفتحها من المتصفح على أي موبايل أو لاب.</div>
+    <div class="note" data-t="heroNote">مفيش تحميل ومفيش تنصيب — بتفتحها من المتصفح على أي موبايل أو لاب.</div>
   </div>
 </div>
 
 <section>
   <div class="wrap">
-    <h2>بتعمل إيه بالظبط</h2>
-    <p class="sub">كل حاجة هنا موجودة في النسخة اللي هتجربها، مش وعود.</p>
+    <h2 data-t="featH">بتعمل إيه بالظبط</h2>
+    <p class="sub" data-t="featSub">كل حاجة هنا موجودة في النسخة اللي هتجربها، مش وعود.</p>
     <div class="grid">
-      <div class="card">
-        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div>
-        <h3>الطلاب والمجموعات</h3>
-        <p>تسجّل الطالب باسمه ورقمه ومجموعته واشتراكه الشهري، وتلاقيه بالبحث في ثانية. والمجموعة ليها مدربها ويومها ومواعيدها.</p>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M8 3v3M16 3v3M3 9.5h18"/><path d="m8.5 14.5 2 2 4-4.5"/></svg></div>
-        <h3>الحضور</h3>
-        <p>تحضّر المجموعة كلها بضغطة واحدة، وتعدّل اللي غاب. والتاريخ بيفضل محفوظ لكل طالب، وتطبع كشف الحضور لو احتجته.</p>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 14.5h3"/></svg></div>
-        <h3>الاشتراكات والمتأخرات</h3>
-        <p>تعرف كل شهر مين دفع ومين لسه عليه، والمتبقي على كل طالب بالأرقام — من غير ما ترجع للدفتر.</p>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></div>
-        <h3>الدفعات والسندات</h3>
-        <p>تسجّل الدفعة، وتطلع سند قبض بالطالب والمبلغ والتاريخ، وكشف حساب كامل لولي الأمر — جاهزين للطباعة.</p>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M17 11h5M19.5 8.5v5"/></svg></div>
-        <h3>فريق العمل بصلاحيات</h3>
-        <p>كل واحد يدخل بحسابه: المدير بيشوف كل حاجة، المحاسب على الفلوس، والمدرّس على مجموعاته وحضوره. وتقدر توقّف حساب في أي وقت.</p>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
-        <h3>صفحة لولي الأمر</h3>
-        <p>تبعت لولي الأمر لينك واحد يشوف فيه متبقي ابنه وحضوره وآخر الدفعات — من غير ما يعمل حساب ولا يدخل بحاجة.</p>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 11.5a8 8 0 0 1-11.6 7.2L4 20.5l1.8-4.7A8 8 0 1 1 20.5 11.5z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg></div>
-        <h3>رسالة لولي الأمر</h3>
-        <p>رسالة جاهزة بالاشتراك أو الغياب أو مستوى الطالب، بتتكتب مرة والتطبيق بيملا اسم كل طالب ومبلغه، وتتبعت على واتساب.</p>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5 12 3l8 4.5v9L12 21 4 16.5z"/><path d="M4 7.5 12 12l8-4.5"/><path d="M12 12v9"/></svg></div>
-        <h3>تقارير ونسخة احتياطية</h3>
-        <p>تقارير الطلاب والمجموعات والحضور والفلوس، وتصدير لإكسل، ونسخة احتياطية كاملة تنزّلها وتسترجعها في أي وقت.</p>
-      </div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.6"/><path d="M2.8 13.6c0-2.6 2.3-4.2 5.2-4.2s5.2 1.6 5.2 4.2"/></svg></div><h3 data-t="c1t">الطلاب والمجموعات</h3><p data-t="c1b">تسجّل الطالب باسمه ورقمه ومجموعته واشتراكه الشهري، وتلاقيه بالبحث في ثانية. والمجموعة ليها مدربها ويومها ومواعيدها.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="3.4" width="11.6" height="10.4" rx="2"/><path d="M2.2 6.6h11.6M5.6 2.2v2.4M10.4 2.2v2.4"/></svg></div><h3 data-t="c2t">الحضور</h3><p data-t="c2b">تحضّر المجموعة كلها بضغطة واحدة، وتعدّل اللي غاب. والتاريخ بيفضل محفوظ لكل طالب، وتطبع كشف الحضور لو احتجته.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3.6" width="12.4" height="8.8" rx="2"/><path d="M1.8 6.6h12.4M4.4 9.8h3"/></svg></div><h3 data-t="c3t">الاشتراكات والمتأخرات</h3><p data-t="c3b">تعرف كل شهر مين دفع ومين لسه عليه، والمتبقي على كل طالب بالأرقام — من غير ما ترجع للدفتر.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 2.4h9.2v11.2l-1.8-1.2-1.8 1.2-1.8-1.2-1.8 1.2-1.8-1.2z"/><path d="M5.6 5.8h4.8M5.6 8.4h4.8"/></svg></div><h3 data-t="c4t">الدفعات والسندات</h3><p data-t="c4b">تسجّل الدفعة، وتطلع سند قبض بالطالب والمبلغ والتاريخ، وكشف حساب كامل لولي الأمر — جاهزين للطباعة.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.8" cy="5.4" r="2.2"/><path d="M1.8 13c0-2.2 1.8-3.6 4-3.6s4 1.4 4 3.6"/><path d="M10.8 4.2a2 2 0 0 1 0 3.9M12.4 13c0-1.7-.7-2.8-1.9-3.3"/></svg></div><h3 data-t="c5t">فريق العمل بصلاحيات</h3><p data-t="c5b">كل واحد يدخل بحسابه: المدير بيشوف كل حاجة، المحاسب على الفلوس، والمدرّس على مجموعاته وحضوره. وتقدر توقّف حساب في أي وقت.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.4" y="1.8" width="7.2" height="12.4" rx="1.8"/><path d="M6.8 3.9h2.4"/></svg></div><h3 data-t="c6t">صفحة لولي الأمر</h3><p data-t="c6b">تبعت لولي الأمر لينك واحد يشوف فيه متبقي ابنه وحضوره وآخر الدفعات — من غير ما يعمل حساب ولا يدخل بحاجة.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 8.2c0 2.6-2.4 4.6-5.4 4.6-.6 0-1.2-.1-1.8-.2l-2.6 1.2.7-2.2A4.5 4.5 0 0 1 2.6 8.2C2.6 5.6 5 3.6 8 3.6s5.4 2 5.4 4.6z"/></svg></div><h3 data-t="c7t">رسالة لولي الأمر</h3><p data-t="c7b">رسالة جاهزة بالاشتراك أو الغياب أو مستوى الطالب، بتتكتب مرة والتطبيق بيملا اسم كل طالب ومبلغه، وتتبعت على واتساب.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 2.4 4.9v6.2L8 14l5.6-2.9V4.9z"/><path d="M2.4 4.9 8 7.8l5.6-2.9M8 7.8V14"/></svg></div><h3 data-t="c8t">تقارير ونسخة احتياطية</h3><p data-t="c8b">تقارير الطلاب والمجموعات والحضور والفلوس، وتصدير لإكسل، ونسخة احتياطية كاملة تنزّلها وتسترجعها في أي وقت.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 data-t="kindsH">لكل نوع أكاديمية كلامه</h2>
+    <p class="sub" data-t="kindsSub">النظام بيغيّر مفرداته على حسب نوعك: الطالب أو اللاعب، المجموعة أو الفريق، الحصة أو التدريب.</p>
+    <div class="roles">
+      <div class="role"><b data-t="k1t">سنتر تعليمي</b><span data-t="k1b">مجموعات بمواعيدها ومدرّسها، اشتراك شهري لكل طالب، ومتابعة مين دفع ومين لسه. ورسالة جاهزة لولي الأمر.</span></div>
+      <div class="role"><b data-t="k2t">أكاديمية تعليمية</b><span data-t="k2b">معلمين ومستويات ومواد، حضور كل حصة، وتقرير مستوى الطالب لولي الأمر.</span></div>
+      <div class="role"><b data-t="k3t">أكاديمية رياضية</b><span data-t="k3b">فرق ومدربين وتدريبات، حضور اللاعبين، واشتراك شهري لكل لاعب — والمفردات كلها بتبدّل لوحدها.</span></div>
     </div>
   </div>
 </section>
 
 <section id="demo">
   <div class="wrap">
-    <h2>شوفها بنفسك</h2>
-    <p class="sub">دي أكاديمية تجريبية فيها بيانات جاهزة. تفتح أي شاشة وأي نافذة وتشوف الأرقام والدفعات والحضور — بس للعرض فقط، مش هتقدر تغيّر حاجة، ومحدش هيبوّظ تجربة اللي بعدك.</p>
+    <h2 data-t="demoH">شوفها بنفسك</h2>
+    <p class="sub" data-t="demoSub">دي أكاديمية تجريبية فيها بيانات جاهزة. تفتح أي شاشة وأي نافذة وتشوف الأرقام والدفعات والحضور — بس للعرض فقط، مش هتقدر تغيّر حاجة، ومحدش هيبوّظ تجربة اللي بعدك.</p>
     <div class="demo">
       <ol>
-        <li>افتح اللينك ده من الموبايل أو اللاب.</li>
-        <li>اكتب اسم المستخدم وكلمة المرور اللي تحت.</li>
-        <li>ابدأ من «لوحة التحكم» ولف على الشاشات.</li>
+        <li data-t="d1">افتح اللينك ده من الموبايل أو اللاب.</li>
+        <li data-t="d2">اكتب اسم المستخدم وكلمة المرور اللي تحت.</li>
+        <li data-t="d3">ابدأ من «لوحة التحكم» ولف على الشاشات.</li>
       </ol>
-      <div class="cred">اسم المستخدم <b>demo</b></div>
-      <div class="cred">كلمة المرور <b>demo1234</b></div>
+      <div class="cred"><span data-t="user">اسم المستخدم</span> <b>demo</b></div>
+      <div class="cred"><span data-t="pass">كلمة المرور</span> <b>demo1234</b></div>
       <div style="margin-top:16px">
-        <a class="btn" href="https://omar-abdel-maqsoud.github.io/darb-academy/?a=demo-3a6a94">افتح الأكاديمية التجريبية</a>
+        <a class="btn" href="https://omar-abdel-maqsoud.github.io/darb-academy/?a=demo-3a6a94" data-t="demoBtn">افتح الأكاديمية التجريبية</a>
       </div>
-      <div class="note">عايز تجربها على بيانات أكاديميتك انت، بحيث تضيف وتعدّل وتحفظ؟ ده بيحتاج حساب ليك — ابعتلي رسالة وأنا أعمله في نفس اليوم.</div>
+      <div class="note" data-t="demoNote">عايز تجربها على بيانات أكاديميتك انت، بحيث تضيف وتعدّل وتحفظ؟ ده بيحتاج حساب ليك — ابعتلي رسالة وأنا أعمله في نفس اليوم.</div>
     </div>
   </div>
 </section>
 
-
 <section>
   <div class="wrap">
-    <h2>لكل نوع أكاديمية كلامه</h2>
-    <p class="sub">النظام بيغيّر مفرداته على حسب نوعك: الطالب أو اللاعب، المجموعة أو الفريق، الحصة أو التدريب.</p>
+    <h2 data-t="rolesH">مين بيستخدمها</h2>
+    <p class="sub" data-t="rolesSub">نفس النظام، وكل واحد بيشوف اللي يخصه.</p>
     <div class="roles">
-      <div class="role"><b>سنتر تعليمي</b><span>مجموعات بمواعيدها ومدرّسها، اشتراك شهري لكل طالب، ومتابعة مين دفع ومين لسه. ورسالة جاهزة لولي الأمر.</span></div>
-      <div class="role"><b>أكاديمية تعليمية</b><span>معلمين ومستويات ومواد، حضور كل حصة، وتقرير مستوى الطالب لولي الأمر.</span></div>
-      <div class="role"><b>أكاديمية رياضية</b><span>فرق ومدربين وتدريبات، حضور اللاعبين، واشتراك شهري لكل لاعب — والمفردات كلها بتبدّل لوحدها.</span></div>
+      <div class="role"><b data-t="r1t">صاحب الأكاديمية</b><span data-t="r1b">بيشوف الفلوس والحضور والتقارير كلها، وبيضيف الموظفين ويحدد كل واحد يشوف إيه.</span></div>
+      <div class="role"><b data-t="r2t">المحاسب</b><span data-t="r2b">على الاشتراكات والدفعات والمتأخرات، من غير ما يلمس بيانات تانية.</span></div>
+      <div class="role"><b data-t="r3t">المدرّب</b><span data-t="r3b">على مجموعاته وحضورها بس.</span></div>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>مين بيستخدمها</h2>
-    <p class="sub">نفس النظام، وكل واحد بيشوف اللي يخصه.</p>
-    <div class="roles">
-      <div class="role"><b>صاحب الأكاديمية</b><span>بيشوف الفلوس والحضور والتقارير كلها، وبيضيف الموظفين ويحدد كل واحد يشوف إيه.</span></div>
-      <div class="role"><b>المحاسب</b><span>على الاشتراكات والدفعات والمتأخرات، من غير ما يلمس بيانات تانية.</span></div>
-      <div class="role"><b>المدرّب</b><span>على مجموعاته وحضورها بس.</span></div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>بياناتك</h2>
-    <p class="sub">دي حاجة تخص أكاديميتك، وبتتعامل معاها كده.</p>
+    <h2 data-t="dataH">بياناتك</h2>
+    <p class="sub" data-t="dataSub">دي حاجة تخص أكاديميتك، وبتتعامل معاها كده.</p>
     <div class="grid">
-      <div class="card"><h3>كل أكاديمية معزولة</h3><p>بيانات أكاديميتك مش بتتشاف من أي أكاديمية تانية — النظام كله مبني على كده، ومتجرّب.</p></div>
-      <div class="card"><h3>مفيش مسح نهائي بالغلط</h3><p>اللي بيتحذف بيروح للسلة ويرجع بضغطة، والحذف النهائي محتاج تأكيد باسم الأكاديمية — مش زرار بيتداس بالغلط.</p></div>
+      <div class="card"><h3 data-t="da1t">كل أكاديمية معزولة</h3><p data-t="da1b">بيانات أكاديميتك مش بتتشاف من أي أكاديمية تانية — النظام كله مبني على كده، ومتجرّب.</p></div>
+      <div class="card"><h3 data-t="da2t">مفيش مسح نهائي بالغلط</h3><p data-t="da2b">اللي بيتحذف بيروح للسلة ويرجع بضغطة، والحذف النهائي محتاج تأكيد باسم الأكاديمية — مش زرار بيتداس بالغلط.</p></div>
     </div>
   </div>
 </section>
@@ -184,44 +161,55 @@
 <section>
   <div class="wrap">
     <div class="cta-box">
-      <h2>عايز تشوفها على أكاديميتك انت؟</h2>
-      <p>ابعتلي وأنا أرد عليك، ونظبطها على طريقتك انت — الأكاديميات مش كلها زي بعض.</p>
-      <a class="btn wa-link" href="#" hidden>كلمني على واتساب</a>
-      <a class="btn mail-link" href="#" hidden>أو ابعت إيميل</a>
-      <div class="note" style="color:#cfe6db">اكتب اسم الأكاديمية وعدد الطلاب أو اللاعبين، وأنا أرد عليك في نفس اليوم.</div>
+      <h2 data-t="boxH">عايز تشوفها على أكاديميتك انت؟</h2>
+      <p data-t="boxP">ابعتلي وأنا أرد عليك، ونظبطها على طريقتك انت — الأكاديميات مش كلها زي بعض.</p>
+      <a class="btn wa" id="waBox" href="#" target="_blank" rel="noopener" data-t="ctaWa">كلمني على واتساب</a>
+      <div class="note" style="color:#cfe6db" data-t="boxNote">اكتب اسم الأكاديمية وعدد الطلاب أو اللاعبين، وأنا أرد عليك في نفس اليوم.</div>
     </div>
   </div>
 </section>
 
-<!-- السعر: يتحط هنا لما يتحدد -->
-<div class="price-slot" id="priceSlot" aria-hidden="true"></div>
-
 <footer>
   <div class="wrap">
-    <div>درب — إدارة الأكاديميات</div>
-    <div><a href="mailto:darb.academy@proton.me">darb.academy@proton.me</a></div>
+    <div data-t="foot">درب — إدارة الأكاديميات</div>
+    <div>darb.academy@proton.me</div>
   </div>
 </footer>
+
 <script>
-/* الرقم في مكان واحد: اكتبه هنا (بصيغة دولية بدون + أو مسافات، مثال 201234567890)
-   وسيبه فاضي وهو هيعرض الإيميل بدل الواتساب. */
-var WA_NUMBER = "";
-var EMAIL = document.body.getAttribute("data-email") || "darb.academy@proton.me";
-var MSG = "السلام عليكم، عايز أعرف أكتر عن درب لأكاديميتي.";
-function wire(){
-  var wa = WA_NUMBER.replace(/[^0-9]/g, "");
-  var waLinks = document.querySelectorAll(".wa-link");
-  var mailLinks = document.querySelectorAll(".mail-link");
-  if (wa){
-    var href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(MSG);
-    waLinks.forEach(function(a){ a.href = href; a.hidden = false; a.target = "_blank"; a.rel = "noopener"; });
-    mailLinks.forEach(function(a){ a.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("استفسار عن درب"); a.hidden = false; a.textContent = "أو ابعت إيميل"; });
-  } else {
-    waLinks.forEach(function(a){ a.hidden = true; });
-    mailLinks.forEach(function(a){ a.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("استفسار عن درب") + "&body=" + encodeURIComponent(MSG); a.hidden = false; a.classList.add("btn"); a.textContent = "ابعت إيميل"; });
-  }
+var T = {"brand": {"ar": "درب", "en": "Darb"}, "navTry": {"ar": "جرّبها دلوقتي", "en": "Try it now"}, "kick": {"ar": "شغّالة من الموبايل", "en": "Works on your phone"}, "h1": {"ar": "سنترك أو أكاديميتك — كلها في مكان واحد", "en": "Your centre or your academy — all in one place"}, "heroP": {"ar": "طلاب أو لاعبين، مجموعات أو فرق، حضور واشتراكات ودفعات وفريق عمل — بدل الدفتر والملفات والورق اللي بيتوه.", "en": "Students or players, groups or teams, attendance, monthly fees and payments, and your staff — instead of the notebook and the paperwork that goes missing."}, "ctaSee": {"ar": "شوفها بنفسك في دقيقة", "en": "See it in a minute"}, "ctaWa": {"ar": "كلمني على واتساب", "en": "Message me on WhatsApp"}, "heroNote": {"ar": "مفيش تحميل ومفيش تنصيب — بتفتحها من المتصفح على أي موبايل أو لاب.", "en": "Nothing to install — it opens in the browser on any phone or laptop."}, "featH": {"ar": "بتعمل إيه بالظبط", "en": "What it actually does"}, "featSub": {"ar": "كل حاجة هنا موجودة في النسخة اللي هتجربها، مش وعود.", "en": "Everything here is in the version you will try — not a promise."}, "c1t": {"ar": "الطلاب والمجموعات", "en": "Students and groups"}, "c1b": {"ar": "تسجّل الطالب باسمه ورقمه ومجموعته واشتراكه الشهري، وتلاقيه بالبحث في ثانية. والمجموعة ليها مدربها ويومها ومواعيدها.", "en": "Add a student with their name, number, group and monthly fee, and find them with a search in a second. Each group has its teacher, its day and its time."}, "c2t": {"ar": "الحضور", "en": "Attendance"}, "c2b": {"ar": "تحضّر المجموعة كلها بضغطة واحدة، وتعدّل اللي غاب. والتاريخ بيفضل محفوظ لكل طالب، وتطبع كشف الحضور لو احتجته.", "en": "Mark a whole group in one tap and adjust whoever was absent. The history stays with each student, and you can print the attendance sheet when you need it."}, "c3t": {"ar": "الاشتراكات والمتأخرات", "en": "Fees and arrears"}, "c3b": {"ar": "تعرف كل شهر مين دفع ومين لسه عليه، والمتبقي على كل طالب بالأرقام — من غير ما ترجع للدفتر.", "en": "Every month you see who paid and who has not, and what each student still owes, in numbers — without going back to the notebook."}, "c4t": {"ar": "الدفعات والسندات", "en": "Payments and receipts"}, "c4b": {"ar": "تسجّل الدفعة، وتطلع سند قبض بالطالب والمبلغ والتاريخ، وكشف حساب كامل لولي الأمر — جاهزين للطباعة.", "en": "Record a payment and print a receipt with the student, the amount and the date, plus a full statement of account for the parent."}, "c5t": {"ar": "فريق العمل بصلاحيات", "en": "Staff, each with their own access"}, "c5b": {"ar": "كل واحد يدخل بحسابه: المدير بيشوف كل حاجة، المحاسب على الفلوس، والمدرّس على مجموعاته وحضوره. وتقدر توقّف حساب في أي وقت.", "en": "Everyone signs in with their own account: the owner sees everything, the accountant sees the money, the teacher sees their own groups and attendance. You can stop an account at any time."}, "c6t": {"ar": "صفحة لولي الأمر", "en": "A page for the parent"}, "c6b": {"ar": "تبعت لولي الأمر لينك واحد يشوف فيه متبقي ابنه وحضوره وآخر الدفعات — من غير ما يعمل حساب ولا يدخل بحاجة.", "en": "Send the parent one link showing what their child still owes, their attendance and their last payments — no account, no password."}, "c7t": {"ar": "رسالة لولي الأمر", "en": "A message to the parent"}, "c7b": {"ar": "رسالة جاهزة بالاشتراك أو الغياب أو مستوى الطالب، بتتكتب مرة والتطبيق بيملا اسم كل طالب ومبلغه، وتتبعت على واتساب.", "en": "A ready message about a fee, an absence or a student's progress: written once, filled with each student's name and amount, and sent on WhatsApp."}, "c8t": {"ar": "تقارير ونسخة احتياطية", "en": "Reports and backup"}, "c8b": {"ar": "تقارير الطلاب والمجموعات والحضور والفلوس، وتصدير لإكسل، ونسخة احتياطية كاملة تنزّلها وتسترجعها في أي وقت.", "en": "Reports for students, groups, attendance and money, an Excel export, and a full backup you can download and restore at any time."}, "kindsH": {"ar": "لكل نوع أكاديمية كلامه", "en": "Each kind of academy has its own words"}, "kindsSub": {"ar": "النظام بيغيّر مفرداته على حسب نوعك: الطالب أو اللاعب، المجموعة أو الفريق، الحصة أو التدريب.", "en": "The app changes its own vocabulary to match yours: student or player, group or team, session or training."}, "k1t": {"ar": "سنتر تعليمي", "en": "Teaching centre"}, "k1b": {"ar": "مجموعات بمواعيدها ومدرّسها، اشتراك شهري لكل طالب، ومتابعة مين دفع ومين لسه. ورسالة جاهزة لولي الأمر.", "en": "Groups with their days and their teacher, a monthly fee per student, and a clear view of who has paid. Plus a ready message to the parent."}, "k2t": {"ar": "أكاديمية تعليمية", "en": "Teaching academy"}, "k2b": {"ar": "معلمين ومستويات ومواد، حضور كل حصة، وتقرير مستوى الطالب لولي الأمر.", "en": "Teachers, levels and subjects, attendance for every session, and a progress note for the parent."}, "k3t": {"ar": "أكاديمية رياضية", "en": "Sports academy"}, "k3b": {"ar": "فرق ومدربين وتدريبات، حضور اللاعبين، واشتراك شهري لكل لاعب — والمفردات كلها بتبدّل لوحدها.", "en": "Teams, coaches and training sessions, attendance for every player, and a monthly fee each — the wording changes by itself."}, "demoH": {"ar": "شوفها بنفسك", "en": "See it for yourself"}, "demoSub": {"ar": "دي أكاديمية تجريبية فيها بيانات جاهزة. تفتح أي شاشة وأي نافذة وتشوف الأرقام والدفعات والحضور — بس للعرض فقط، مش هتقدر تغيّر حاجة، ومحدش هيبوّظ تجربة اللي بعدك.", "en": "This is a demo academy with ready data. Open any screen and any dialog, look at the numbers, the payments and the attendance — it is read-only, so nothing you do changes it and nobody spoils the next visitor's look."}, "d1": {"ar": "افتح اللينك ده من الموبايل أو اللاب.", "en": "Open this link on your phone or laptop."}, "d2": {"ar": "اكتب اسم المستخدم وكلمة المرور اللي تحت.", "en": "Type the username and password below."}, "d3": {"ar": "ابدأ من «لوحة التحكم» ولف على الشاشات.", "en": "Start from the dashboard and walk through the screens."}, "user": {"ar": "اسم المستخدم", "en": "Username"}, "pass": {"ar": "كلمة المرور", "en": "Password"}, "demoBtn": {"ar": "افتح الأكاديمية التجريبية", "en": "Open the demo academy"}, "demoNote": {"ar": "عايز تجربها على بيانات أكاديميتك انت، بحيث تضيف وتعدّل وتحفظ؟ ده بيحتاج حساب ليك — ابعتلي رسالة وأنا أعمله في نفس اليوم.", "en": "Want to try it on your own academy's data, adding and saving for real? That needs an account of your own — message me and I will set it up the same day."}, "rolesH": {"ar": "مين بيستخدمها", "en": "Who uses it"}, "rolesSub": {"ar": "نفس النظام، وكل واحد بيشوف اللي يخصه.", "en": "One system, and each person sees only what concerns them."}, "r1t": {"ar": "صاحب الأكاديمية", "en": "The owner"}, "r1b": {"ar": "بيشوف الفلوس والحضور والتقارير كلها، وبيضيف الموظفين ويحدد كل واحد يشوف إيه.", "en": "Sees the money, the attendance and every report, adds staff, and decides what each of them can see."}, "r2t": {"ar": "المحاسب", "en": "The accountant"}, "r2b": {"ar": "على الاشتراكات والدفعات والمتأخرات، من غير ما يلمس بيانات تانية.", "en": "Fees, payments and arrears, without touching anything else."}, "r3t": {"ar": "المدرّب", "en": "The teacher"}, "r3b": {"ar": "على مجموعاته وحضورها بس.", "en": "Their own groups and their attendance, nothing more."}, "dataH": {"ar": "بياناتك", "en": "Your data"}, "dataSub": {"ar": "دي حاجة تخص أكاديميتك، وبتتعامل معاها كده.", "en": "It belongs to your academy, and it is treated that way."}, "da1t": {"ar": "كل أكاديمية معزولة", "en": "Every academy is isolated"}, "da1b": {"ar": "بيانات أكاديميتك مش بتتشاف من أي أكاديمية تانية — النظام كله مبني على كده، ومتجرّب.", "en": "Your academy's data cannot be seen from any other academy — the whole system is built on that, and it has been tested."}, "da2t": {"ar": "مفيش مسح نهائي بالغلط", "en": "Nothing is deleted by accident"}, "da2b": {"ar": "اللي بيتحذف بيروح للسلة ويرجع بضغطة، والحذف النهائي محتاج تأكيد باسم الأكاديمية — مش زرار بيتداس بالغلط.", "en": "Anything deleted goes to the trash and comes back in a tap, and a permanent delete needs the academy's name typed to confirm — not a button pressed by mistake."}, "boxH": {"ar": "عايز تشوفها على أكاديميتك انت؟", "en": "Want to see it on your own academy?"}, "boxP": {"ar": "ابعتلي وأنا أرد عليك، ونظبطها على طريقتك انت — الأكاديميات مش كلها زي بعض.", "en": "Message me and I will answer, and we set it up the way your academy works — they are not all alike."}, "boxNote": {"ar": "اكتب اسم الأكاديمية وعدد الطلاب أو اللاعبين، وأنا أرد عليك في نفس اليوم.", "en": "Tell me the academy's name and how many students or players, and I will answer the same day."}, "foot": {"ar": "درب — إدارة الأكاديميات", "en": "Darb — academy management"}};
+var WA = "201014237270";
+var MSG = {
+  ar: "السلام عليكم، عايز أعرف أكتر عن درب لأكاديميتي.",
+  en: "Hello, I would like to know more about Darb for my academy."
+};
+var lang = "ar";
+function waHref(){ return "https://wa.me/" + WA + "?text=" + encodeURIComponent(MSG[lang]); }
+function apply(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = lang === "ar"
+    ? "درب — إدارة السنتر أو الأكاديمية من الموبايل"
+    : "Darb — run your centre or academy from your phone";
+  document.querySelectorAll("[data-t]").forEach(function(el){
+    var k = el.getAttribute("data-t");
+    if (T[k]) el.textContent = T[k][lang];
+  });
+  var mk = document.getElementById("mark"); if (mk) mk.textContent = lang === "ar" ? "\u062f" : "D";
+  document.querySelectorAll(".wa").forEach(function(a){ a.href = waHref(); });
+  document.querySelectorAll("#lang button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-lang") === lang);
+  });
 }
-wire();
+document.querySelectorAll("#lang button").forEach(function(b){
+  b.addEventListener("click", function(){
+    lang = b.getAttribute("data-lang") === "en" ? "en" : "ar";
+    try { localStorage.setItem("darb.landing.lang", lang); } catch (e) {}
+    apply();
+  });
+});
+try { var saved = localStorage.getItem("darb.landing.lang"); if (saved === "en" || saved === "ar") lang = saved; } catch (e) {}
+apply();
 </script>
 </body>
 </html>
