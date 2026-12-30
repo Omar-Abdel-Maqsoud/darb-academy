@@ -1687,7 +1687,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "5.3", at: "2026-12-30T18:04:43+02:00" };
+const BUILD = { version: "5.4", at: "2026-12-30T18:29:43+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -2737,8 +2737,8 @@ const Auth = {
     /* an icon-only control needs a name a screen reader can read, in the reader's language */
     set("toOperator", T2("دخول المشغّل", "Operator sign-in"));
     const opBtn = $("#toOperator"), opSep = $("#hintSep");
-    if (opBtn && this.loginMode !== "operator") opBtn.style.display = S.setupOpen === false ? "" : "none";
-    if (opSep && this.loginMode !== "operator") opSep.style.display = S.setupOpen === false ? "" : "none";
+    if (opBtn && this.loginMode !== "operator") opBtn.style.display = (S.setupOpen === false && !this.lockedSlug) ? "" : "none";
+    if (opSep && this.loginMode !== "operator") opSep.style.display = (S.setupOpen === false && !this.lockedSlug) ? "" : "none";
     set("toAcademy", T2("رجوع لدخول الأكاديمية", "Back to academy sign-in"));
     set("setupBrand", T2("درب", "Darb"));
     set("setupTag", this.mode === "operator" ? T2("إعداد النظام", "System setup") : T2("إعداد الأكاديمية", "Academy setup"));
@@ -2896,10 +2896,12 @@ const Auth = {
     const op = this.loginMode === "operator";
     const f = $("#academyField"); if (f) f.classList.toggle("hide", op);
     const toOp = $("#toOperator"), toAc = $("#toAcademy"), sep = $("#hintSep"), toSet = $("#toSetup");
-    if (toOp) toOp.style.display = op ? "none" : "";
-    if (sep) sep.style.display = op ? "none" : "";
+    /* through an academy's own link the visitor is that academy's staff: they get one door */
+    const locked = !!this.lockedSlug;
+    if (toOp) toOp.style.display = (op || locked) ? "none" : "";
+    if (sep) sep.style.display = (op || locked) ? "none" : "";
     if (toAc) toAc.style.display = op ? "" : "none";
-    if (toSet) toSet.style.display = op ? "none" : "";
+    if (toSet) toSet.style.display = (op || locked) ? "none" : "";
     const t = $("#loginTitle"), sub = $("#loginSub"), btn = $("#loginBtn");
     if (t) t.textContent = op ? T2("دخول المشغّل", "Operator sign-in") : T2("تسجيل الدخول", "Sign in");
     if (sub) sub.textContent = op
@@ -5106,7 +5108,9 @@ R.operator = function(){
     <div class="sec-head">
       <div><div class="sec-title">${T2("لوحة المشغّل", "Operator")}</div>
         <div class="sec-sub">${T2("كل الأكاديميات تحت إدارتك — بياناتها المجمّعة فقط، دون الدخول إلى {students}ها أو مدفوعاتها", "Every academy you manage — aggregate figures only, never their {students} or payments")}</div></div>
-      <div class="sec-actions"><button class="btn btn-p" onclick="UI.newAcademy()">${IC.plus}${T2("أكاديمية جديدة", "New academy")}</button></div>
+      <div class="sec-actions">
+        <button class="btn btn-g" onclick="App.openSellingPage()">${T2("صفحة البيع للعملاء", "Selling page")}</button>
+        <button class="btn btn-p" onclick="UI.newAcademy()">${IC.plus}${T2("أكاديمية جديدة", "New academy")}</button></div>
     </div>
     <div id="opBody"><div class="card"><div class="card-b"><div class="hint">${T2("جارٍ التحميل…", "Loading…")}</div></div></div></div>`;
   App.loadOperator();
@@ -5528,6 +5532,19 @@ App.copyText = function(text){
     }
   } catch (e) {}
   fallbackCopy(text, done);
+};
+
+/* the selling page lives next to the app: welcome.html */
+App.sellingUrl = function(){
+  let base = "";
+  try { base = location.origin + location.pathname; } catch (e) {}
+  return base.replace(/[^/]*$/, "") + "welcome.html";
+};
+App.openSellingPage = function(){
+  const url = App.sellingUrl();
+  try { window.open(url, "_blank", "noopener"); } catch (e) {}
+  try { copyText(url); toast(T2("اتفتحت صفحة البيع، واللينك اتنسخ", "The selling page opened and its link is copied")); }
+  catch (e) { toast(T2("اتفتحت صفحة البيع", "The selling page opened")); }
 };
 
 /* =========================================================

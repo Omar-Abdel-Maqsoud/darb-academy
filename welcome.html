@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>درب — إدارة الأكاديمية من الموبايل</title>
-<meta name="description" content="درب بيدير الطلاب والمجموعات والحضور والاشتراكات والدفعات وفريق العمل، وصفحة لولي الأمر — من الموبايل.">
+<title>درب — إدارة السنتر أو الأكاديمية من الموبايل</title>
+<meta name="description" content="درب بيدير السناتر والأكاديميات التعليمية والرياضية: الطلاب أو اللاعبين، المجموعات أو الفرق، الحضور، الاشتراكات، الدفعات، وفريق العمل — من الموبايل.">
 <style>
   :root{--ink:#12211b;--muted:#5d6a64;--line:#dfe4e0;--bg:#f7f8f7;--card:#fff;--green:#136B48;--radius:16px}
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI",Tahoma,-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif}
   .wrap{max-width:960px;margin:0 auto;padding:0 18px}
@@ -53,7 +54,7 @@
   .kicker{display:inline-block;background:#e8f1ec;color:var(--green);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:12px}
 </style>
 </head>
-<body>
+<body data-wa="" data-email="darb.academy@proton.me">
 <header>
   <div class="wrap">
     <div class="brand"><span class="mark">د</span> درب</div>
@@ -64,11 +65,12 @@
 <div class="wrap">
   <div class="hero">
     <span class="kicker">شغّالة من الموبايل</span>
-    <h1>أكاديميتك كلها في مكان واحد</h1>
-    <p>الطلاب والمجموعات والحضور والاشتراكات والدفعات وفريق العمل — بدل الدفتر والملفات والورق اللي بيتوه.</p>
+    <h1>سنترك أو أكاديميتك — كلها في مكان واحد</h1>
+    <p>طلاب أو لاعبين، مجموعات أو فرق، حضور واشتراكات ودفعات وفريق عمل — بدل الدفتر والملفات والورق اللي بيتوه.</p>
     <div class="cta">
       <a class="btn" href="#demo">شوفها بنفسك في دقيقة</a>
-      <a class="btn ghost" href="mailto:darb.academy@proton.me?subject=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D8%AF%D8%B1%D8%A8">كلمني</a>
+      <a class="btn ghost wa-link" href="#" hidden>كلمني على واتساب</a>
+      <a class="btn ghost mail-link" href="#" hidden>أو ابعت إيميل</a>
     </div>
     <div class="note">مفيش تحميل ومفيش تنصيب — بتفتحها من المتصفح على أي موبايل أو لاب.</div>
   </div>
@@ -126,7 +128,7 @@
 <section id="demo">
   <div class="wrap">
     <h2>شوفها بنفسك</h2>
-    <p class="sub">دي أكاديمية تجريبية فيها بيانات جاهزة — تدخل، تبص، وتجرّب براحتك. مش هتكسر حاجة.</p>
+    <p class="sub">دي أكاديمية تجريبية فيها بيانات جاهزة. تفتح أي شاشة وأي نافذة وتشوف الأرقام والدفعات والحضور — بس للعرض فقط، مش هتقدر تغيّر حاجة، ومحدش هيبوّظ تجربة اللي بعدك.</p>
     <div class="demo">
       <ol>
         <li>افتح اللينك ده من الموبايل أو اللاب.</li>
@@ -138,7 +140,20 @@
       <div style="margin-top:16px">
         <a class="btn" href="https://omar-abdel-maqsoud.github.io/darb-academy/?a=demo-3a6a94">افتح الأكاديمية التجريبية</a>
       </div>
-      <div class="note">لو فتحتها من الموبايل، الأفضل تضيفها للشاشة الرئيسية عشان تفتح زي التطبيق.</div>
+      <div class="note">عايز تجربها على بيانات أكاديميتك انت، بحيث تضيف وتعدّل وتحفظ؟ ده بيحتاج حساب ليك — ابعتلي رسالة وأنا أعمله في نفس اليوم.</div>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <h2>لكل نوع أكاديمية كلامه</h2>
+    <p class="sub">النظام بيغيّر مفرداته على حسب نوعك: الطالب أو اللاعب، المجموعة أو الفريق، الحصة أو التدريب.</p>
+    <div class="roles">
+      <div class="role"><b>سنتر تعليمي</b><span>مجموعات بمواعيدها ومدرّسها، اشتراك شهري لكل طالب، ومتابعة مين دفع ومين لسه. ورسالة جاهزة لولي الأمر.</span></div>
+      <div class="role"><b>أكاديمية تعليمية</b><span>معلمين ومستويات ومواد، حضور كل حصة، وتقرير مستوى الطالب لولي الأمر.</span></div>
+      <div class="role"><b>أكاديمية رياضية</b><span>فرق ومدربين وتدريبات، حضور اللاعبين، واشتراك شهري لكل لاعب — والمفردات كلها بتبدّل لوحدها.</span></div>
     </div>
   </div>
 </section>
@@ -171,8 +186,9 @@
     <div class="cta-box">
       <h2>عايز تشوفها على أكاديميتك انت؟</h2>
       <p>ابعتلي وأنا أرد عليك، ونظبطها على طريقتك انت — الأكاديميات مش كلها زي بعض.</p>
-      <a class="btn" href="mailto:darb.academy@proton.me?subject=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D8%AF%D8%B1%D8%A8&amp;body=%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%A3%D9%83%D8%A7%D8%AF%D9%8A%D9%85%D9%8A%D8%A9%3A%20%0A%D8%B9%D8%AF%D8%AF%20%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D8%A8%3A%20%0A%D8%B1%D9%82%D9%85%20%D9%84%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%3A%20">كلمني</a>
-      <div class="note" style="color:#cfe6db">أو لو تحب على واتساب، ابعتلي على نفس الإيميل واكتب رقمك وأنا أكلمك.</div>
+      <a class="btn wa-link" href="#" hidden>كلمني على واتساب</a>
+      <a class="btn mail-link" href="#" hidden>أو ابعت إيميل</a>
+      <div class="note" style="color:#cfe6db">اكتب اسم الأكاديمية وعدد الطلاب أو اللاعبين، وأنا أرد عليك في نفس اليوم.</div>
     </div>
   </div>
 </section>
@@ -186,5 +202,26 @@
     <div><a href="mailto:darb.academy@proton.me">darb.academy@proton.me</a></div>
   </div>
 </footer>
+<script>
+/* الرقم في مكان واحد: اكتبه هنا (بصيغة دولية بدون + أو مسافات، مثال 201234567890)
+   وسيبه فاضي وهو هيعرض الإيميل بدل الواتساب. */
+var WA_NUMBER = "";
+var EMAIL = document.body.getAttribute("data-email") || "darb.academy@proton.me";
+var MSG = "السلام عليكم، عايز أعرف أكتر عن درب لأكاديميتي.";
+function wire(){
+  var wa = WA_NUMBER.replace(/[^0-9]/g, "");
+  var waLinks = document.querySelectorAll(".wa-link");
+  var mailLinks = document.querySelectorAll(".mail-link");
+  if (wa){
+    var href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(MSG);
+    waLinks.forEach(function(a){ a.href = href; a.hidden = false; a.target = "_blank"; a.rel = "noopener"; });
+    mailLinks.forEach(function(a){ a.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("استفسار عن درب"); a.hidden = false; a.textContent = "أو ابعت إيميل"; });
+  } else {
+    waLinks.forEach(function(a){ a.hidden = true; });
+    mailLinks.forEach(function(a){ a.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("استفسار عن درب") + "&body=" + encodeURIComponent(MSG); a.hidden = false; a.classList.add("btn"); a.textContent = "ابعت إيميل"; });
+  }
+}
+wire();
+</script>
 </body>
 </html>
