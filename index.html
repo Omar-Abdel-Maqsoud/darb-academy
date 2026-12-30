@@ -1687,7 +1687,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "4.7", at: "2026-12-30T05:33:38+02:00" };
+const BUILD = { version: "4.8", at: "2026-12-30T10:07:13+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -3736,9 +3736,9 @@ const MSG_KINDS = [
 ];
 function msgDefault(kind){
   const ar = {
-    fees: "أهلاً {parent}،\nتذكير باشتراك {student} في {academy}.\nالمتبقي: {amount}.\nشكراً لتعاونكم.",
-    att: "أهلاً {parent}،\n{student} غاب عن {group} مؤخراً.\nنحب نطمن على {student} — لو فيه سبب ياريت تطمّنونا.\n{academy}",
-    progress: "أهلاً {parent}،\nتقرير سريع عن {student} في {academy}:\n\n(اكتب مستوى {student} هنا)\n\nشكراً لمتابعتكم."
+    fees: "تحية طيبة {parent}،\nتذكير باشتراك {student} في {academy}.\nالمبلغ المتبقي: {amount}.\nشكراً لتعاونكم.",
+    att: "تحية طيبة {parent}،\nنود إحاطتكم بغياب {student} عن {group} في الآونة الأخيرة.\nنرجو إفادتنا بالسبب إن وُجد.\n{academy}",
+    progress: "تحية طيبة {parent}،\nتقرير موجز عن {student} في {academy}:\n\n(اكتب مستوى {student} هنا)\n\nشكراً لمتابعتكم."
   };
   const en = {
     fees: "Hello {parent},\nA reminder about {student}'s fee at {academy}.\nStill owed: {amount}.\nThank you.",
@@ -7563,7 +7563,7 @@ App.statement = async function(studentId){
   const paid = fees.reduce((n, r) => n + Number(r.paid || 0), 0);
   const left = Math.max(0, due - paid);
   const head = [T2("التاريخ", "Date"), T2("المبلغ", "Amount"), T2("الطريقة", "Method"), T2("ملاحظة", "Note")];
-  const body = pays.map(p => [String(p.paid_at || "").slice(0,10), money(p.amount), feeMethodLabel(p.method), p.note || ""]);
+  const body = pays.map(p => [fmtDate(String(p.paid_at || "").slice(0,10)), money(p.amount), feeMethodLabel(p.method), p.note || ""]);
   PRINT.doc(T2("كشف حساب", "Statement of account"),
     `${nm} · ${groupName(groupById(st.group_id))}`,
     `<div style="display:flex;gap:6mm;margin-bottom:5mm;font-size:9.5pt">
@@ -7573,7 +7573,7 @@ App.statement = async function(studentId){
      </div>
      <table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead>
      <tbody>${body.length ? body.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")
-        : `<tr><td colspan="4">${T2("مفيش دفعات مسجّلة", "No payments recorded")}</td></tr>`}</tbody></table>`);
+        : `<tr><td colspan="4">${T2("لا توجد دفعات مسجّلة", "No payments recorded")}</td></tr>`}</tbody></table>`);
 };
 
 
@@ -7600,7 +7600,7 @@ const ParentPage = {
     if (!d){
       host.innerHTML = `<div class="pp-wrap"><div class="pp-card">
         <div class="pp-t">${T2("الرابط غير صالح", "This link is not valid")}</div>
-        <div class="pp-s">${T2("اطلب من الأكاديمية رابط جديد لولي الأمر.", "Ask the academy for a fresh parent link.")}</div></div></div>`;
+        <div class="pp-s">${T2("يُرجى طلب رابط جديد من الأكاديمية.", "Ask the academy for a fresh parent link.")}</div></div></div>`;
       return;
     }
     const att = d.attendance || {};
@@ -7626,10 +7626,10 @@ const ParentPage = {
             <div class="pp-k"><span>${T2("الحضور", "Attendance")}</span><b>${arNum(rate)}${I18n.lang === "ar" ? "٪" : "%"}</b></div>
           </div>
           <div class="pp-sec">${T2("آخر ال{sessions}", "Recent {sessions}")}</div>
-          <table class="pp-tbl"><tbody>${last || `<tr><td>${T2("مفيش {sessions} مسجّلة", "No {sessions} yet")}</td></tr>`}</tbody></table>
+          <table class="pp-tbl"><tbody>${last || `<tr><td>${T2("لا توجد {sessions} مسجّلة", "No {sessions} yet")}</td></tr>`}</tbody></table>
           <div class="pp-sec">${T2("آخر الدفعات", "Recent payments")}</div>
-          <table class="pp-tbl"><tbody>${pays || `<tr><td>${T2("مفيش دفعات", "No payments yet")}</td></tr>`}</tbody></table>
-          <div class="pp-foot">${T2("دي صفحة للعرض بس — للاستفسار كلّم الأكاديمية.", "This page is read-only — contact the academy with any question.")}</div>
+          <table class="pp-tbl"><tbody>${pays || `<tr><td>${T2("لا توجد دفعات مسجّلة", "No payments yet")}</td></tr>`}</tbody></table>
+          <div class="pp-foot">${T2("هذه الصفحة للعرض فقط — للاستفسار يُرجى التواصل مع الأكاديمية.", "This page is read-only — contact the academy with any question.")}</div>
         </div>
       </div>`;
   }
