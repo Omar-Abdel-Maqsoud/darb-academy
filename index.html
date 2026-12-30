@@ -1687,7 +1687,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "5.2", at: "2026-12-30T17:47:12+02:00" };
+const BUILD = { version: "5.3", at: "2026-12-30T18:04:43+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -4314,7 +4314,7 @@ App.feePay = function(studentId){
       </div>
       <div class="row-2">
         <div class="field"><label>${T2("التاريخ", "Date")}</label>
-          <input class="inp" type="date" id="payDate" value="${todayISO()}"></div>
+          <input class="inp" type="date" lang="en-GB" dir="ltr" id="payDate" value="${todayISO()}"></div>
         <div class="field"><label>${T2("ملاحظة (اختياري)", "Note (optional)")}</label>
           <input class="inp" id="payNote" placeholder="${T2("دفعة أولى", "First instalment")}"></div>
       </div>
@@ -4427,7 +4427,7 @@ R.att = function(){
           <div class="field"><label>${T2("ال{group}", "{Group}")}</label>
             <select class="inp" onchange="App.attPick(this.value)">${opts}</select></div>
           <div class="field"><label>${T2("تاريخ ال{session}", "{Session} date")}</label>
-            <input class="inp" type="date" value="${A.date}" max="${todayISO()}" onchange="App.attDate(this.value)"></div>
+            <input class="inp" type="date" lang="en-GB" dir="ltr" value="${A.date}" max="${todayISO()}" onchange="App.attDate(this.value)"></div>
           <div class="field"><label>${T2("بحث", "Search")}</label>
             <input class="inp" value="${esc(A.q || "")}" placeholder="${T2("اسم ال{student}", "{Student} name")}" oninput="App.attSearch(this.value)"></div>
           <div class="att-btns">
@@ -5739,9 +5739,9 @@ function planBlock(prefix, cur){
         <select class="inp" id="${prefix}Pkg" onchange="UI.planApply('${prefix}')">${pkgOptions(c.packageId)}</select></div>
       <div class="row-2">
         <div class="field"><label>${T2("تاريخ البداية","Start date")}</label>
-          <input class="inp" type="date" id="${prefix}Start" value="${c.start || todayISO()}" onchange="UI.planCalc('${prefix}')"></div>
+          <input class="inp" type="date" lang="en-GB" dir="ltr" id="${prefix}Start" value="${c.start || todayISO()}" onchange="UI.planCalc('${prefix}')"></div>
         <div class="field"><label>${T2("تاريخ النهاية المدفوع","Paid end date")}</label>
-          <input class="inp" type="date" id="${prefix}Paid" value="${c.paidUntil || ""}" onchange="UI.planCalc('${prefix}')"></div>
+          <input class="inp" type="date" lang="en-GB" dir="ltr" id="${prefix}Paid" value="${c.paidUntil || ""}" onchange="UI.planCalc('${prefix}')"></div>
       </div>
       <div class="row-2">
         <div class="field"><label>${T2("هدية","Gift")}</label>${giftSelect(prefix, c.gift)}</div>
@@ -5750,7 +5750,7 @@ function planBlock(prefix, cur){
       </div>
       <div class="row-2">
         <div class="field"><label>${T2("السعر (اختياري)","Price (optional)")}</label>
-          <input class="inp num" id="${prefix}Price" inputmode="decimal" value="${c.price != null ? c.price : ""}" placeholder="0"></div>
+          <input class="inp num" id="${prefix}Price" inputmode="decimal" value="${c.price != null ? c.price : ""}"></div>
         <div class="field" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
           <label class="switch-row"><input type="checkbox" id="${prefix}RO" ${c.readOnly?"checked":""}>
             <span>${T2("قراءة فقط","Read-only")}</span></label>
@@ -5848,6 +5848,11 @@ UI.newAcademy = function(){
         <input class="inp" id="naPass" dir="ltr" placeholder="${T2("٦ أحرف على الأقل", "at least 6 characters")}">
         <div class="hint">${T2("سلّمها للعميل مع الرابط — ويقدر يغيّرها بنفسه من إعداداته", "Give it to the client with the link — they can change it themselves from their settings")}</div></div>
       ${planBlock("na", { start: todayISO(), gift: 0 })}
+      <div class="field">
+        <label>${T2("الحد الأقصى لل{students}", "Maximum {students}")}</label>
+        <input class="inp num" id="naCap" inputmode="numeric" placeholder="${T2("سيبه فاضي = مفيش حد", "Leave it empty for no limit")}">
+        <div class="hint">${T2("بتتحفظ مع الإنشاء. الأكاديمية بتشوف العدد والحد، ومش بتقدر تزود عنه.", "Saved with the academy. It sees its count against this number and cannot add beyond it.")}</div>
+      </div>
       <div class="auth-err" id="naErr"></div>
     </div>
     <div class="modal-f">
@@ -5883,6 +5888,20 @@ App.createAcademy = async function(){
   busy(btn, true, T2("جارٍ الإنشاء…", "Creating…"));
   try {
     const res = await DB.createAcademy({ nameAr, nameEn, slug, username, fullAr, fullEn: fullAr, password, type: S.naType });
+    /* the cap is written as part of creating the academy: if it fails, the operator is told
+       on the spot rather than discovering an uncapped academy later */
+    const capRaw = String(($("#naCap") || {}).value || "").trim();
+    let capNote = "";
+    if (capRaw !== ""){
+      const capVal = Number(latinDigits(capRaw));
+      const newId = res.id || res.academy_id;
+      if (!isFinite(capVal) || capVal <= 0 || Math.round(capVal) !== capVal){
+        capNote = T2("اتعملت الأكاديمية، بس الحد ما اتحفظش — الرقم لازم يكون صحيح وأكبر من صفر. افتح «إدارة» وحدده.", "The academy was created, but the limit was not saved — it must be a whole number above zero. Set it from Manage.");
+      } else {
+        try { await sb.rpc("operator_set_student_limit", { p_academy: newId, p_limit: capVal }); }
+        catch (e) { capNote = T2("اتعملت الأكاديمية، بس الحد ما اتحفظش — افتح «إدارة» وحدده.", "The academy was created, but the limit was not saved — set it from Manage."); }
+      }
+    }
     const plan = UI.planValues("na");
     try { await DB.operatorSetPlan(res.id || res.academy_id, plan); } catch (e) { toast(errText(e), "err"); }
     const l = App.linkFor(res.slug);
@@ -5894,6 +5913,7 @@ App.createAcademy = async function(){
           <div class="link-box" dir="ltr">${esc(l)}</div></div>
         <div class="field"><label>${T2("بيانات الدخول للعميل", "Client sign-in")}</label>
           <div class="link-box" dir="ltr">${esc(username)} · ${esc(password)}</div></div>
+        ${capNote ? `<div class="auth-err">${esc(capNote)}</div>` : ""}
         <div class="hint">${T2("أرسل الرابط وبيانات الدخول للعميل. يقدر يغيّر كلمة المرور من إعداداته، ومدير الأكاديمية يقدر يعمل كلمة مرور جديدة لأي موظف عنده.", "Send the link and credentials to the client. They can change their password in settings, and their admin can reset any staff password.")}</div>
       </div>
       <div class="modal-f">
@@ -7217,8 +7237,8 @@ R.payments = function(){
     <div class="card-h fbar">
       <label class="fl" style="flex:1 1 100%">${T2("بحث", "Search")}
         <input class="inp" style="width:100%" value="${esc(P.q || "")}" placeholder="${T2("اسم ال{student}", "Student name")}" oninput="App.payFilter('q', this.value)"></label>
-      <label class="fl">${T2("من تاريخ", "From")}<input class="inp" type="date" value="${esc(P.from)}" onchange="App.payFilter('from', this.value)"></label>
-      <label class="fl">${T2("إلى تاريخ", "To")}<input class="inp" type="date" value="${esc(P.to)}" onchange="App.payFilter('to', this.value)"></label>
+      <label class="fl">${T2("من تاريخ", "From")}<input class="inp" type="date" lang="en-GB" dir="ltr" value="${esc(P.from)}" onchange="App.payFilter('from', this.value)"></label>
+      <label class="fl">${T2("إلى تاريخ", "To")}<input class="inp" type="date" lang="en-GB" dir="ltr" value="${esc(P.to)}" onchange="App.payFilter('to', this.value)"></label>
       <label class="fl">${T2("الطريقة", "Method")}
         <select class="inp" onchange="App.payFilter('method', this.value)">
           <option value="all" ${P.method === "all" ? "selected" : ""}>${T2("الكل", "All")}</option>
