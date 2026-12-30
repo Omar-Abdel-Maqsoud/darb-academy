@@ -1743,12 +1743,14 @@ const I18n = {
    ========================================================= */
 const SB_URL = "https://fywwvnkcceqircjsmbso.supabase.co";
 const SB_KEY = "sb_publishable_qCXAXNU-lNF4f4O_3u5Rfg_lItY6-KP";
+/* the public demo academy: any visitor opens it with no account at all */
+const DEMO_SLUG = "demo-3a6a94";
 const DOMAIN = "@darb.local";              // academy accounts: <slug>.<username>@darb.local
 const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@operator.darb.local
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "5.9", at: "2026-12-30T23:19:00+02:00" };
+const BUILD = { version: "5.9", at: "2026-12-30T23:28:00+02:00" };
 /* the number the academy owner writes to, to activate a subscription */
 const WA_NUM = "201014237270";
 /* the academy's own address. Served from the web it is that address; opened as a file
@@ -1789,6 +1791,11 @@ function AID(){ return (S.profile && S.profile.academy_id) || null; }
 function isReadOnly(){ return !!S.readOnly; }
 function roBlock(){
   if (!isReadOnly()) return false;
+  if (S.visitor){
+    toast(T2("دي نسخة تجريبية — للعرض بس. مفيش إضافة ولا تعديل ولا حفظ، وده مش هيغيّر حاجة عندك.",
+             "This is a demo — for looking only. Nothing can be added, edited or saved, and it changes nothing of yours."), "err");
+    return true;
+  }
   toast(T2("الاشتراك منتهي — الحساب للعرض فقط. البيانات ظاهرة لكن مفيش إضافة أو تعديل. كلّم مشغّل النظام للتجديد.",
            "The subscription has ended — this account is read-only. You can see everything but cannot add or edit. Contact the operator to renew."), "err");
   return true;
@@ -2080,7 +2087,7 @@ const S = {
   att: { groupId: null, date: null, q: "", marks: {}, session: null, hist: null, loading: false },
   fees: { period: null, groupId: "all", status: "all", q: "", rows: [], all: [], loading: false },
   msg: { kind: "fees", groupId: "all", q: "", text: {}, balances: {}, selected: {}, sends: [], loading: false },
-  paused: false, readOnly: false, subUntil: null, onlyOwing: false, balances: {}, trash: [], userQ: "", userRole: "all", noTrash: false, delAcads: [],
+  paused: false, readOnly: false, visitor: false, subUntil: null, onlyOwing: false, balances: {}, trash: [], userQ: "", userRole: "all", noTrash: false, delAcads: [],
   subStart: null, paidUntil: null, giftMonths: 0
 };
 
@@ -2888,6 +2895,17 @@ const Auth = {
     } catch (e) { return ""; }
   },
 
+  /* the demo opens for anyone with no account: ?demo=1, ?demo=<slug>, or the demo
+     academy's own link (?a=demo-3a6a94) that has already been sent to people */
+  isVisitorUrl(){
+    try {
+      const p = new URLSearchParams(location.search);
+      if ((p.get("demo") || "").trim()) return true;
+      const s = this.slugFromUrl();
+      return !!s && s === DEMO_SLUG;
+    } catch (e) { return false; }
+  },
+
   async resolveLocked(){
     const slug = this.slugFromUrl();
     if (!slug) return false;
@@ -3322,6 +3340,81 @@ const App = {
     S.noticeTimer = setInterval(() => { try { App.loadNotice(); } catch (e) {} }, 180000);
   },
 
+  /* ---- the public demo: no account, no password, nothing shared ----
+     the visitor reads the demo academy through the anon key, under database policies
+     that only ever match that academy. anon holds no write grant at all, so every
+     insert, update and delete is refused by the database itself, not by this screen. */
+  async startVisitor(){
+    S.visitor = true;
+    S.readOnly = true;
+    /* a throwaway client that never carries a saved session: the visitor is anon,
+       and whoever was signed in on this device keeps their own session untouched */
+    sb = sbStaff;
+    Auth.labels();
+    try { Theme.init(); } catch (e) {}
+    try {
+      const r = await sb.rpc("demo_academy");
+      if (r.error) throw r.error;
+      const demoId = r.data;
+      if (!demoId) throw new Error("no-demo");
+      S.profile = { id: null, academy_id: demoId, username: "visitor",
+                    name_ar: T2("زائر", "Visitor"), name_en: "Visitor",
+                    role: "admin", active: true, perms: null, theme: null, lang: null };
+      S.students = []; S.groups = []; S.staff = []; S.support = null;
+      let acRes = await sb.from("academies")
+        .select("id,slug,name_ar,name_en,centre_ar,centre_en,type,version,terms,theme").eq("id", demoId).maybeSingle();
+      if (acRes.error && /theme|terms/i.test(acRes.error.message || "")){
+        acRes = await sb.from("academies")
+          .select("id,slug,name_ar,name_en,centre_ar,centre_en,type,version").eq("id", demoId).maybeSingle();
+      }
+      if (acRes.error) throw acRes.error;
+      if (!acRes.data) throw new Error("no-demo");
+      S.academy = acRes.data;
+      S.readOnly = true;
+      try { Theme.sync(); } catch (e) {}
+      await DB.loadAll();
+      Auth.hide();
+      $("#app").style.display = "";
+      App.renderAll();
+      App.go("dash");
+    } catch (e) {
+      this.renderVisitorDown(this.visitorErrText(e));
+    }
+  },
+
+  visitorErrText(e){
+    const m = String((e && (e.message || e.error_description || e.details)) || e || "");
+    if (/429|too many|rate limit/i.test(m)){
+      return T2("الزحمة عالية دلوقتي والطلب اتوقف لحظة. جرّب تاني بعد دقيقة.",
+                "It is busy right now and the request was paused. Try again in a minute.");
+    }
+    if (/permission denied|42501|does not exist|PGRST202|schema cache|JWT/i.test(m)){
+      return T2("النسخة التجريبية لسه مش متظبطة على السيرفر. جرّب تاني بعد شوية.",
+                "The demo is not set up on the server yet. Try again in a moment.");
+    }
+    return T2("مش قادر أفتح النسخة التجريبية دلوقتي. جرّب تاني بعد شوية، أو كلّمني على واتساب.",
+              "Could not open the demo right now. Try again in a moment, or message me on WhatsApp.");
+  },
+
+  /* the demo can never leave a blank screen: it says what happened and offers a way on */
+  renderVisitorDown(msg){
+    try { Auth.hide(); } catch (e) {}
+    const host = $("#app");
+    host.style.display = "";
+    host.innerHTML = `
+      <div class="paused-wrap">
+        <div class="paused-card">
+          <div class="paused-ic">${IC.alert}</div>
+          <div class="paused-t">${T2("النسخة التجريبية", "The demo")}</div>
+          <div class="paused-s">${esc(msg)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+            <button class="btn btn-g" onclick="location.reload()">${T2("جرّب تاني", "Try again")}</button>
+            <button class="btn btn-p" onclick="window.open(waOrderUrl(),'_blank','noopener')">${T2("اطلب السيستم الآن على واتساب", "Order the system now on WhatsApp")}</button>
+          </div>
+        </div>
+      </div>`;
+  },
+
   renderStopped(){
     const host = $("#app");
     const nm = S.profile ? (I18n.lang === "ar" ? (S.profile.name_ar || S.profile.username) : (S.profile.name_en || S.profile.username)) : "";
@@ -3417,7 +3510,10 @@ const App = {
       banner.classList.toggle("hide", !on);
       if (on){
         const t = $("#roText");
-        if (t) t.innerHTML = S.notStarted
+        if (t) t.innerHTML = S.visitor
+          ? T2("نسخة تجريبية — بتفرّج على النظام ببيانات جاهزة، للعرض فقط: مفيش إضافة ولا تعديل، ومحدش يقدر يغيّر حاجة. عايز نسخة لأكاديميتك انت؟ <a href=\"" + waOrderUrl() + "\" target=\"_blank\" rel=\"noopener\" style=\"color:#0A5344;font-weight:600;text-decoration:underline\">اطلبها على واتساب</a>.",
+               "Demo — the system with ready data, for looking only: nothing can be added or edited, and nobody can change anything. Want one for your own academy? <a href=\"" + waOrderUrl() + "\" target=\"_blank\" rel=\"noopener\">Order it on WhatsApp</a>.")
+          : S.notStarted
           ? T2("الاشتراك هيبدأ في " + fmtDate(S.subStart) + " — الحساب للعرض فقط لحد ما يبدأ، مفيش إضافة أو تعديل.",
                "The subscription starts on " + fmtDate(S.subStart) + " — this account is read-only until then.")
           : (S.subUntil && S.subUntil < todayISO())
@@ -3523,6 +3619,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     await ParentPage.show(pTok);
     return;
   }
+  /* the public demo opens with no account at all: nothing to type, nothing shared */
+  if (Auth.isVisitorUrl()){
+    try { $("#auth").classList.add("hide"); } catch (e) {}
+    await App.startVisitor();
+    return;
+  }
   /* nothing is painted until we know whether someone is signed in, because the language
      belongs to the person and painting first would show their screen in the wrong one */
   try { $("#auth").classList.add("hide"); } catch (e) {}
@@ -3622,7 +3724,7 @@ R.dash = function(){
 
   const lastBk = (typeof lastBackupAt === "function") ? lastBackupAt() : null;
   const bkDays = (typeof daysSince === "function") ? daysSince(lastBk) : null;
-  const needBackup = can("export") && (bkDays === null || bkDays >= 7);
+  const needBackup = !S.visitor && can("export") && (bkDays === null || bkDays >= 7);
   $("#s-dash").innerHTML = `
   ${needBackup ? `<div class="card" style="margin-bottom:14px;border-color:#E7D8A8;background:#FBF7EA">
     <div class="card-b" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
