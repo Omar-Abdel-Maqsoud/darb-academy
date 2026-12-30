@@ -1750,7 +1750,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "5.10", at: "2026-12-30T23:52:00+02:00" };
+const BUILD = { version: "5.11", at: "2026-12-31T00:30:00+02:00" };
 /* the number the academy owner writes to, to activate a subscription */
 const WA_NUM = "201014237270";
 /* the academy's own address. Served from the web it is that address; opened as a file
@@ -2546,6 +2546,11 @@ const DB = {
     const { data, error } = await sb.rpc("operator_pause", { p_academy: academyId, p_until: untilISO });
     if (error) throw error;
     return Array.isArray(data) ? data : [];
+  },
+  async operatorSetStudentLimit(academyId, limit){
+    const { data, error } = await sb.rpc("operator_set_student_limit", { p_academy: academyId, p_limit: limit });
+    if (error) throw error;
+    return data;
   },
   async operatorStaff(academyId){
     const { data, error } = await sb.rpc("operator_staff", { p_academy: academyId });
@@ -6027,6 +6032,30 @@ function giftSelect(prefix, gift){
     <option value="custom" ${!preset?"selected":""}>${T2("عدد تاني…","Other…")}</option>
   </select>`;
 }
+/* the three tiers the customer buys, and the card the operator has to have run */
+function capTier(lim){
+  const n = (lim == null || Number(lim) <= 0) ? null : Number(lim);
+  if (n === null) return T2("باقة من غير حد للطلاب · 799 جنيه في الشهر، 7,990 في السنة", "Unlimited students · 799 EGP a month, 7,990 a year");
+  if (n <= 50)    return T2("باقة حتى 50 طالب · 299 جنيه في الشهر، 2,990 في السنة", "Up to 50 students · 299 EGP a month, 2,990 a year");
+  if (n <= 150)   return T2("باقة حتى 150 طالب · 499 جنيه في الشهر، 4,990 في السنة", "Up to 150 students · 499 EGP a month, 4,990 a year");
+  return T2("أكتر من 150 طالب · باقة مخصصة، اتفق على سعرها مع العميل", "More than 150 students · a custom plan, agree the price with the customer");
+}
+function capNowHtml(id){
+  const rec = (S.opAcademies || []).find(x => x.id === id) || {};
+  const lim = rec.student_limit == null ? null : Number(rec.student_limit);
+  const n = Number(rec.student_count || 0);
+  return T2("الحد الحالي: ", "Current limit: ") + "<b>" + (lim == null ? T2("بلا حد", "No limit") : String(lim)) + "</b>"
+       + " · " + T2("الطلاب الآن: ", "Students now: ") + "<b>" + String(n) + "</b>"
+       + "<br>" + esc(capTier(lim));
+}
+function capErrText(e){
+  const m = String((e && (e.message || e.details || e.hint)) || e || "");
+  if (/is_operator|PGRST202|does not exist|42883|schema cache/i.test(m))
+    return T2("إعداد حد الطلاب مش مكتمل على قاعدة البيانات. شغّل ملف ⁦darb-student-limit-fix.sql⁩ في Supabase، وبعدين جرّب تاني.",
+              "The student-limit setup is not complete on the database. Run darb-student-limit-fix.sql in Supabase, then try again.");
+  if (/operator only|42501/i.test(m)) return T2("الحساب ده مش مشغّل نظام.", "This account is not the system operator.");
+  return errText(e);
+}
 function planBlock(prefix, cur){
   const c = cur || {};
   return `
@@ -6444,10 +6473,21 @@ UI.planAcademy = function(id, name, startISO, paidISO, gift, readOnly){
       </div>
       <div id="planTabSub">
         ${planBlock("ed", cur)}
-        <div class="field" style="margin-top:12px">
-          <label>${T2("الحد الأقصى لل{students} — سيبها فاضية لو مفيش حد", "Maximum {students} — leave it empty for no limit")}</label>
-          <input class="inp num" id="planCap" type="number" min="0" value="${(S.opAcademies || []).find(x => x.id === id && x.student_limit) ? Number((S.opAcademies || []).find(x => x.id === id).student_limit) : ""}">
-          <div class="hint">${T2("الأكاديمية بتشوف العدد والحد، وبتمتنع عن الإضافة لما توصل له.", "The academy sees its count against this number and cannot add beyond it.")}</div>
+        <div class="plan-block" style="margin-top:12px">
+          <div class="plan-title">${T2("حد الطلاب","Student limit")}</div>
+          <div class="hint" id="capNow">${capNowHtml(id)}</div>
+          <div class="seg" style="margin:10px 0">
+            <button type="button" onclick="UI.capPick(50)">${T2("حتى 50","Up to 50")}</button>
+            <button type="button" onclick="UI.capPick(150)">${T2("حتى 150","Up to 150")}</button>
+            <button type="button" onclick="UI.capPick(null)">${T2("بلا حد","No limit")}</button>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>${T2("رقم تاني (فاضي = بلا حد)","Another number (empty = no limit)")}</label>
+              <input class="inp num" id="planCap" inputmode="numeric" type="number" min="0" value="${(S.opAcademies || []).find(x => x.id === id && x.student_limit) ? Number((S.opAcademies || []).find(x => x.id === id).student_limit) : ""}"></div>
+            <div class="field" style="justify-content:flex-end"><button class="btn btn-p" id="capSave" onclick="UI.capSave('${id}')">${T2("حفظ الحد","Save the limit")}</button></div>
+          </div>
+          <div class="hint">${T2("الأكاديمية بتشوف العدد والحد، وبتمتنع عن الإضافة لما توصل له. وفاضي يعني بلا حد.", "The academy sees its count against this limit and cannot add beyond it. Empty means no limit.")}</div>
+          <div class="auth-err" id="capErr"></div>
         </div>
         <div class="auth-err" id="planErr"></div>
       </div>
@@ -6463,6 +6503,37 @@ UI.planAcademy = function(id, name, startISO, paidISO, gift, readOnly){
     </div>`);
   UI.planCalc("ed");
   App.loadStaff(id);
+};
+
+UI.capPick = function(n){
+  const el = $("#planCap");
+  if (el) el.value = n == null ? "" : String(n);
+  const e = $("#capErr"); if (e) e.textContent = "";
+};
+UI.capSave = async function(id){
+  const el = $("#planCap"), err = $("#capErr"), btn = $("#capSave");
+  if (err) err.textContent = "";
+  const raw = String((el && el.value) || "").trim();
+  let lim = null;
+  if (raw !== ""){
+    lim = Number(raw);
+    if (!isFinite(lim) || lim < 0 || Math.round(lim) !== lim){
+      if (err) err.textContent = T2("الحد لازم يكون رقم صحيح، أو سيبها فاضية لبلا حد", "The limit must be a whole number, or leave it empty for no limit");
+      return;
+    }
+    if (lim === 0) lim = null;
+  }
+  if (btn) busy(btn, true);
+  try {
+    await DB.operatorSetStudentLimit(id, lim);
+    const rec = (S.opAcademies || []).find(x => x.id === id);
+    if (rec) rec.student_limit = lim;
+    const now = $("#capNow"); if (now) now.innerHTML = capNowHtml(id);
+    toast(lim == null ? T2("الحد اتشال، بقت من غير حد", "The limit is off, the academy has no cap")
+                      : T2("الحد بقى " + lim + " طالب", "The limit is now " + lim + " students"));
+  } catch (e){
+    if (err) err.textContent = capErrText(e);
+  } finally { if (btn) busy(btn, false); }
 };
 
 UI.planTab = function(which, btn){
@@ -6507,14 +6578,6 @@ UI.planSave = function(id){
   const v = UI.planValues("ed");
   const e = $("#planErr");
   if (v.start && v.paidUntil && v.paidUntil < v.start){ if (e) e.textContent = T2("النهاية قبل البداية", "The end is before the start"); return; }
-  const capEl = $("#planCap");
-  if (capEl){
-    const raw = String(capEl.value || "").trim();
-    const lim = raw === "" ? null : Number(raw);
-    if (lim !== null && (!isFinite(lim) || lim < 0 || Math.round(lim) !== lim)){ if (e) e.textContent = T2("الحد لازم يكون رقم صحيح أو فاضي", "The limit must be a whole number, or empty"); return; }
-    try { sb.rpc("operator_set_student_limit", { p_academy: id, p_limit: lim }).then(() => {}, () => {}); } catch (err) {}
-    const rec = (S.opAcademies || []).find(x => x.id === id); if (rec) rec.student_limit = lim;
-  }
   App.setPlan(id, v);
 };
 
