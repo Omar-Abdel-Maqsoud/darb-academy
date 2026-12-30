@@ -1750,7 +1750,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "5.9", at: "2026-12-30T23:28:00+02:00" };
+const BUILD = { version: "5.10", at: "2026-12-30T23:52:00+02:00" };
 /* the number the academy owner writes to, to activate a subscription */
 const WA_NUM = "201014237270";
 /* the academy's own address. Served from the web it is that address; opened as a file
@@ -3252,6 +3252,13 @@ const App = {
     if (!data){
       throw new Error(T2("هذا الحساب مش تابع لأي أكاديمية. لو أكاديميتك اتقفلت أو اتمسحت، مش هتقدر تدخل — تواصل مع مشغّل النظام.", "This account is not linked to any academy. If your academy was closed or deleted you cannot sign in — contact the system operator."));
     }
+    /* the shared demo login is retired: a browser still holding that session gets the
+       visitor demo, not a dead "account stopped" screen */
+    if (data.active === false && String(data.username || "").toLowerCase() === "demo"){
+      try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+      await App.startVisitor();
+      return;
+    }
     S.profile = data;
     /* the language belongs to the person: apply it before the first paint, so no screen
        is ever drawn in someone else's language and then corrected */
@@ -3347,8 +3354,10 @@ const App = {
   async startVisitor(){
     S.visitor = true;
     S.readOnly = true;
-    /* a throwaway client that never carries a saved session: the visitor is anon,
-       and whoever was signed in on this device keeps their own session untouched */
+    /* whoever this browser was signed in as is signed out locally first, so the demo
+       never inherits an old session — the old shared demo login above all */
+    try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+    /* then a throwaway client that never carries a saved session: the visitor is anon */
     sb = sbStaff;
     Auth.labels();
     try { Theme.init(); } catch (e) {}
@@ -3512,7 +3521,7 @@ const App = {
         const t = $("#roText");
         if (t) t.innerHTML = S.visitor
           ? T2("نسخة تجريبية — بتفرّج على النظام ببيانات جاهزة، للعرض فقط: مفيش إضافة ولا تعديل، ومحدش يقدر يغيّر حاجة. عايز نسخة لأكاديميتك انت؟ <a href=\"" + waOrderUrl() + "\" target=\"_blank\" rel=\"noopener\" style=\"color:#0A5344;font-weight:600;text-decoration:underline\">اطلبها على واتساب</a>.",
-               "Demo — the system with ready data, for looking only: nothing can be added or edited, and nobody can change anything. Want one for your own academy? <a href=\"" + waOrderUrl() + "\" target=\"_blank\" rel=\"noopener\">Order it on WhatsApp</a>.")
+               "Demo — the system with ready data, for looking only: nothing can be added or edited, and nobody can change anything. Want one for your own academy? <a href=\"" + waOrderUrl() + "\" target=\"_blank\" rel=\"noopener\" style=\"color:#0A5344;font-weight:600;text-decoration:underline\">Order it on WhatsApp</a>.")
           : S.notStarted
           ? T2("الاشتراك هيبدأ في " + fmtDate(S.subStart) + " — الحساب للعرض فقط لحد ما يبدأ، مفيش إضافة أو تعديل.",
                "The subscription starts on " + fmtDate(S.subStart) + " — this account is read-only until then.")
