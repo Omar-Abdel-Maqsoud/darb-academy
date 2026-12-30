@@ -942,7 +942,7 @@ html[data-mode="dark"] .ro-banner{background:#3A2E14;color:#E9CB8C;border-bottom
 }
 
 /* ---------- parent page (no login) ---------- */
-.pp-wrap{min-height:100vh;background:var(--bg);display:flex;justify-content:center;padding:16px}
+.pp-wrap{min-height:100vh;background:var(--bg);display:flex;justify-content:center;align-items:flex-start;padding:16px}
 .pp-card{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
 .pp-acad{font-size:12px;color:var(--muted);font-weight:700}
 .pp-t{font-size:20px;font-weight:800;margin-top:4px}
@@ -1074,7 +1074,7 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
         <div class="auth-name" id="authName">درب</div>
         <div class="auth-tag" id="authTag">نظام إدارة الأكاديميات</div>
       </div>
-      <button class="theme-btn auth-theme" type="button" onclick="Theme.toggle()" aria-label="theme">
+      <button class="theme-btn auth-theme" type="button" onclick="Theme.toggle()" aria-label="الوضع الليلي / الفاتح" title="الوضع الليلي / الفاتح">
         <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
         <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
       </button>
@@ -1090,9 +1090,9 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
     <form id="loginForm" onsubmit="Auth.submitLogin(event)" autocomplete="off">
       <div class="field" id="academyField"><label id="lblType">بتدخل على إيه؟</label>
         <div class="type-pick" id="loginType">
-          <button type="button" data-t="edu" onclick="Auth.pickType('edu')">سنتر تعليمي</button>
-          <button type="button" data-t="academy" onclick="Auth.pickType('academy')">أكاديمية</button>
-          <button type="button" data-t="sport" onclick="Auth.pickType('sport')">أكاديمية رياضية</button>
+          <button type="button" data-t="edu" id="tbtnEdu" onclick="Auth.pickType('edu')">سنتر تعليمي</button>
+          <button type="button" data-t="academy" id="tbtnAcademy" onclick="Auth.pickType('academy')">أكاديمية</button>
+          <button type="button" data-t="sport" id="tbtnSport" onclick="Auth.pickType('sport')">أكاديمية رياضية</button>
         </div>
         <label id="lblAcademy" style="margin-top:10px">الأكاديمية / السنتر</label>
         <select class="inp" id="loginAcademy" onchange="Auth.updateLoginLogo()"></select>
@@ -1121,7 +1121,7 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
         <div class="auth-name" id="setupBrand">درب</div>
         <div class="auth-tag" id="setupTag">إعداد النظام</div>
       </div>
-      <button class="theme-btn auth-theme" type="button" onclick="Theme.toggle()" aria-label="theme">
+      <button class="theme-btn auth-theme" type="button" onclick="Theme.toggle()" aria-label="الوضع الليلي / الفاتح" title="الوضع الليلي / الفاتح">
         <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
         <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
       </button>
@@ -1152,11 +1152,11 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
       <div class="field"><label id="lblSetupType">نوع الأكاديمية</label>
         <div class="type-grid" data-novoc>
           <button type="button" class="type-card on" data-type="academy" onclick="Auth.pickSetupType('academy')">
-            <div class="type-t">أكاديمية تعليمية</div><div class="type-s">مجموعة · مدرّس · مادة · حصة دراسية</div></button>
+            <div class="type-t" id="tcAcT">أكاديمية تعليمية</div><div class="type-s" id="tcAcS">مجموعة · مدرّس · مادة · حصة دراسية</div></button>
           <button type="button" class="type-card" data-type="edu" onclick="Auth.pickSetupType('edu')">
-            <div class="type-t">سنتر تعليمي</div><div class="type-s">نفس النظام، بمفردات السنتر</div></button>
+            <div class="type-t" id="tcEdT">سنتر تعليمي</div><div class="type-s" id="tcEdS">نفس النظام، بمفردات السنتر</div></button>
           <button type="button" class="type-card" data-type="sport" onclick="Auth.pickSetupType('sport')">
-            <div class="type-t">أكاديمية رياضية</div><div class="type-s">فريق · مدرب · رياضة · حصة تدريب</div></button>
+            <div class="type-t" id="tcSpT">أكاديمية رياضية</div><div class="type-s" id="tcSpS">فريق · مدرب · رياضة · حصة تدريب</div></button>
         </div>
       </div>
       </div>
@@ -1170,7 +1170,7 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
       <button class="btn btn-p auth-btn" type="submit" id="setupBtn">إنشاء الأكاديمية</button>
     </form>
     <div class="auth-hint">
-      <button type="button" class="linkish" onclick="Auth.showLogin()">لديك حساب؟ تسجيل الدخول</button>
+      <button type="button" class="linkish" id="toLogin" onclick="Auth.showLogin()">لديك حساب؟ تسجيل الدخول</button>
     </div>
     <div class="auth-foot"><span id="setupFoot"></span></div>
   </div>
@@ -1200,7 +1200,7 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
           <div class="su-n" id="suName" data-novoc>—</div>
           <div class="su-r" id="suRole">—</div>
         </div>
-        <button class="su-out" id="suOut" onclick="Auth.logout()" aria-label="sign out" title="sign out">
+        <button class="su-out" id="suOut" onclick="Auth.logout()" aria-label="تسجيل الخروج" title="تسجيل الخروج">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12H4"/><path d="m8 8-4 4 4 4"/><path d="M11 4.5h6a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-6"/></svg>
         </button>
       </div>
@@ -1211,7 +1211,7 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
 
   <div class="main">
     <header class="topbar">
-      <button class="hamb" onclick="UI.openNav()" aria-label="menu">
+      <button class="hamb" onclick="UI.openNav()" aria-label="القائمة">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="page-titles">
@@ -1219,7 +1219,7 @@ html[dir="rtl"] .type-pick button{font-size:12.8px}
         <div class="page-sub" id="pageSub"></div>
       </div>
       <div class="top-right">
-        <button class="theme-btn icon-sm" type="button" onclick="Theme.toggle()" aria-label="theme" title="الوضع الليلي / الفاتح">
+        <button class="theme-btn icon-sm" type="button" onclick="Theme.toggle()" aria-label="الوضع الليلي / الفاتح" title="الوضع الليلي / الفاتح">
         <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
         <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
       </button>
@@ -1297,7 +1297,7 @@ const DICT = {
       active: "منتظم", owing: "عليه متأخرات", risk: "متعثر", month: "ديسمبر 2026",
       sar: "ريال", none: "لا يوجد", required: "مطلوب", notes: "ملاحظات", copy: "نسخ",
       copied: "تم النسخ", print: "طباعة", export: "تصدير", add: "إضافة", filter: "تصفية",
-      showing: "يتم عرض", results: "نتيجة", clear: "مسح"
+      showing: "عرض", results: "نتيجة", clear: "مسح"
     },
     dash: {
       hello: "أهلاً بك، أ. عمر",
@@ -1338,7 +1338,7 @@ const DICT = {
     groups: {
       title: "ال{{groups}}",
       sub: "7 {{groups}} نشطة · 4 معلمين",
-      cGroup: "ال{{group}}", cSubject: "المادة", cTeacher: "المعلم", cDays: "المواعيد",
+      cGroup: "ال{{group}}", cSubject: "المادة", cTeacher: "ال{{teacher}}", cDays: "المواعيد",
       cRoom: "القاعة", cCount: "عدد ال{{students}}", cFee: "الاشتراك الشهري", cAtt: "متوسط الحضور",
       seats: "مقعد",
       addGroup: "{{group}} جديدة"
@@ -1687,7 +1687,7 @@ const OP_DOMAIN = "@operator.darb.local";  // operator accounts: <username>@oper
                                            // a different domain means an academy can never collide
 /* the build stamp is written by build.sh at the moment the file is assembled,
    so the number on the screen can never lag behind the code that is running */
-const BUILD = { version: "4.1", at: "2026-12-30T00:35:52+02:00" };
+const BUILD = { version: "4.7", at: "2026-12-30T05:33:38+02:00" };
 const VERSION = BUILD.version;
 
 let sb = null;        // main client, persists the session
@@ -1777,11 +1777,62 @@ function TV(s){
 
 const T2 = (ar, en) => TV(I18n.lang === "ar" ? ar : en);
 function L(obj, base){ return I18n.lang === "ar" ? (obj[base + "Ar"] || "") : (obj[base + "En"] || obj[base + "Ar"] || ""); }
+/* An Arabic keyboard types ٠١٢٣٤٥٦٧٨٩. Every number and phone the app stores is kept in
+   Latin digits, so totals, searches and wa.me links behave the same however it was typed. */
+function latinDigits(v){
+  return String(v == null ? "" : v)
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+}
+/* a number from a text field: null when it is not a plain non-negative number */
+function amountFrom(v){
+  const s = latinDigits(v).trim();
+  if (!s) return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const n = Number(s);
+  return isFinite(n) ? n : null;
+}
+
 function money(n){
   const x = Number(n == null || n === "" ? 0 : n);
   if (!isFinite(x)) return "—";
-  const v = x.toLocaleString("en-US");
-  return I18n.lang === "ar" ? v + " ج.م" : "EGP " + v;
+  /* one digit system per language: Arabic-Indic in the Arabic UI, Western in English */
+  const v = arNum(x.toLocaleString("en-US"));
+  return I18n.lang === "ar" ? v + " ج.م" : "EGP " + x.toLocaleString("en-US");
+}
+
+/* English needs a singular for one; the Arabic side is handled by the vocabulary keys */
+function plural(n, one, many){ return Number(n) === 1 ? one : many; }
+/* the dual form, which the vocabulary does not carry: ٢ طالبين, not ٢ طالب */
+const AR_DUAL = { "طالب":"طالبين", "لاعب":"لاعبين", "مجموعة":"مجموعتين", "فريق":"فريقين",
+  "حصة":"حصتين", "تدريب":"تدريبين", "حساب":"حسابين", "يوم":"يومين", "شهر":"شهرين",
+  "متأخر":"متأخرين", "سجل":"سجلين", "درس":"درسين", "موظف":"موظفين", "صف":"صفين" };
+/* the noun alone for a count, in the form the language uses: طالب / طالبين / طلاب / 3 students */
+function nounFor(n, key){
+  const x = Math.abs(Number(n) || 0), sing = key.replace(/s$/, "");
+  if (I18n.lang === "ar"){
+    const one = VOC.get(sing), many = VOC.get(key);
+    if (x === 1) return one;
+    if (x === 2) return AR_DUAL[one] || many;
+    if (x >= 3 && x <= 10) return many;
+    return one;
+  }
+  return plural(x, VOC.get(sing), VOC.get(key));
+}
+/* the count and its noun together: ٣ طلاب / 3 students */
+function countOf(n, key){ return arNum(n) + " " + nounFor(n, key); }
+/* the definite form of a role for a sentence: مدير فني -> المدير الفني */
+function arDef(w){
+  const parts = String(w || "").split(" ").filter(Boolean);
+  return parts.map((p, i) => i ? "ال" + p : "ال" + p).join(" ");
+}
+/* Arabic counts: 1 singular, 2 dual, 3-10 plural, 11+ singular accusative */
+function arCount(n, one, two, few, many){
+  const x = Math.abs(Number(n) || 0);
+  if (x === 1) return one;
+  if (x === 2) return two;
+  if (x >= 3 && x <= 10) return few;
+  return many;
 }
 function fmtDate(d){
   if (!d) return "—";
@@ -1789,8 +1840,31 @@ function fmtDate(d){
   if (isNaN(dt)) return "—";
   const D = I18n.d;
   return I18n.lang === "ar"
-    ? dt.getDate() + " " + D.months[dt.getMonth()] + " " + dt.getFullYear()
+    ? arNum(dt.getDate()) + " " + D.months[dt.getMonth()] + " " + arNum(dt.getFullYear())
     : dt.getDate() + " " + D.months[dt.getMonth()].slice(0,3) + " " + dt.getFullYear();
+}
+/* a date and the time of day, for a log or a trash row: "٢٠ ديسمبر ٢٠٢٦ · ٢:٢٢ م" */
+/* icon-only controls need a name a screen reader can read, in the reader's language */
+function paintAria(){
+  const set = (sel, ar, en) => { $$(sel).forEach(el => { const t = T2(ar, en); el.setAttribute("aria-label", t); if (el.getAttribute("title") !== null) el.setAttribute("title", t); }); };
+  set(".theme-btn", "الوضع الليلي / الفاتح", "Dark / light mode");
+  set("#suOut", "تسجيل الخروج", "Sign out");
+  set(".hamb", "القائمة", "Menu");
+  const tl = $("#toLogin"); if (tl) tl.textContent = T2("لديك حساب؟ تسجيل الدخول", "Already have an account? Sign in");
+}
+function fmtStamp(v){
+  if (!v) return "—";
+  const dt = new Date(v);
+  if (isNaN(dt)) return "—";
+  /* one clock: the day and the time come from the same Date, so a row saved late at night
+     cannot show yesterday's date beside a 1 AM time */
+  const p2 = n => String(n).padStart(2, "0");
+  const day = fmtDate(dt.getFullYear() + "-" + p2(dt.getMonth() + 1) + "-" + p2(dt.getDate()));
+  const h24 = dt.getHours(), m = p2(dt.getMinutes());
+  const h = h24 % 12 === 0 ? 12 : h24 % 12;
+  return I18n.lang === "ar"
+    ? day + " · " + arNum(h) + ":" + arNum(m) + " " + (h24 < 12 ? "ص" : "م")
+    : day + ", " + h + ":" + m + " " + (h24 < 12 ? "AM" : "PM");
 }
 /* "٢٩ ديسمبر ٣:٥٥ م" — the build time as the user reads it */
 function buildTimeLabel(){
@@ -1799,10 +1873,12 @@ function buildTimeLabel(){
   const D = I18n.d;
   const h24 = d.getHours(), m = String(d.getMinutes()).padStart(2,"0");
   const h = h24 % 12 === 0 ? 12 : h24 % 12;
-  const ampm = h24 < 12 ? T2("ص","am") : T2("م","pm");
-  const day = arNum(d.getDate()) + " " + D.months[d.getMonth()];
-  return I18n.lang === "ar" ? day + " " + arNum(h) + ":" + arNum(m) + " " + ampm
-                            : day + " " + h + ":" + m + " " + ampm;
+  const ampm = h24 < 12 ? T2("ص","AM") : T2("م","PM");
+  const day = I18n.lang === "ar"
+    ? arNum(d.getDate()) + " " + D.months[d.getMonth()] + " " + arNum(d.getFullYear())
+    : d.getDate() + " " + D.months[d.getMonth()].slice(0,3) + " " + d.getFullYear();
+  return day + (I18n.lang === "ar" ? " · " + arNum(h) + ":" + arNum(m) + " " + ampm
+                                   : ", " + h + ":" + m + " " + ampm);
 }
 function todayISO(){ const d = new Date(); const p = n => String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
 
@@ -2523,7 +2599,7 @@ function logoMarkup(id, initials){
 function typeLabel(t){
   if (t === "sport") return T2("أكاديمية رياضية", "Sports academy");
   if (t === "academy") return T2("أكاديمية تعليمية", "Teaching academy");
-  return T2("سنتر تعليمي", "Educational centre");
+  return T2("سنتر تعليمي", "Teaching centre");
 }
 
 /* ---------- helpers ---------- */
@@ -2536,9 +2612,9 @@ function errText(e){
   if (/rate limit|too many/i.test(m)) return T2("محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى", "Too many attempts — wait a moment and try again");
   if (/failed to fetch|networkerror|load failed/i.test(m)) return T2("تعذر الاتصال بالخادم — تحقق من الإنترنت", "Cannot reach the server — check the internet");
   if (/row-level security|permission denied/i.test(m)) return T2("ليس لديك صلاحية لهذا الإجراء", "You do not have permission for this action");
-  if (/terms/i.test(m) && /column|schema cache/i.test(m)) return T2("مسميات الأكاديمية غير مُفعّلة بعد — شغّل ملف darb-step-terms.sql في Supabase","The wording column is not installed yet — run darb-step-terms.sql in Supabase");
+  if (/terms/i.test(m) && /column|schema cache/i.test(m)) return T2("مسميات الأكاديمية غير مُفعّلة بعد — شغّل ملف «darb-step-terms.sql» في Supabase","The wording column is not installed yet — run darb-step-terms.sql in Supabase");
   if (/^no-academy$/.test(m) || /no-academy/.test(m)) return T2("الحساب ده مش تابع لأكاديمية، والعملية دي بتحتاج أكاديمية. اختار أكاديمية من لوحة المشغّل الأول.", "This account has no academy, and this action needs one. Pick an academy from the operator dashboard first.");
-  if (/confirmation does not match/i.test(m)) return T2("الاسم المختصر غير مطابق — اكتبه بالظبط زي ما هو", "That does not match the short name — type it exactly");
+  if (/confirmation does not match/i.test(m)) return T2("الرابط المختصر غير مطابق — اكتبه بالظبط زي ما هو", "That does not match the short link — type it exactly");
   if (/you cannot delete your own academy/i.test(m)) return T2("مش ممكن تمسح أكاديميتك انت", "You cannot delete your own academy");
   if (/academy not found/i.test(m)) return T2("الأكاديمية غير موجودة", "That academy does not exist");
   if (/password too short/i.test(m)) return T2("كلمة المرور ٦ أحرف على الأقل", "Password must be at least 6 characters");
@@ -2547,7 +2623,7 @@ function errText(e){
   if (/admin only|academy admin only/i.test(m)) return T2("هذا الإجراء لمدير الأكاديمية فقط", "Only the academy admin can do this");
   if (/Invalid login credentials|invalid_grant/i.test(m)) return T2("كلمة المرور الحالية غير صحيحة", "Your current password is not correct");
   if (/support access is off/i.test(m)) return T2("الصلاحية مقفولة — الأكاديمية لم تسمح بالوصول أو انتهت المدة", "Access is off — the academy has not allowed it, or it expired");
-  if (/support_grant|support_set|support_audit|operator_support|is_operator|operator_academies|operator_create_academy|operator_pause|operator only/i.test(m)) return T2("طبقة المشغّل غير مُفعّلة بعد — شغّل ملف darb-supabase-operator.sql في Supabase", "Operator layer not installed yet — run darb-supabase-operator.sql in Supabase");
+  if (/support_grant|support_set|support_audit|operator_support|is_operator|operator_academies|operator_create_academy|operator_pause|operator only/i.test(m)) return T2("طبقة المشغّل غير مُفعّلة بعد — شغّل ملف «darb-supabase-operator.sql» في Supabase", "Operator layer not installed yet — run darb-supabase-operator.sql in Supabase");
   if (/duplicate key/i.test(m)) return T2("هذا السجل موجود بالفعل", "That record already exists");
   if (/operator only/i.test(m)) return T2("هذه العملية للمشغّل فقط", "This action is for the operator only");
   if (/slug already taken/i.test(m)) return T2("الرابط المختصر مستعمل بالفعل", "That short link is already taken");
@@ -2611,13 +2687,22 @@ const Auth = {
     $$("#loginType button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
     const lt = $("#lblType"); if (lt) lt.textContent = T2("بتدخل على إيه؟", "What are you signing in to?");
     const la = $("#lblAcademy"); if (la) la.textContent = this.typeLabel(t);
-    const ts = $("#toSetup"); if (ts) ts.textContent = T2("أول مرة؟ اعمل " + this.typeLabel(t), "First time? Create a " + this.typeLabel(t));
   },
   labels(){
     const ar = I18n.lang === "ar";
     const set = (id, txt) => { const el = $("#" + id); if (el) el.textContent = txt; };
     set("authName", T2("درب", "Darb"));
     set("authTag", T2("نظام إدارة الأكاديميات", "Academy management"));
+    set("lblType", T2("بتدخل على إيه؟", "What are you signing in to?"));
+    set("tbtnEdu", T2("سنتر تعليمي", "Teaching centre"));
+    set("tbtnAcademy", T2("أكاديمية", "Academy"));
+    set("tbtnSport", T2("أكاديمية رياضية", "Sports academy"));
+    set("tcAcT", T2("أكاديمية تعليمية", "Teaching academy"));
+    set("tcAcS", T2("مجموعة، مدرّس، مادة، حصة دراسية", "group, teacher, subject, lesson"));
+    set("tcEdT", T2("سنتر تعليمي", "Teaching centre"));
+    set("tcEdS", T2("نفس النظام، بمفردات السنتر", "Same system, centre wording"));
+    set("tcSpT", T2("أكاديمية رياضية", "Sports academy"));
+    set("tcSpS", T2("فريق، مدرب، رياضة، حصة تدريب", "team, coach, sport, training session"));
     set("loginTitle", T2("تسجيل الدخول", "Sign in"));
     set("loginSub", this.lockedSlug
       ? T2("ادخل باسم المستخدم وكلمة المرور الخاصة بالأكاديمية", "Sign in with your academy username and password")
@@ -2636,6 +2721,10 @@ const Auth = {
     set("loginBtn", T2("دخول", "Sign in"));
     set("authFoot", T2("الإصدار ", "Version ") + VERSION + " · " + buildTimeLabel());
     set("toSetup", T2("أول مرة؟ إعداد الأكاديمية", "First time? Set up your academy"));
+    /* the signed-out screens need the same names and the same wording: labels() is the only
+       paint that runs before anyone is signed in */
+    paintAria();
+    /* an icon-only control needs a name a screen reader can read, in the reader's language */
     set("toOperator", T2("دخول المشغّل", "Operator sign-in"));
     const opBtn = $("#toOperator"), opSep = $("#hintSep");
     if (opBtn && this.loginMode !== "operator") opBtn.style.display = S.setupOpen === false ? "" : "none";
@@ -2668,7 +2757,7 @@ const Auth = {
     if (su) su.placeholder = T2("مثال: omar", "e.g. omar");
     if (sp) sp.placeholder = T2("٦ أحرف على الأقل", "at least 6 characters");
     const ac = $("#setAcAr"), ae = $("#setAcEn"), ow = $("#setOwner");
-    if (ac) ac.placeholder = T2("أكاديمية النخبة", "Elite Academy");
+    if (ac) ac.placeholder = "أكاديمية النخبة";
     if (ae) ae.placeholder = "Elite Academy";
     if (ow) ow.placeholder = T2("م. عمر عبد المقصود", "Omar Abdel Maqsoud");
     $$("#authSwitch button, #setupSwitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === I18n.lang));
@@ -3099,13 +3188,24 @@ const App = {
   },
 
   setLang(l){
+    if (l !== "ar" && l !== "en") return;
+    /* the choice has to survive a reload: an owner who reads English gets English next time */
+    try { localStorage.setItem("darb.lang", l); } catch (e) {}
     if (I18n.lang === l) return;
     I18n.lang = l;
-    if (S.profile){ App.renderAll(); App.paintHeader(); } else Auth.labels();
+    if (S.profile){
+      App.renderAll(); App.paintHeader();
+      /* the trash keeps its row titles as strings built when it loaded, so reload it in the new language */
+      /* the trash keeps row titles as strings built when it loaded: rebuild and repaint it */
+      if (typeof App.trashLoad === "function" && (S.trash || []).length){
+        try { App.trashLoad().then(() => { try { R.trash(); } catch (e) {} }); } catch (e) {}
+      }
+    } else Auth.labels();
   },
 
   renderAll(){
     const D = I18n.d;
+    paintAria();
     document.documentElement.dir = D.dir;
     document.documentElement.lang = I18n.lang;
     const opNoAc = !!(S.profile && S.profile.is_operator && !S.profile.academy_id);
@@ -3113,7 +3213,7 @@ const App = {
     $("#orgName").textContent = opNoAc ? T2("مشغّل النظام", "System operator") : App.academyName();
     $("#orgMeta").textContent = opNoAc
       ? T2("كل الأكاديميات", "Every academy")
-      : T2("الخطة الشهرية", "Monthly plan") + " · " + S.students.length + " " + T2("{student}", "{students}");
+      : T2("باقة النظام", "Plan") + " · " + countOf(S.students.length, "students");
     const orgAv = $("#orgAv");
     if (orgAv){
       const acId = (!opNoAc && S.profile) ? S.profile.academy_id : null;
@@ -3209,7 +3309,7 @@ const App = {
 function navItem(n){
   const D = I18n.d;
   const label = D.nav[n.id] || n.id;
-  const soon = n.soon ? `<span class="soon">${T2("قريباً", "soon")}</span>` : "";
+  const soon = n.soon ? `<span class="soon">${T2("قريباً", "Soon")}</span>` : "";
   const dot = (n.id === "settings" && S.notice && S.notice.unseen > 0)
     ? `<span class="dot" title="${T2("فيه أحداث جديدة في سجل الدعم", "New support events")}"></span>` : "";
   return `<button class="nav-item ${S.route===n.id?"on":""}" data-id="${n.id}" onclick="App.go('${n.id}')">
@@ -3232,6 +3332,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   Theme.init();
+  try { const sl = localStorage.getItem("darb.lang"); if (sl === "en" || sl === "ar") I18n.lang = sl; } catch (e) {}
   Auth.labels();
   try { Auth.paintType(); } catch (e) {}
   /* a parent link opens a read-only page instead of the app */
@@ -3322,8 +3423,8 @@ R.dash = function(){
 
   const groupRows = S.groups.slice(0, 6).map(g => `<tr>
       <td class="strong">${esc(groupName(g))}</td>
-      <td class="num">${studentsIn(g.id).length}</td>
-      <td class="num hide-sm">${g.capacity || "—"}</td>
+      <td class="num">${arNum(studentsIn(g.id).length)}</td>
+      <td class="num hide-sm">${g.capacity ? arNum(g.capacity) : "—"}</td>
     </tr>`).join("");
 
   const lastBk = (typeof lastBackupAt === "function") ? lastBackupAt() : null;
@@ -3348,9 +3449,9 @@ R.dash = function(){
   </div>
 
   <div class="kpis">
-    ${kpi(IC.students, T2("ال{students}", "{Students}"), activeStudents().length, T2("{student}", "{students}"), `${S.groups.length} ${T2("{group}", "{groups}")}`)}
-    ${kpi(IC.groups, T2("ال{groups}", "{Groups}"), S.groups.length, T2("{group}", "{groups}"), `${noGroup} ${T2("{student} بدون {group}", "{students} without a {group}")}`)}
-    ${can("users.manage") ? kpi(IC.users, T2("فريق العمل", "Staff"), S.staff.length, T2("حساب", "accounts"), T2("مدير · محاسب · {teacher}", "admin · accountant · {teacher}")) : ""}
+    ${kpi(IC.students, T2("ال{students}", "{Students}"), arNum(activeStudents().length), nounFor(activeStudents().length, "students"), countOf(S.groups.length, "groups"))}
+    ${kpi(IC.groups, T2("ال{groups}", "{Groups}"), arNum(S.groups.length), nounFor(S.groups.length, "groups"), `${countOf(noGroup, "students")} ${T2("بدون {group}", "without a {group}")}`)}
+    ${can("users.manage") ? kpi(IC.users, T2("فريق العمل", "Staff"), arNum(S.staff.length), (I18n.lang === "ar" ? arCount(S.staff.length, "حساب", "حسابين", "حسابات", "حساب") : plural(S.staff.length, "account", "accounts")), T2("{role_admin} · {role_accountant} · {teacher}", "{role_admin} · {role_accountant} · {teacher}")) : ""}
   </div>
 
   <div class="dash" style="margin-bottom:14px">
@@ -3401,11 +3502,11 @@ R.students = function(){
       <td class="num">${money(s.fee)}</td>
       <td class="num">${can("students.add") ? `<div class="row-actions">
         ${isArchived(s)
-          ? `<button class="icon-sm" onclick="App.unarchiveStudent('${s.id}')" title="${T2("استرجاع", "Restore")}">${IC.undo}</button>
-             <button class="icon-sm danger" onclick="UI.hardDelete('${s.id}')" title="${T2("نقل للسلة", "Move to trash")}">${IC.trash}</button>`
-          : `<button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل", "Edit")}">${IC.edit}</button>
-             <button class="icon-sm" onclick="UI.feeHistory('${s.id}')" title="${T2("السجل وكشف الحساب", "History and statement")}">${IC.fees}</button>
-             <button class="icon-sm" onclick="UI.archiveStudent('${s.id}')" title="${T2("أرشفة", "Archive")}">${IC.box}</button>`}
+          ? `<button class="icon-sm" onclick="App.unarchiveStudent('${s.id}')" title="${T2("استرجاع", "Restore")}"><span class="sr">${T2("استرجاع", "Restore")}</span>${IC.undo}</button>
+             <button class="icon-sm danger" onclick="UI.hardDelete('${s.id}')" title="${T2("نقل للسلة", "Move to trash")}"><span class="sr">${T2("نقل للسلة", "Move to trash")}</span>${IC.trash}</button>`
+          : `<button class="icon-sm" onclick="UI.studentModal('${s.id}')" title="${T2("تعديل", "Edit")}"><span class="sr">${T2("تعديل", "Edit")}</span>${IC.edit}</button>
+             <button class="icon-sm" onclick="UI.feeHistory('${s.id}')" title="${T2("السجل وكشف الحساب", "History and statement")}"><span class="sr">${T2("السجل وكشف الحساب", "History and statement")}</span>${IC.fees}</button>
+             <button class="icon-sm" onclick="UI.archiveStudent('${s.id}')" title="${T2("أرشفة", "Archive")}"><span class="sr">${T2("أرشفة", "Archive")}</span>${IC.box}</button>`}
       </div>` : ""}</td>
     </tr>`;
   }).join("");
@@ -3413,7 +3514,7 @@ R.students = function(){
   $("#s-students").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.students.title}</div>
-      <div class="sec-sub">${activeStudents().length} ${T2("{student}", "{students}")} · ${S.groups.length} ${T2("{group}", "{groups}")}</div></div>
+      <div class="sec-sub">${countOf(activeStudents().length, "students")} · ${countOf(S.groups.length, "groups")}</div></div>
     <div class="sec-actions">
       ${reportBar("students")}
       ${can("students.add") ? `<button class="btn btn-g" onclick="UI.mergeStudents()">${T2("دمج مكرر", "Merge duplicates")}</button>` : ""}
@@ -3440,7 +3541,7 @@ R.students = function(){
     </div>
     <div class="tbl-wrap"><table>
       <thead><tr><th>${D.students.cName}</th><th class="hide-sm">${D.students.cGroup}</th>
-        <th class="hide-sm">${D.students.cParent}</th><th class="num">${T2("الاشتراك", "Fee")}</th><th></th></tr></thead>
+        <th class="hide-sm">${D.students.cParent}</th><th class="num">${T2("الاشتراك", "Fee")}</th><th class="sr">${T2("إجراءات", "Actions")}</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="5"><div class="empty"><b>${D.students.empty}</b>${D.students.emptySub}</div></td></tr>`}</tbody>
     </table></div>
     <div class="card-b" style="border-top:1px solid var(--line-2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -3453,7 +3554,7 @@ R.students = function(){
 App.delGroup = async function(id){
   if (roBlock()) return;
   const g = groupById(id);
-  if (!confirm(T2("حذف " + groupName(g) + "؟ لو عليه حصص مسجّلة، الداتابيز هترفض الحذف.", "Delete " + groupName(g) + "? If it has saved sessions, the database will refuse."))) return;
+  if (!confirm(T2("حذف " + groupName(g) + "؟ لو عليه حصص مسجّلة، قاعدة البيانات هترفض الحذف.", "Delete " + groupName(g) + "? If it has saved sessions, the database will refuse."))) return;
   try {
     await DB.deleteGroup(id);
     toast(T2("اتنقل للسلة — ترجّعه من شاشة السلة", "Moved to the trash — restore it from Trash"));
@@ -3507,26 +3608,26 @@ R.groups = function(){
       <td><div class="strong">${esc(groupName(g))}</div><div class="t-sub">${esc(g.code || "")}</div></td>
       <td class="hide-sm">${esc(subject || "—")}</td>
       <td class="hide-sm">${esc(coach || "—")}</td>
-      <td class="num">${studentsIn(g.id).length} / ${g.capacity || "—"}</td>
+      <td class="num">${arNum(studentsIn(g.id).length)} / ${g.capacity ? arNum(g.capacity) : "—"}</td>
       <td class="num hide-sm">${money(g.fee)}</td>
       <td class="num">${can("groups.add") ? `<div class="row-actions">
-        <button class="icon-sm" onclick="UI.groupModal('${g.id}')" title="${T2("تعديل", "Edit")}">${IC.edit}</button>
-        <button class="icon-sm danger" onclick="App.delGroup('${g.id}')" title="${T2("حذف", "Delete")}">${IC.trash}</button></div>` : ""}</td>
+        <button class="icon-sm" onclick="UI.groupModal('${g.id}')" title="${T2("تعديل", "Edit")}"><span class="sr">${T2("تعديل", "Edit")}</span>${IC.edit}</button>
+        <button class="icon-sm danger" onclick="App.delGroup('${g.id}')" title="${T2("حذف", "Delete")}"><span class="sr">${T2("حذف", "Delete")}</span>${IC.trash}</button></div>` : ""}</td>
     </tr>`;
   }).join("");
 
   $("#s-groups").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${D.groups.title}</div>
-      <div class="sec-sub">${arNum(S.groups.length)} ${T2("{group}", "{groups}")} · ${arNum(activeStudents().length)} ${T2("{student}", "{students}")}</div></div>
+      <div class="sec-sub">${countOf(S.groups.length, "groups")} · ${countOf(activeStudents().length, "students")}</div></div>
     <div class="sec-actions">${reportBar("groups")}
       ${can("groups.add") ? `<button class="btn btn-p" onclick="UI.groupModal()">${IC.plus}${T2("{group} جديدة", "New {group}")}</button>` : ""}</div>
   </div>
   ${S.groups.length ? `<div class="card">
     <div class="tbl-wrap"><table>
       <thead><tr><th>${T2("ال{group}", "{Group}")}</th><th class="hide-sm">${T2("المادة", "Subject")}</th>
-        <th class="hide-sm">${T2("المعلم", "{Teacher}")}</th><th class="num">${T2("ال{students}", "{Students}")}</th>
-        <th class="num hide-sm">${T2("الاشتراك", "Fee")}</th><th></th></tr></thead>
+        <th class="hide-sm">${T2("ال{teacher}", "{Teacher}")}</th><th class="num">${T2("ال{students}", "{Students}")}</th>
+        <th class="num hide-sm">${T2("الاشتراك", "Fee")}</th><th class="sr">${T2("إجراءات", "Actions")}</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
   </div>` : emptyState(T2("لا توجد {groups} بعد", "No {groups} yet"),
       T2("اعمل أول {group} — اسمها واشتراكها، وبعدها ضيف فيها ال{students}.", "Create your first {group} — its name and fee — then add {students} to it."),
@@ -3544,13 +3645,13 @@ R.users = function(){
     return `<tr>
       <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((u.name_ar||u.username||"?").slice(0,2))}</div>
         <div><div class="who-n">${esc(I18n.lang==="ar" ? (u.name_ar||u.username) : (u.name_en||u.name_ar||u.username))}
-          ${me ? `<span class="pill p-green" style="font-size:10px"><i></i>${T2("أنت", "you")}</span>` : ""}</div>
+          ${me ? `<span class="pill p-green" style="font-size:10px"><i></i>${T2("أنت", "You")}</span>` : ""}</div>
         <div class="who-m" dir="ltr">${esc(u.username)}</div></div></div></td>
       <td><span class="pill ${u.active === false ? "p-red" : u.role==="admin"?"p-green":u.role==="accountant"?"p-gold":"p-grey"}"><i></i>${u.active === false ? T2("موقوف", "Stopped") : roleName(u.role)}</span></td>
       <td class="hide-sm">${fmtDate((u.created_at||"").slice(0,10))}</td>
       <td class="num">${(!me && can("users.manage"))
         ? `<div class="row-actions">
-            <button class="icon-sm" onclick="UI.staffEdit('${u.id}')" title="${T2("الصلاحية", "Access")}">${IC.edit}</button>
+            <button class="icon-sm" onclick="UI.staffEdit('${u.id}')" title="${T2("الصلاحية", "Access")}"><span class="sr">${T2("الصلاحية", "Access")}</span>${IC.edit}</button>
             <button class="btn btn-g btn-sm" onclick="UI.staffPassModal('${u.id}','${esc((I18n.lang==="ar"?(u.name_ar||u.username):(u.name_en||u.name_ar||u.username))).replace(/'/g,"")}')">${T2("كلمة المرور", "Password")}</button></div>`
         : `<span class="t-sub">${me ? T2("من إعداداتك", "From your settings") : ""}</span>`}</td>
     </tr>`;
@@ -3581,11 +3682,13 @@ R.users = function(){
         </select></label>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>${D.usr.cName}</th><th>${D.usr.cRole}</th><th class="hide-sm">${D.usr.cCreated}</th><th></th></tr></thead>
+      <thead><tr><th>${D.usr.cName}</th><th>${D.usr.cRole}</th><th class="hide-sm">${D.usr.cCreated}</th><th class="sr">${T2("إجراءات", "Actions")}</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="4"><div class="empty">${T2("لا يوجد موظفون بعد", "No staff yet")}</div></td></tr>`}</tbody>
     </table></div>
   </div>
-  <div class="hint" style="margin-top:10px">${T2("كل موظف يدخل باسمه وكلمة مروره. المدير يرى كل الشاشات، المحاسب يرى ال{students} والاشتراكات، وال{teacher} يرى ال{groups} والحضور.", "Each staff member signs in with their own username and password. Admin sees everything, the accountant sees {students} and fees, the {teacher} sees {groups} and attendance.")}</div>`;
+  <div class="hint" style="margin-top:10px">${I18n.lang === "ar"
+      ? "كل موظف يدخل باسمه وكلمة مروره. " + arDef(VOC.get("role_admin")) + " يرى كل الشاشات، " + arDef(VOC.get("role_accountant")) + " يرى " + arDef(VOC.get("students")) + " والاشتراكات، و" + arDef(VOC.get("teacher")) + " يرى " + arDef(VOC.get("groups")) + " والحضور."
+      : "Each staff member signs in with their own username and password. The " + VOC.get("role_admin") + " sees everything, the " + VOC.get("role_accountant") + " sees " + VOC.get("students") + " and fees, the " + VOC.get("teacher") + " sees " + VOC.get("groups") + " and attendance."}</div>`;
 };
 
 /* ---------- coming next ---------- */
@@ -3635,12 +3738,12 @@ function msgDefault(kind){
   const ar = {
     fees: "أهلاً {parent}،\nتذكير باشتراك {student} في {academy}.\nالمتبقي: {amount}.\nشكراً لتعاونكم.",
     att: "أهلاً {parent}،\n{student} غاب عن {group} مؤخراً.\nنحب نطمن على {student} — لو فيه سبب ياريت تطمّنونا.\n{academy}",
-    progress: "أهلاً {parent}،\nتقرير سريع عن {student} في {academy}:\n\n\nشكراً لمتابعتكم."
+    progress: "أهلاً {parent}،\nتقرير سريع عن {student} في {academy}:\n\n(اكتب مستوى {student} هنا)\n\nشكراً لمتابعتكم."
   };
   const en = {
     fees: "Hello {parent},\nA reminder about {student}'s fee at {academy}.\nStill owed: {amount}.\nThank you.",
     att: "Hello {parent},\n{student} has missed recent {group} sessions.\nWe would like to check in — please let us know.\n{academy}",
-    progress: "Hello {parent},\nA short update on {student} at {academy}:\n\n\nThank you."
+    progress: "Hello {parent},\nA quick note on {student} at {academy}:\n\n(Write {student}'s progress here)\n\nThank you."
   };
   return (I18n.lang === "ar" ? ar : en)[kind] || "";
 }
@@ -3698,7 +3801,7 @@ R.msg = function(){
     return `<label class="msg-pick">
       <input type="checkbox" ${M.selected[st.id] ? "checked" : ""} onchange="App.msgPick('${st.id}', this.checked)">
       <span class="msg-pick-n">${nm}</span>
-      <span class="msg-pick-p">${esc(st.phone || T2("بدون رقم", "no number"))}</span>
+      <span class="msg-pick-p">${esc(st.phone || T2("بدون رقم", "No number"))}</span>
     </label>`;
   }).join("");
 
@@ -3710,8 +3813,8 @@ R.msg = function(){
       <div class="msg-card-h"><div class="who-n">${nm}</div>
         <div class="row-actions">
           <button class="btn btn-g btn-sm" onclick="App.msgCopy('${st.id}')">${T2("نسخ", "Copy")}</button>
-          ${wa ? `<a class="btn btn-g btn-sm" href="${wa}" target="_blank" rel="noopener" onclick="App.msgMark('${st.id}','whatsapp')">${T2("واتساب", "WhatsApp")}</a>` : ""}
-          <button class="btn btn-p btn-sm" onclick="App.msgMark('${st.id}','copy')">${T2("تم الإرسال", "Mark sent")}</button>
+          ${wa ? `<a class="btn btn-g btn-sm" href="${wa}" target="_blank" rel="noopener" onclick="App.msgMark('${st.id}','whatsapp')">${T2("أرسل عبر واتساب", "Send on WhatsApp")}</a>` : ""}
+          <button class="btn btn-p btn-sm" onclick="App.msgMark('${st.id}','copy')">${T2("سجّل الإرسال", "Mark sent")}</button>
         </div></div>
       <div class="msg-body">${esc(body)}</div>
     </div>`;
@@ -3734,7 +3837,7 @@ R.msg = function(){
       <div class="card-b">
         <div class="seg msg-kinds">${kindTabs}</div>
         <div class="field" style="margin-top:12px">
-          <label>${T2("نص الرسالة", "Message text")} · ${canEdit ? "" : `<span class="muted">${T2("للعرض فقط", "read only")}</span>`}</label>
+          <label>${T2("نص الرسالة", "Message text")} · ${canEdit ? "" : `<span class="muted">${T2("للعرض فقط", "Read only")}</span>`}</label>
           <textarea class="inp msg-tpl" id="msgTpl" rows="6" ${canEdit ? "" : "readonly"}>${esc(tpl)}</textarea>
           <div class="hint">${T2("المتغيّرات: ", "Placeholders: ")}<span dir="ltr">{student} {parent} {academy} {group} {amount}</span></div>
         </div>
@@ -3928,7 +4031,7 @@ function helloName(){
   return (I18n.lang === "ar" ? "أهلاً بك" : "Welcome back") + (first ? (I18n.lang === "ar" ? "، " : ", ") + first : "");
 }
 
-function monthLabel(period){
+function monthLabelLatin(period){
   /* a period is a date from the database, but an old or half-filled row must read as "—",
      never as "undefined NaN" */
   let s = String(period == null ? "" : period).trim();
@@ -3940,6 +4043,8 @@ function monthLabel(period){
   if (!m) return "—";
   return (I18n.lang === "ar" ? m : m.slice(0,3)) + " " + d.getFullYear();
 }
+/* the month reads in the page's own digits */
+function monthLabel(period){ const s = monthLabelLatin(period); return I18n.lang === "ar" ? arNum(s) : s; }
 function feeMethodLabel(m){
   return { cash:T2("كاش","Cash"), vodafone:T2("فودافون كاش","Vodafone Cash"),
            insta:T2("إنستاباي","InstaPay"), bank:T2("تحويل بنكي","Bank transfer") }[m] || m;
@@ -4018,7 +4123,7 @@ R.fees = function(){
     else if (x.total > 0 && x.row && x.row.due_on < todayISO()) pill = `<span class="pill p-red"><i></i>${T2("متأخر", "Late")}</span>`;
     const act = x.total > 0
       ? `<button class="btn btn-g btn-sm" onclick="App.feePay('${st.id}')"><span class="hide-sm">${T2("تسجيل دفع", "Record a payment")}</span><span class="only-sm">${T2("دفع", "Pay")}</span></button>`
-      : `<button class="btn btn-g btn-sm" onclick="UI.feeHistory('${st.id}')"><span class="hide-sm">${T2("السجل", "History")}</span><span class="only-sm">${T2("السجل", "Log")}</span></button>`;
+      : `<button class="btn btn-g btn-sm" onclick="UI.feeHistory('${st.id}')"><span class="hide-sm">${T2("السجل", "History")}</span><span class="only-sm">${T2("السجل", "History")}</span></button>`;
     return `<tr>
       <td><div class="who"><div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((st.name_ar || st.name_en || "?").slice(0,2))}</div>
         <div><div class="who-n">${nm}</div><div class="who-m">${grp}</div></div></div></td>
@@ -4047,7 +4152,7 @@ R.fees = function(){
           <div class="field"><label>${T2("الحالة", "Status")}</label>
             <select class="inp" onchange="App.feesStatus(this.value)">
               <option value="all" ${F.status==="all"?"selected":""}>${T2("الكل", "All")}</option>
-              <option value="open" ${F.status==="open"?"selected":""}>${T2("عليه باقي", "Owes")}</option>
+              <option value="open" ${F.status==="open"?"selected":""}>${T2("عليه متأخرات", "Owes fees")}</option>
               <option value="paid" ${F.status==="paid"?"selected":""}>${T2("مدفوع", "Paid")}</option>
               <option value="partial" ${F.status==="partial"?"selected":""}>${T2("جزئي", "Partial")}</option>
               <option value="late" ${F.status==="late"?"selected":""}>${T2("متأخر", "Late")}</option>
@@ -4062,23 +4167,23 @@ R.fees = function(){
     </div>
 
     <div class="kpis" style="margin-bottom:14px">
-      ${kpi(IC.fees, T2("المستحق", "Due"), money(totalDue), "", `${arNum(shown.length)} ${T2("{student}", "{students}")} · ${esc(monthLabel(F.period))}`)}
+      ${kpi(IC.fees, T2("المستحق", "Due"), money(totalDue), "", `${countOf(shown.length, "students")} · ${esc(monthLabel(F.period))}`)}
       ${kpi(IC.check, T2("المحصّل", "Collected"), money(totalPaid), "", totalDue ? `${arNum(Math.round(totalPaid/totalDue*100))}%` : "—")}
-      ${kpi(IC.alert, T2("المتبقي", "Still owed"), money(totalLeft), "", `${arNum(lateCount)} ${T2("متأخر", "late")}`)}
+      ${kpi(IC.alert, T2("المتبقي", "Remaining"), money(totalLeft), "", `${arNum(lateCount)} ${I18n.lang === "ar" ? arCount(lateCount, "متأخر", "متأخرين", "متأخرين", "متأخر") : plural(lateCount, "late", "late")}`)}
     </div>
 
     <div class="card">
       <div class="card-h"><div><div class="card-t">${esc(monthLabel(F.period))}</div>
-        <div class="card-s">${arNum(feePage.length)} ${T2("من", "of")} ${arNum(shown.length)} ${T2("{student}", "{students}")}</div></div>
+        <div class="card-s">${arNum(feePage.length)} ${T2("من", "of")} ${countOf(shown.length, "students")}</div></div>
         <div class="card-a"><span class="pill ${totalLeft > 0 ? "p-gold" : "p-green"}"><i></i>${totalLeft > 0 ? T2("فيه متبقي", "Open balances") : T2("الكل محصّل", "All collected")}</span></div></div>
       ${shown.length ? `<div class="tbl-wrap"><table>
         <thead><tr><th>${T2("ال{student}", "{Student}")}</th><th class="hide-sm">${T2("المستحق", "Due")}</th><th class="hide-sm">${T2("المدفوع", "Paid")}</th>
-          <th>${T2("المتبقي", "Left")}</th><th>${T2("الحالة", "Status")}</th><th></th></tr></thead>
+          <th>${T2("المتبقي", "Remaining")}</th><th>${T2("الحالة", "Status")}</th><th class="sr">${T2("إجراءات", "Actions")}</th></tr></thead>
         <tbody>${body}</tbody></table></div>
         ${shown.length > feePage.length ? `<div class="card-b" style="border-top:1px solid var(--line-2);text-align:center">
           <button class="btn btn-g btn-sm" onclick="App.feeMore()">${T2("عرض المزيد", "Show more")} (${arNum(shown.length - feePage.length)})</button></div>` : ""}`
       : `<div class="card-b">${emptyState(T2("مفيش اشتراكات لهذا الشهر", "No fees for this month yet"),
-          T2("تتولّد لكل ال{students} بملبغ اشتراكهم — مرة واحدة، وبعدها تسجّل الدفع.", "One tap creates this month for every {student} at their own amount — then you record the payments."),
+          T2("تتولّد لكل ال{students} بمبلغ اشتراكهم — مرة واحدة، وبعدها تسجّل الدفع.", "One tap creates this month for every {student} at their own amount — then you record the payments."),
           can("fees.edit") ? T2("توليد اشتراكات الشهر", "Create this month's fees") : "",
           "App.feesGen()", IC.fees)}</div>`}
     </div>`;
@@ -4152,7 +4257,7 @@ App.feePay = function(studentId){
   UI.openModal(`
     <div class="modal-h">
       <div class="modal-t">${T2("تسجيل دفع", "Record a payment")}</div>
-      <div class="modal-s">${esc(nm)} · ${T2("المتبقي", "Left")} ${money(total)}</div>
+      <div class="modal-s">${esc(nm)} · ${T2("المتبقي", "Remaining")} ${money(total)}</div>
     </div>
     <div class="modal-b">
       <div class="row-2">
@@ -4168,7 +4273,7 @@ App.feePay = function(studentId){
           <input class="inp" id="payNote" placeholder="${T2("دفعة أولى", "First instalment")}"></div>
       </div>
       <div class="auth-err" id="payErr"></div>
-      <div class="hint">${T2("بيتخصم من أقدم شهر عليه متأخرات الأول.", "It goes to the oldest unpaid month first.")}</div>
+      <div class="hint">${T2("بيتحسب على أقدم شهر عليه متأخرات الأول.", "It goes to the oldest unpaid month first.")}</div>
     </div>
     <div class="modal-f">
       <button class="btn btn-g" onclick="UI.closeModal()">${T2("إلغاء", "Cancel")}</button>
@@ -4180,7 +4285,13 @@ App.feeSave = async function(studentId, cap){
   if (roBlock()) return;
   const btn = $("#paySave"), err = $("#payErr");
   if (err) err.textContent = "";
-  const amount = Number(String($("#payAmt").value || "").replace(/[^\d.]/g, ""));
+  const amountRaw = latinDigits(String($("#payAmt").value || "")).trim();
+  /* a minus sign must never turn into a payment: the old code stripped it and saved a positive one */
+  if (amountRaw && !/^\d+(\.\d{1,2})?$/.test(amountRaw)){
+    if (err) err.textContent = T2("اكتب المبلغ بالأرقام، من غير سالب أو رموز", "Type the amount in digits — no minus sign or symbols");
+    return;
+  }
+  const amount = Number(amountRaw || 0);
   const method = $("#payMethod").value;
   const date = $("#payDate").value || todayISO();
   const note = $("#payNote").value.trim();
@@ -4244,7 +4355,7 @@ R.att = function(){
       <td><div class="who" style="cursor:pointer" onclick="UI.attStudent('${s.id}')">
         <div class="ava" style="background:#EAF1EE;color:#0A5344">${esc((s.name_ar || s.name_en || "?").slice(0,2))}</div>
         <div><div class="who-n">${esc(I18n.lang === "ar" ? (s.name_ar || s.name_en) : (s.name_en || s.name_ar))}</div>
-          <div class="who-m">${esc(s.grade_ar || "")} · ${T2("السجل", "history")}</div></div></div></td>
+          <div class="who-m">${esc(s.grade_ar || "")} · ${T2("السجل", "History")}</div></div></div></td>
       <td><div class="seg seg-att">
         ${ATT_STATES.map(k => `<button class="${cur === k ? "on on-" + k : ""}" onclick="App.attMark('${s.id}','${k}')">${attLabel(k)}</button>`).join("")}
       </div></td>
@@ -4285,14 +4396,14 @@ R.att = function(){
 
     <div class="kpis" style="margin-bottom:14px">
       ${kpi(IC.check, T2("نسبة الحضور", "Attendance rate"), arNum(rate) + "%", "", `${arNum(total)} ${T2("تسجيل في", "records in")} ${esc(groupName(group))}`)}
-      ${kpi(IC.att, T2("حاضر / متأخر", "Present / late"), arNum(counts.p) + " / " + arNum(counts.l), "", T2("على مدار آخر ال{sessions}", "across the recent {sessions}"))}
-      ${kpi(IC.alert, T2("غائب / بعذر", "Absent / excused"), arNum(counts.a) + " / " + arNum(counts.e), "", T2("في نفس الفترة", "in the same period"))}
+      ${kpi(IC.att, T2("حاضر / متأخر", "Present / Late"), arNum(counts.p) + " / " + arNum(counts.l), "", T2("على مدار آخر ال{sessions}", "across the recent {sessions}"))}
+      ${kpi(IC.alert, T2("غائب / بعذر", "Absent / Excused"), arNum(counts.a) + " / " + arNum(counts.e), "", T2("في نفس الفترة", "in the same period"))}
     </div>
 
     <div class="card">
       <div class="card-h"><div><div class="card-t">${esc(groupName(group))}</div>
-        <div class="card-s">${arNum(kids.length)} ${T2("{student}", "{students}")} · ${esc(A.date)}</div></div>
-        <div class="card-a"><span class="pill ${Object.keys(A.marks).length ? "p-green" : "p-grey"}"><i></i>${arNum(Object.keys(A.marks).length)} ${T2("مُسجَّل", "marked")}</span></div></div>
+        <div class="card-s">${countOf(kids.length, "students")} · ${esc(fmtDate(A.date))}</div></div>
+        <div class="card-a"><span class="pill ${Object.keys(A.marks).length ? "p-green" : "p-grey"}"><i></i>${arNum(Object.keys(A.marks).length)} ${T2("مُسجَّل", "Marked")}</span></div></div>
       ${kids.length ? `<div class="tbl-wrap"><table>
         <thead><tr><th>${T2("ال{student}", "{Student}")}</th><th>${T2("الحالة", "Status")}</th></tr></thead>
         <tbody>${rows}</tbody></table></div>`
@@ -4447,16 +4558,16 @@ R.settings = function(){
     </div>` : ""}
 
     <div class="card" style="margin-top:14px">
-      <div class="card-h"><div><div class="card-t">${T2("الاشتراك","Subscription")}</div>
-        <div class="card-s">${T2("مدّة اشتراكك في النظام — للعرض فقط","Your subscription period — shown only, the operator sets it")}</div></div>
+      <div class="card-h"><div><div class="card-t">${T2("باقة النظام","Plan")}</div>
+        <div class="card-s">${T2("مدّة باقتك في النظام — للعرض فقط، مشغّل النظام هو اللي بيحددها","Your plan period — shown only, the operator sets it")}</div></div>
         <div class="card-a"><span class="pill ${isReadOnly() ? "p-gold" : "p-green"}"><i></i>${isReadOnly() ? T2("قراءة فقط","Read-only") : T2("نشط","Active")}</span></div></div>
       <div class="card-b">
         <div class="rowline" style="gap:18px;flex-wrap:wrap">
           <div><div class="t-sub">${T2("البداية","Starts")}</div><div class="strong">${S.subStart ? esc(fmtDate(S.subStart)) : "—"}</div></div>
           <div><div class="t-sub">${T2("النهاية","Ends")}</div><div class="strong">${S.subUntil ? esc(fmtDate(S.subUntil)) : "—"}</div></div>
-          ${S.giftMonths > 0 ? `<div><div class="t-sub">${T2("هدية","Gift")}</div><div class="strong">${arNum(S.giftMonths)} ${T2("شهر","month(s)")}</div></div>` : ""}
+          ${S.giftMonths > 0 ? `<div><div class="t-sub">${T2("هدية","Gift")}</div><div class="strong">${arNum(S.giftMonths)} ${I18n.lang === "ar" ? arCount(S.giftMonths, "شهر", "شهرين", "شهور", "شهر") : plural(S.giftMonths, "month", "months")}</div></div>` : ""}
         </div>
-        ${S.giftMonths > 0 ? `<div class="hint" style="margin-top:10px">${T2("في اشتراكك " + arNum(S.giftMonths) + " شهر هدية من مشغّل النظام — مش مدفوعة.","Your subscription includes " + arNum(S.giftMonths) + " free month(s) from the operator — not paid for.")}</div>` : ""}
+        ${S.giftMonths > 0 ? `<div class="hint" style="margin-top:10px">${T2("في اشتراكك " + arCount(S.giftMonths, "شهر", "شهرين", "شهور", "شهر") + " هدية من مشغّل النظام — مش مدفوعة.", "Your subscription includes " + S.giftMonths + " free " + plural(S.giftMonths, "month", "months") + " from the operator — not paid for.")}</div>` : ""}
       </div>
     </div>
 
@@ -4528,7 +4639,7 @@ R.settings = function(){
           : ""}</div>
         <div class="hint" style="margin-top:6px">${hasAc
           ? T2("لا توجد استعادة بكلمة المرور عبر البريد — كل الحسابات على بريد داخلي. لو نسيت كلمة مرورك، مدير الأكاديمية يعمل لك واحدة جديدة من شاشة المستخدمين.", "There is no email password reset — every account uses an internal address. If you forget your password, your academy admin sets a new one from the users screen.")
-          : T2("لو نسيت كلمة المرور الرئيسية، غيّرها من لوحة Supabase: Authentication ← Users ← حسابك ← Reset password.", "If you lose the master password, change it in the Supabase dashboard: Authentication → Users → your account → Reset password.")}</div>
+          : T2("لو نسيت كلمة المرور الرئيسية، افتح لوحة Supabase، وبعدها Authentication، وبعدها Users، وبعدها حسابك، وبعدها Reset password.", "If you lose the master password, change it in the Supabase dashboard: Authentication → Users → your account → Reset password.")}</div>
       </div>
     </div>
 
@@ -4607,7 +4718,7 @@ App.changePassword = async function(){
 App.setAcademyType = async function(t){
   if (roBlock()) return;
   if (!S.academy || (S.academy.type || "edu") === t) return;
-  const label = t === "academy" ? T2("أكاديمية", "academy") : t === "sport" ? T2("أكاديمية رياضية", "sports academy") : T2("سنتر تعليمي", "teaching centre");
+  const label = t === "academy" ? T2("أكاديمية", "Academy") : t === "sport" ? T2("أكاديمية رياضية", "Sports academy") : T2("سنتر تعليمي", "Teaching centre");
   if (!confirm(T2("هيتغير اسم النوع في كل الشاشات لـ" + label + " — الكلمات بس، مفيش بيانات هتتغير. نكمل؟",
                   "Every screen will use the wording of a " + label + " — words only, no data changes. Continue?"))) return;
   try {
@@ -4704,7 +4815,7 @@ function supportEventLabel(a){
     : a === "grant" ? T2("فعّل صلاحية الدعم", "Turned support access on")
     : a === "revoke" ? T2("ألغى صلاحية الدعم", "Turned support access off")
     : a === "staff" ? T2("فتح قائمة الحسابات", "Opened the account list")
-    : a === "password" ? T2("غيّر باسورد حساب", "Reset a password")
+    : a === "password" ? T2("غيّر كلمة مرور حساب", "Reset a password")
     : a === "role" ? T2("غيّر صلاحية حساب", "Changed a role")
     : a === "stop" ? T2("وقف حساب", "Stopped an account")
     : a === "start" ? T2("شغّل حساب", "Switched an account back on") : a;
@@ -4744,7 +4855,7 @@ App.renderNotice = function(){
     const who = e0.actor_name || T2("مشغّل النظام", "The operator");
     const what = supportEventLabel(e0.action) + (e0.target ? " · " + e0.target : "");
     const when = e0.created_at
-      ? new Date(e0.created_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })
+      ? fmtStamp(e0.created_at)
       : "";
     bar.classList.remove("hide");
     txt.innerHTML = T2(what + " — " + who + " — " + when + ". التفاصيل في سجل الدعم في الإعدادات.",
@@ -4798,7 +4909,7 @@ App.loadSupport = async function(){
     ${active ? `
       <div class="sup-live">
         <div class="sup-live-t">${T2("الصلاحية مفتوحة الآن", "Access is open right now")}</div>
-        <div class="sup-live-s">${T2("متبقي", "Time left")}: <b id="spLeft">${fmtLeft(st.seconds_left)}</b> · ${T2("تنتهي", "ends")} ${fmtClock(st.expires_at)}</div>
+        <div class="sup-live-s">${T2("متبقي", "Time left")}: <b id="spLeft">${fmtLeft(st.seconds_left)}</b> · ${T2("تنتهي", "Ends")} ${fmtClock(st.expires_at)}</div>
       </div>
       <button class="btn btn-g" onclick="App.supportSet(false)">${T2("اقفل الصلاحية الآن", "Turn it off now")}</button>`
     : `<button class="btn btn-p" onclick="App.supportSet(true)">${T2("اسمح لمدة ٢٤ ساعة", "Allow for 24 hours")}</button>`}`;
@@ -4813,7 +4924,7 @@ App.loadSupport = async function(){
           <td><span class="pill ${r.action === "view" || r.action === "staff" ? "p-blue" : (r.action === "grant" || r.action === "start" ? "p-green" : (r.action === "stop" ? "p-red" : "p-gold"))}"><i></i>${esc(label(r.action))}</span></td>
           <td dir="ltr" class="t-sub">${esc(r.target || "—")}</td>
           <td>${esc(r.actor_name || "—")}</td>
-          <td class="t-sub" style="white-space:nowrap">${esc(new Date(r.created_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
+          <td class="t-sub" style="white-space:nowrap">${esc(fmtStamp(r.created_at))}</td>
         </tr>`).join("")}</tbody></table></div>`
     : `<div class="card-b"><div class="hint">${T2("لا يوجد أي دخول على بيانات أكاديميتك حتى الآن.", "Nobody has opened your academy's data so far.")}</div></div>`;
 
@@ -4902,7 +5013,7 @@ R.support = function(){
             <div class="t-sub">${esc(s.grade_ar || "")}</div></td>
           <td class="hide-sm">${esc(grpName(s.group_id))}</td>
           <td class="hide-sm" dir="ltr">${esc(s.phone || "—")}</td>
-          <td class="num">${s.fee ? arNum(s.fee) + " " + T2("ج.م", "EGP") : "—"}</td>
+          <td class="num">${s.fee ? money(s.fee) : "—"}</td>
         </tr>`).join("")}</tbody></table></div>`
       : `<div class="card-b"><div class="hint">${T2("لا يوجد {students} مسجلون في هذه الأكاديمية بعد.", "This academy has no {students} yet.")}</div></div>`}
     </div>
@@ -4914,7 +5025,7 @@ R.support = function(){
         ${groups.map(g => `<tr>
           <td class="strong">${esc(I18n.lang === "ar" ? (g.name_ar || g.name_en) : (g.name_en || g.name_ar))}</td>
           <td class="hide-sm" dir="ltr">${esc(g.code || "—")}</td>
-          <td class="num">${g.fee ? arNum(g.fee) + " " + T2("ج.م", "EGP") : "—"}</td>
+          <td class="num">${g.fee ? money(g.fee) : "—"}</td>
           <td class="num hide-sm">${g.capacity ? arNum(g.capacity) : "—"}</td>
         </tr>`).join("")}</tbody></table></div>`
       : `<div class="card-b"><div class="hint">${T2("لا توجد {groups} بعد.", "No {groups} yet.")}</div></div>`}
@@ -4979,7 +5090,7 @@ App.savePackage = async function(){
 };
 
 App.demoAcademy = async function(){
-  if (!confirm(T2("هعمل أكاديمية تجريبية جاهزة (٣ فرق و٢٤ لاعب ودفعات وحضور) للعرض على العملاء. تكمل؟", "I will create a ready demo academy (3 groups, 24 students, payments and attendance) to show prospects. Continue?"))) return;
+  if (!confirm(T2("هعمل أكاديمية تجريبية جاهزة (٣ {groups} و٢٤ {student} ودفعات وحضور) للعرض على العملاء. تكمل؟", "I will create a ready demo academy (3 groups, 24 students, payments and attendance) to show prospects. Continue?"))) return;
   try {
     const r = await DB.demoAcademy();
     await App.loadOperator();
@@ -4987,7 +5098,7 @@ App.demoAcademy = async function(){
       const link = location.origin + location.pathname + "?a=" + r.slug;
       UI.openModal(`
         <div class="modal-h"><div class="modal-t">${T2("الأكاديمية التجريبية جاهزة", "The demo academy is ready")}</div>
-          <div class="modal-s">${T2("ادخل بيها وجرّب كل حاجة — ٣ فرق و٢٤ لاعب ودفعات وحضور", "Sign in and try everything — 3 groups, 24 students, payments and attendance")}</div></div>
+          <div class="modal-s">${T2("ادخل بيها وجرّب كل حاجة — ٣ {groups} و٢٤ {student} ودفعات وحضور", "Sign in and try everything — 3 groups, 24 students, payments and attendance")}</div></div>
         <div class="modal-b">
           <div class="field"><label>${T2("الرابط", "Link")}</label>
             <div class="link-box" dir="ltr" style="font-size:12px">${esc(link)}</div></div>
@@ -4997,7 +5108,7 @@ App.demoAcademy = async function(){
             <div class="field"><label>${T2("كلمة المرور", "Password")}</label>
               <div class="link-box" dir="ltr">${esc(r.password)}</div></div>
           </div>
-          <div class="hint" style="margin-top:10px">${T2("افتح الرابط، واكتب الاسم والباسورد. الباسورد ده للتجربة بس — متستخدمهوش في حاجة حقيقية.", "Open the link and type the username and password. This password is for the demo only — do not reuse it anywhere real.")}</div>
+          <div class="hint" style="margin-top:10px">${T2("افتح الرابط، واكتب الاسم وكلمة المرور. كلمة المرور دي للتجربة بس — متستخدمهاش في حاجة حقيقية.", "Open the link and type the username and password. This password is for the demo only — do not reuse it anywhere real.")}</div>
         </div>
         <div class="modal-f">
           <button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button>
@@ -5078,7 +5189,7 @@ App.loadStaff = async function(academyId){
   let base = "";
   try { base = location.origin + location.pathname; } catch (e) {}
   if (!base || base === "null") base = "https://omar-abdel-maqsoud.github.io/darb-academy/";
-  const banner = S.staffNewPass ? `<div class="hint" style="margin:4px 0 8px">${T2("باسورد جديد لـ ", "New password for ")}<b dir="ltr">${esc(S.staffNewPass.username)}</b>:
+  const banner = S.staffNewPass ? `<div class="hint" style="margin:4px 0 8px">${T2("كلمة مرور جديدة لـ ", "New password for ")}<b dir="ltr">${esc(S.staffNewPass.username)}</b>:
       <code dir="ltr" style="font-size:13px">${esc(S.staffNewPass.password)}</code>
       <button class="linkish" onclick="App.copyText('${esc(S.staffNewPass.password)}')">${T2("نسخ", "Copy")}</button></div>` : "";
   if (!rows.length){
@@ -5091,7 +5202,7 @@ App.loadStaff = async function(academyId){
     const last = u.last_sign_in_at ? fmtDate(String(u.last_sign_in_at).slice(0,10)) : T2("ما دخلش بعد", "Never signed in");
     const pass = S.staffPassFor === u.id ? `
       <div class="staff-pass">
-        <input class="inp inp-sm" id="staffPass" dir="ltr" autocomplete="new-password" placeholder="${T2("باسورد جديد — ٦ أحرف على الأقل", "New password — 6+ characters")}" style="flex:1 1 150px">
+        <input class="inp inp-sm" id="staffPass" dir="ltr" autocomplete="new-password" placeholder="••••••••" style="flex:1 1 150px">
         <button class="btn btn-p btn-sm" onclick="App.saveStaffPass('${u.id}')">${T2("حفظ", "Save")}</button>
         <button class="btn btn-g btn-sm" onclick="App.staffPass('')">${T2("إلغاء", "Cancel")}</button>
       </div>` : "";
@@ -5103,7 +5214,7 @@ App.loadStaff = async function(academyId){
       <span class="pill ${on ? "p-green" : "p-red"}"><i></i>${on ? T2("شغّال", "Active") : T2("موقوف", "Stopped")}</span>
       <div class="t-sub" style="min-width:86px">${esc(last)}</div>
       <div class="staff-acts">
-        <button class="icon-sm" title="${T2("باسورد جديد", "New password")}" onclick="App.staffPass('${u.id}')">${IC.key}</button>
+        <button class="icon-sm" title="${T2("كلمة مرور جديدة", "New password")}" onclick="App.staffPass('${u.id}')">${IC.key}</button>
         <button class="icon-sm" title="${on ? T2("إيقاف الحساب", "Stop the account") : T2("تشغيل الحساب", "Switch it back on")}" onclick="App.staffActive('${u.id}', ${on ? "false" : "true"})">${on ? IC.trash : IC.check}</button>
         <button class="icon-sm" title="${T2("نسخ بيانات الدخول", "Copy the sign-in details")}" onclick="App.copyText('${esc(base + "?a=" + slug)} · ${esc(u.username)}')">${IC.copy}</button>
       </div>
@@ -5232,8 +5343,8 @@ App.loadOperator = async function(){
             : expired
               ? `<span class="pill p-red"><i></i>${T2("منتهي", "Expired")} · ${esc(fmtDate(subUntil))}</span>`
               : soon
-                ? `<span class="pill p-gold"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`
-                : `<span class="pill p-green"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${T2("يوم", "days")}</span>`;
+                ? `<span class="pill p-gold"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${I18n.lang === "ar" ? arCount(daysLeft, "يوم", "يومين", "أيام", "يوم") : plural(daysLeft, "day", "days")}</span>`
+                : `<span class="pill p-green"><i></i>${T2("باقي", "Left")} ${arNum(daysLeft)} ${I18n.lang === "ar" ? arCount(daysLeft, "يوم", "يومين", "أيام", "يوم") : plural(daysLeft, "day", "days")}</span>`;
     const pkg = (S.packages || []).find(x => x.id === plan.package_id) || null;
     const pkgNote = (pkg || plan.price != null)
       ? `<div class="t-sub" style="margin-top:2px">${pkg ? esc(pkg.name_ar) : T2("باقة مخصّصة","Custom")}${plan.price != null ? " · " + money(plan.price) : ""}</div>`
@@ -5247,14 +5358,14 @@ App.loadOperator = async function(){
         <div><div class="strong">${esc(nm)}</div><div class="t-sub" dir="ltr">${esc(r.slug)}</div></div></div></td>
       <td class="hide-sm"><div class="link-mini" dir="ltr">?a=${esc(r.slug)}</div>
         <button class="linkish" onclick="App.copyText('${esc(link(r.slug))}')">${T2("نسخ الرابط", "Copy link")}</button></td>
-      <td class="num" data-label="${T2("الحسابات","Staff")}">${r.staff_count}</td>
-      <td class="num" data-label="${T2("ال{students}","{Students}")}">${r.student_count}</td>
+      <td class="num" data-label="${T2("الحسابات","Staff")}">${arNum(r.staff_count)}</td>
+      <td class="num" data-label="${T2("ال{students}","{Students}")}">${arNum(r.student_count)}</td>
       <td data-label="${T2("الدعم","Support")}"><span class="pill ${r.support_active ? "p-green" : "p-grey"}"><i></i>${r.support_active ? T2("مفتوح", "Open") : T2("مقفول", "Off")}</span>
         ${r.support_active ? `<button class="linkish" onclick="App.openSupport('${r.id}')">${T2("عرض", "Open")}</button>` : ""}</td>
       <td class="hide-sm" data-label="${T2("تاريخ الإنشاء","Created")}">${fmtDate(String(r.created_at || "").slice(0,10))}</td>
       <td data-label="${T2("الحالة","Status")}"><div class="rowline" style="gap:8px;flex-wrap:wrap">
           ${subPill}
-          <button class="btn btn-g btn-sm" onclick="App.setAcademyRun('${r.id}','${esc(nm).replace(/'/g,"")}',${roManual ? "true" : "false"})">${roManual ? T2("تشغيل", "Start") : T2("إيقاف", "Stop")}</button>
+          <button class="btn btn-g btn-sm" onclick="App.setAcademyRun('${r.id}','${esc(nm).replace(/'/g,"")}',${roManual ? "true" : "false"})">${roManual ? T2("تشغيل الكتابة", "Allow writes") : T2("إيقاف الكتابة", "Stop writes")}</button>
           <button class="icon-sm" title="${T2("إدارة الأكاديمية وحساباتها", "Manage the academy and its accounts")}" onclick="UI.planAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${startOn || ""}','${paid || ""}',${gift},${roManual ? "true" : "false"})">${IC.edit}</button>
           <button class="icon-sm" title="${paused ? T2("تشغيل الآن", "Resume now") : T2("إيقاف مؤقت", "Pause")}" onclick="UI.pauseAcademy('${r.id}','${esc(nm).replace(/'/g,"")}','${until ? esc(String(until)) : ""}')">${paused ? IC.check : IC.clock}</button>
           <button class="icon-sm danger" title="${T2("حذف الأكاديمية", "Delete the academy")}" onclick="UI.deleteAcademy('${r.id}','${esc(r.slug)}','${esc(nm).replace(/'/g,"")}',${Number(r.staff_count||0)},${Number(r.student_count||0)})">${IC.trash}</button>
@@ -5266,8 +5377,8 @@ App.loadOperator = async function(){
   host().innerHTML = `
     <div class="kpis" style="margin-bottom:14px">
       ${kpi(IC.groups, T2("الأكاديميات", "Academies"), rows.length, "", T2("تحت إدارتك", "under your management"))}
-      ${kpi(IC.students, T2("إجمالي ال{students}", "{Students} in total"), totalStudents, "", T2("في كل الأكاديميات", "across all academies"))}
-      ${kpi(IC.users, T2("إجمالي الحسابات", "Accounts in total"), totalStaff, "", T2("مديرون وموظفون", "admins and staff"))}
+      ${kpi(IC.students, T2("إجمالي ال{students}", "{Students} in total"), arNum(totalStudents), "", T2("في كل الأكاديميات", "across all academies"))}
+      ${kpi(IC.users, T2("إجمالي الحسابات", "Accounts in total"), arNum(totalStaff), "", T2("مديرون وموظفون", "admins and staff"))}
     </div>
     <div class="card" style="margin-bottom:14px">
       <div class="card-h"><div><div class="card-t">${T2("باقات الاشتراك","Subscription packages")}</div>
@@ -5293,8 +5404,8 @@ App.loadOperator = async function(){
       <div class="card-h"><div><div class="card-t">${T2("الأكاديميات", "Academies")}</div>
         <div class="card-s">${T2("أرسل رابط كل أكاديمية لصاحبها — يفتح صفحة دخول أكاديميته وحدها", "Send each academy's link to its owner — it opens that academy's sign-in page only")}</div></div>
         ${(pausedRows.length || soonRows.length) ? `<div class="card-a" style="display:flex;gap:6px">
-          ${soonRows.length ? `<span class="pill p-gold"><i></i>${arNum(soonRows.length)} ${T2("تنتهي قريباً", "expiring soon")}</span>` : ""}
-          ${pausedRows.length ? `<span class="pill p-grey"><i></i>${arNum(pausedRows.length)} ${T2("موقوفة", "paused")}</span>` : ""}
+          ${soonRows.length ? `<span class="pill p-gold"><i></i>${arNum(soonRows.length)} ${T2("تنتهي قريباً", "Expiring soon")}</span>` : ""}
+          ${pausedRows.length ? `<span class="pill p-grey"><i></i>${arNum(pausedRows.length)} ${T2("موقوفة", "Paused")}</span>` : ""}
         </div>` : ""}</div>
       ${rows.length ? `<div class="tbl-wrap"><table>
         <thead><tr><th>${T2("الأكاديمية", "Academy")}</th><th class="hide-sm">${T2("الرابط", "Link")}</th>
@@ -5314,14 +5425,14 @@ App.loadOperator = async function(){
       <div class="tbl-wrap"><table><thead><tr>
         <th>${T2("الأكاديمية", "Academy")}</th><th class="num">${T2("الحسابات", "Accounts")}</th>
         <th class="num">${T2("ال{students}", "{Students}")}</th><th>${T2("شالها", "Removed by")}</th>
-        <th>${T2("الوقت", "When")}</th><th></th></tr></thead><tbody>
+        <th>${T2("الوقت", "When")}</th><th class="sr">${T2("إجراءات", "Actions")}</th></tr></thead><tbody>
         ${S.delAcads.map(d => `<tr>
           <td><div class="strong">${esc(I18n.lang === "ar" ? (d.name_ar || d.name_en || d.slug) : (d.name_en || d.name_ar || d.slug))}</div>
             <div class="t-sub" dir="ltr">${esc(d.slug)}</div></td>
           <td class="num" data-label="${T2("الحسابات", "Accounts")}">${arNum(d.accounts)}</td>
           <td class="num" data-label="${T2("ال{students}", "{Students}")}">${arNum(d.students)}</td>
           <td data-label="${T2("شالها", "Removed by")}">${esc(d.deleted_by_name || "—")}</td>
-          <td class="t-sub" data-label="${T2("الوقت", "When")}" style="white-space:nowrap">${esc(new Date(d.deleted_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
+          <td class="t-sub" data-label="${T2("الوقت", "When")}" style="white-space:nowrap">${esc(fmtStamp(d.deleted_at))}</td>
           <td><div class="rowline" style="gap:6px">
             <button class="btn btn-g btn-sm" onclick="App.restoreAcademy('${d.id}')">${T2("استرجاع", "Restore")}</button>
             <button class="icon-sm danger" title="${T2("حذف نهائي", "Delete for good")}" onclick="UI.purgeAcademy('${d.id}','${esc(d.slug)}','${esc((I18n.lang === "ar" ? (d.name_ar || d.slug) : (d.name_en || d.slug))).replace(/'/g,"")}',${Number(d.accounts||0)},${Number(d.students||0)},${Number(d.groups_count||0)})">${IC.trash}</button>
@@ -5343,7 +5454,7 @@ App.loadOperator = async function(){
           <td class="num" data-label="${T2("الحسابات", "Accounts")}">${arNum(d.accounts)}</td>
           <td class="num" data-label="${T2("ال{students}", "{Students}")}">${arNum(d.students)}</td>
           <td data-label="${T2("بواسطة", "By")}">${esc(d.deleted_by_name || "—")}</td>
-          <td class="t-sub" data-label="${T2("الوقت", "When")}" style="white-space:nowrap">${esc(new Date(d.created_at).toLocaleString(I18n.lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }))}</td>
+          <td class="t-sub" data-label="${T2("الوقت", "When")}" style="white-space:nowrap">${esc(fmtStamp(d.created_at))}</td>
         </tr>`).join("")}</tbody></table></div>
     </div>` : ""}
     <div class="hint" style="margin-top:10px">${T2("لا ترى هنا {students} أي أكاديمية ولا مدفوعاتها — الأرقام مجمّعة فقط. عمود «الدعم» يوضّح الأكاديميات التي سمحت لك بالاطلاع، ولمدة محدودة، ولو فتحت واحدة بيظهر لك تنبيه أنها قراءة فقط.", "You cannot see any academy's {students} or payments here — these are counts only. The Support column shows which academies have allowed you a look, for a limited time; opening one shows a read-only notice.")}</div>`;
@@ -5439,13 +5550,25 @@ App.saveStudent = async function(id){
   const btn = $("#stSave"), err = $("#stErr");
   const nameAr = ($("#stNameAr").value || "").trim();
   if (!nameAr){ err.textContent = T2("أدخل اسم ال{student}", "Enter the {student} name"); return; }
+  if (nameAr.length > 60){ err.textContent = T2("الاسم طويل جداً — ٦٠ حرفاً كحد أقصى", "That name is too long — 60 characters at most"); return; }
+  const feeRaw = ($("#stFee").value || "").trim();
+  let fee = 0;
+  if (feeRaw !== ""){
+    const n = amountFrom(feeRaw);
+    if (n == null){ err.textContent = T2("الاشتراك لازم يكون رقم من غير سالب (مثال: ٥٠٠)", "The fee must be a number, not negative (for example 500)"); return; }
+    fee = n;
+  }
+  const phoneRaw = latinDigits(($("#stPhone").value || "").trim()).replace(/[^\d+]/g, "");
+  if (phoneRaw && phoneRaw.replace(/\D/g, "").length < 7){
+    err.textContent = T2("رقم الموبايل قصير — اكتب الرقم كامل", "That phone number is too short — type the whole number"); return;
+  }
   const payload = {
     name_ar: nameAr,
     name_en: ($("#stNameEn").value || "").trim() || nameAr,
     parent_ar: ($("#stParent").value || "").trim() || null,
-    phone: ($("#stPhone").value || "").trim() || null,
+    phone: phoneRaw || null,
     group_id: $("#stGroup").value || null,
-    fee: Number($("#stFee").value || 0)
+    fee: fee
   };
   /* similar name, same parent number or same group: offer the existing record instead of a second copy */
   const cands = DUPS.find(payload, id);
@@ -5481,7 +5604,7 @@ App.confirmDelete = async function(id){
   if (!can("students.add")) return;
   const s = S.students.find(x => x.id === id); if (!s) return;
   const nm = I18n.lang === "ar" ? s.name_ar : (s.name_en || s.name_ar);
-  if (!confirm(T2("حذف ال{student}: ", "Delete {student}: ") + nm + "؟")) return;
+  if (!confirm(T2("حذف ال{student}: ", "Delete {student}: ") + nm + T2("؟", "?"))) return;
   try {
     await DB.deleteStudent(id);
     R.students(); R.dash();
@@ -5547,7 +5670,7 @@ function giftSelect(prefix, gift){
   const g = Number(gift || 0);
   const preset = [0,1,3,6].indexOf(g) >= 0;
   return `<select class="inp" id="${prefix}Gift" onchange="UI.giftToggle('${prefix}');UI.planCalc('${prefix}')">
-    ${[0,1,3,6].map(m => `<option value="${m}" ${g===m?"selected":""}>${m===0 ? T2("بدون هدية","No gift") : arNum(m) + " " + T2("شهر هدية","free month(s)")}</option>`).join("")}
+    ${[0,1,3,6].map(m => `<option value="${m}" ${g===m?"selected":""}>${m===0 ? T2("بدون هدية","No gift") : arNum(m) + " " + T2(arCount(m, "شهر هدية", "شهرين هدية", "شهور هدية", "شهر هدية"), plural(m, "free month", "free months"))}</option>`).join("")}
     <option value="custom" ${!preset?"selected":""}>${T2("عدد تاني…","Other…")}</option>
   </select>`;
 }
@@ -5555,7 +5678,7 @@ function planBlock(prefix, cur){
   const c = cur || {};
   return `
     <div class="plan-block">
-      <div class="plan-title">${T2("الاشتراك","Subscription")}</div>
+      <div class="plan-title">${T2("باقة النظام","Plan")}</div>
       <div class="field"><label>${T2("الباقة","Package")}</label>
         <select class="inp" id="${prefix}Pkg" onchange="UI.planApply('${prefix}')">${pkgOptions(c.packageId)}</select></div>
       <div class="row-2">
@@ -5600,7 +5723,7 @@ UI.planCalc = function(prefix){
   if (!paid){ el.innerHTML = T2("بدون تاريخ نهاية = مفيش انتهاء للاشتراك.","No end date means the subscription does not expire."); return; }
   const end = addMonths(paid, gift);
   const bits = [T2("هيخلص في ","Ends on ") + "<b>" + esc(fmtDate(end)) + "</b>"];
-  if (gift > 0) bits.push(T2("منها ","incl. ") + arNum(gift) + " " + T2("شهر هدية","free month(s)"));
+  if (gift > 0) bits.push(T2("منها ","incl. ") + arNum(gift) + " " + T2(arCount(gift, "شهر هدية", "شهرين هدية", "شهور هدية", "شهر هدية"), plural(gift, "free month", "free months")));
   if (start && start > todayISO()) bits.push(T2("هيبدأ في ","Starts on ") + esc(fmtDate(start)));
   el.innerHTML = bits.join(" · ");
 };
@@ -5646,7 +5769,7 @@ UI.newAcademy = function(){
       <div class="modal-s">${T2("تُنشأ أكاديمية مستقلة بحساب مدير واحد، وتظهر في لوحتك فوراً", "Creates a separate academy with one admin account, and appears in your dashboard at once")}</div>
     </div>
     <div class="modal-b">
-      <div class="field"><label>${T2("اسم الأكاديمية بالعربية", "Academy name in Arabic")}</label><input class="inp" id="naAr" placeholder="أكاديمية النخبة"></div>
+      <div class="field"><label>${T2("اسم الأكاديمية بالعربية", "Academy name in Arabic")}</label><input class="inp" id="naAr" placeholder="${T2("أكاديمية النخبة", "Elite Academy")}"></div>
       <div class="field"><label>${T2("الاسم بالإنجليزية", "Name in English")}</label><input class="inp" id="naEn" dir="ltr" placeholder="Elite Academy" oninput="UI.suggestSlug2()"></div>
       <div class="field"><label>${T2("الرابط المختصر", "Short link")}</label>
         <input class="inp" id="naSlug" dir="ltr" placeholder="elite-academy" oninput="UI.slug2Touched=true">
@@ -5656,13 +5779,13 @@ UI.newAcademy = function(){
           <button type="button" class="type-card on" data-ntype="academy" onclick="UI.pickNaType('academy')">
             <div class="type-t">${T2("أكاديمية", "Academy")}</div><div class="type-s">${T2("تعليمية", "Teaching")}</div></button>
           <button type="button" class="type-card" data-ntype="edu" onclick="UI.pickNaType('edu')">
-            <div class="type-t">${T2("سنتر تعليمي", "Centre")}</div><div class="type-s">${T2("{groups} و{sessions}", "{Groups} and lessons")}</div></button>
+            <div class="type-t">${T2("سنتر تعليمي", "Teaching centre")}</div><div class="type-s">${T2("{groups} و{sessions}", "{Groups} and sessions")}</div></button>
           <button type="button" class="type-card" data-ntype="sport" onclick="UI.pickNaType('sport')">
             <div class="type-t">${T2("أكاديمية رياضية", "Sports")}</div><div class="type-s">${T2("فرق وتدريبات", "Teams and training")}</div></button>
         </div>
         <div class="hint">${T2("يحدد المفردات في شاشات العميل ولا يتغيّر بعد الإنشاء", "Sets the client's wording; it does not change after creation")}</div></div>
       <div class="row-2">
-        <div class="field"><label>${T2("اسم مدير الأكاديمية", "Client admin name")}</label><input class="inp" id="naFull" placeholder="أ. محمد سامي"></div>
+        <div class="field"><label>${T2("اسم مدير الأكاديمية", "Client admin name")}</label><input class="inp" id="naFull" placeholder="${T2("أ. محمد سامي", "Mohamed Samy")}"></div>
         <div class="field"><label>${T2("اسم المستخدم", "Username")}</label><input class="inp" id="naUser" dir="ltr" placeholder="mohamed" spellcheck="false"></div>
       </div>
       <div class="field"><label>${T2("كلمة المرور الأولية", "Initial password")}</label>
@@ -5785,7 +5908,7 @@ UI.deleteAcademy = function(id, slug, name, staffCount, studentCount){
       <div class="modal-s">${esc(name || slug)} · ${esc(slug)}</div>
     </div>
     <div class="modal-b">
-      <div class="hint">${T2("هتتشال من لوحة المشغّل ومن قايمة الدخول حالاً، وحساباتها (" + arNum(staffCount || 0) + ") مش هتقدر تدخل. البيانات كلها — " + arNum(studentCount || 0) + " لاعب وكل الفرق والحضور والدفعات — بتفضل موجودة زي ما هي.", "It disappears from your dashboard and from the sign-in list immediately, and its " + arNum(staffCount || 0) + " accounts can no longer sign in. Every record stays in the database exactly as it is — " + arNum(studentCount || 0) + " students, all the groups, attendance and payments.")}</div>
+      <div class="hint">${T2("هتتشال من لوحة المشغّل ومن قايمة الدخول حالاً، وحساباتها (" + arNum(staffCount || 0) + ") مش هتقدر تدخل. البيانات كلها — " + arNum(studentCount || 0) + " {student} وكل ال{groups} والحضور والدفعات — بتفضل موجودة زي ما هي.", "It disappears from your dashboard and from the sign-in list immediately, and its " + arNum(staffCount || 0) + " accounts can no longer sign in. Every record stays exactly as it is — " + arNum(studentCount || 0) + " " + plural(studentCount || 0, "student", "students") + ", all the " + plural(groups || 0, "group", "groups") + ", attendance and payments.")}</div>
       <div class="hint" style="margin-top:8px">${T2("ترجّعها في أي وقت من «سلة الأكاديميات» بنفس اللينك ونفس الحسابات.", "You can bring it back at any time from the academy trash — same link, same accounts.")}</div>
     </div>
     <div class="modal-f">
@@ -5805,12 +5928,12 @@ UI.purgeAcademy = function(id, slug, name, accounts, students, groups){
       <div class="warn-box">
         <div class="warn-t">${IC.alert}${T2("هذا الحذف نهائي", "This cannot be undone")}</div>
         <ul class="warn-list">
-          <li>${T2("الأكاديمية وكل بياناتها: " + arNum(students || 0) + " لاعب، " + arNum(groups || 0) + " فريق، وكل الحضور والاشتراكات والدفعات.", "The academy and all of its data: " + arNum(students || 0) + " students, " + arNum(groups || 0) + " groups, every attendance record, fee and payment.")}</li>
+          <li>${T2("الأكاديمية وكل بياناتها: " + arNum(students || 0) + " {student}، " + arNum(groups || 0) + " {group}، وكل الحضور والاشتراكات والدفعات.", "The academy and all of its data: " + arNum(students || 0) + " " + plural(students || 0, "student", "students") + ", " + arNum(groups || 0) + " " + plural(groups || 0, "group", "groups") + ", every attendance record, fee and payment.")}</li>
           <li>${T2(arNum(accounts || 0) + " حساب دخول هيتمسحوا نهائياً ومش هيقدروا يدخلوا تاني.", arNum(accounts || 0) + " sign-in accounts are removed for good and can never sign in again.")}</li>
           <li>${T2("مش هينفع ترجّعها — لا من السلة ولا من النسخ الاحتياطية.", "It cannot be restored — not from the trash, not from a backup.")}</li>
         </ul>
       </div>
-      <div class="field"><label>${T2("للتأكيد، اكتب الاسم المختصر", "To confirm, type the short name")} <b dir="ltr">${esc(slug)}</b></label>
+      <div class="field"><label>${T2("للتأكيد، اكتب الرابط المختصر", "To confirm, type the short link")} <b dir="ltr">${esc(slug)}</b></label>
         <input class="inp" id="purgeSlug" dir="ltr" placeholder="${esc(slug)}" autocomplete="off" spellcheck="false"></div>
       <div class="auth-err" id="purgeErr"></div>
     </div>
@@ -5837,7 +5960,7 @@ UI.attStudent = function(studentId){
   UI.openModal(`
     <div class="modal-h">
       <div class="modal-t">${esc(I18n.lang === "ar" ? (st.name_ar || st.name_en) : (st.name_en || st.name_ar))}</div>
-      <div class="modal-s">${T2("سجل الحضور", "Attendance history")} · ${arNum(total)} ${T2("تسجيل", "records")}</div>
+      <div class="modal-s">${T2("سجل الحضور", "Attendance history")} · ${arNum(total)} ${I18n.lang === "ar" ? arCount(total, "تسجيل", "تسجيلين", "تسجيلات", "تسجيل") : plural(total, "record", "records")}</div>
     </div>
     <div class="modal-b">
       ${total ? `
@@ -5876,7 +5999,7 @@ UI.feeHistory = async function(studentId){
   const body = rows.length
     ? `<div class="tbl-wrap"><table><thead><tr><th>${T2("التاريخ", "Date")}</th><th>${T2("المبلغ", "Amount")}</th>
         <th>${T2("طريقة الدفع", "Method")}</th><th>${T2("ملاحظة", "Note")}</th></tr></thead><tbody>
-        ${rows.map(r => `<tr><td class="num">${esc(String(r.paid_at || "").slice(0,10))}</td>
+        ${rows.map(r => `<tr><td class="num">${esc(fmtDate(String(r.paid_at || "").slice(0,10)))}</td>
           <td class="num">${money(r.amount)}</td><td>${feeMethodLabel(r.method)}</td>
           <td>${esc(r.note || "—")}</td>
           <td class="num"><button class="btn btn-g btn-sm" onclick='App.receipt("${studentId}", ${JSON.stringify(r).replace(/'/g, "&#39;")})'>${T2("سند", "Receipt")}</button></td></tr>`).join("")}
@@ -5943,7 +6066,7 @@ UI.planAcademy = function(id, name, startISO, paidISO, gift, readOnly){
     </div>
     <div class="modal-b">
       <div class="seg" id="planTabs" style="margin-bottom:12px">
-        <button class="on" onclick="UI.planTab('sub', this)">${T2("الاشتراك", "Subscription")}</button>
+        <button class="on" onclick="UI.planTab('sub', this)">${T2("باقة النظام", "Plan")}</button>
         <button onclick="UI.planTab('staff', this)">${T2("الحسابات", "Accounts")}</button>
       </div>
       <div id="planTabSub">
@@ -5951,7 +6074,7 @@ UI.planAcademy = function(id, name, startISO, paidISO, gift, readOnly){
         <div class="auth-err" id="planErr"></div>
       </div>
       <div id="planTabStaff" class="hide">
-        <div class="card-s" style="margin-bottom:6px">${T2("بدّل باسورد، غيّر الصلاحية، أو وقّف حساب — من غير ما تدخل بحسابهم", "Reset a password, change a role or stop an account without signing in as them")}</div>
+        <div class="card-s" style="margin-bottom:6px">${T2("بدّل كلمة المرور، غيّر الصلاحية، أو وقّف حساب — من غير ما تدخل بحسابهم", "Reset a password, change a role or stop an account without signing in as them")}</div>
         <div class="auth-err" id="staffErr"></div>
         <div id="opStaff"><div class="hint">${T2("جارٍ التحميل…", "Loading…")}</div></div>
       </div>
@@ -5997,7 +6120,7 @@ UI.planPreview = function(){
   const end = addMonths(paid, gift);
   const bits = [];
   bits.push(T2("هيخلص في ", "Ends on ") + "<b>" + esc(fmtDate(end)) + "</b>");
-  if (gift > 0) bits.push(T2("منها ", "incl. ") + arNum(gift) + " " + T2("شهر هدية", "free month(s)"));
+  if (gift > 0) bits.push(T2("منها ", "incl. ") + arNum(gift) + " " + T2(arCount(gift, "شهر هدية", "شهرين هدية", "شهور هدية", "شهر هدية"), plural(gift, "free month", "free months")));
   if (start && start > todayISO()) bits.push(T2("هيبدأ في ", "Starts on ") + esc(fmtDate(start)));
   el.innerHTML = bits.join(" · ");
 };
@@ -6066,7 +6189,7 @@ UI.hardDelete = function(id){
       <div class="modal-s">${esc(nm)}</div>
     </div>
     <div class="modal-b">
-      <div class="hint">${T2("هيختفي " + esc(nm) + " من القوايم ومن الحسابات، ومش هيظهر في التقارير. الدفعات والحضور بتوعه بيفضلوا محفوظين في الداتابيز، ومجاميع الشهر بترجع زي ما كانت أول ما ترجّعه.", "They disappear from the lists and the totals, and drop out of the reports. Their payments and attendance stay in the database, and the month's figures come back exactly as they were the moment you restore them.")}</div>
+      <div class="hint">${T2("هيختفي " + esc(nm) + " من القوايم ومن الحسابات، ومش هيظهر في التقارير. الدفعات والحضور بتوعه بيفضلوا محفوظين، ومجاميع الشهر بترجع زي ما كانت أول ما ترجّعه.", "They disappear from the lists and the totals, and drop out of the reports. Their payments and attendance stay in the database, and the month's figures come back exactly as they were the moment you restore them.")}</div>
       <div class="hint" style="margin-top:8px">${T2("تقدر ترجّعه من شاشة السلة في أي وقت — مفيش مسح نهائي في البرنامج.", "You can restore them from the Trash screen at any time — nothing is erased permanently in this app.")}</div>
       <label class="switch-row" style="margin-top:14px">
         <input type="checkbox" id="hardOk" onchange="document.getElementById('hardBtn').disabled = !this.checked">
@@ -6096,7 +6219,7 @@ UI.groupModal = function(id){
       </div>
       <div class="row-2">
         <div class="field"><label>${T2("المادة / النشاط", "Subject")}</label><input class="inp" id="grSubject" value="${esc(g ? (g.subject_ar || g.sport_ar || "") : "")}"></div>
-        <div class="field"><label>${T2("المعلم", "{Teacher}")}</label><input class="inp" id="grCoach" value="${esc(g ? (g.coach_ar || "") : "")}"></div>
+        <div class="field"><label>${T2("ال{teacher}", "{Teacher}")}</label><input class="inp" id="grCoach" value="${esc(g ? (g.coach_ar || "") : "")}"></div>
       </div>
       <div class="row-2">
         <div class="field"><label>${T2("الاشتراك الشهري", "Monthly fee")}</label><input class="inp num" id="grFee" type="number" min="0" value="${g ? Number(g.fee || 0) : 0}"></div>
@@ -6276,7 +6399,7 @@ const RPT = {
       <div class="modal-b">
         <button class="btn btn-p" style="justify-content:center" onclick="UI.closeModal();RPT.exportXlsx('${kind}')">${T2("تنزيل Excel (.xlsx)", "Download Excel (.xlsx)")}</button>
         <button class="btn btn-g" style="justify-content:center" onclick="UI.closeModal();RPT.exportCsv('${kind}')">${T2("تنزيل CSV (.csv)", "Download CSV (.csv)")}</button>
-        <div class="hint">${T2("الملف يحتوي على", "The file contains")} <b class="num">${c.rows().length}</b> ${T2("صفاً", "rows")} · ${esc((S.academy && S.academy.slug) || "")}</div>
+        <div class="hint">${T2("الملف يحتوي على", "The file contains")} <b class="num">${arNum(c.rows().length)}</b> ${I18n.lang === "ar" ? arCount(c.rows().length, "صف", "صفين", "صفوف", "صفاً") : plural(c.rows().length, "row", "rows")} · ${esc((S.academy && S.academy.slug) || "")}</div>
       </div>
       <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("إغلاق", "Close")}</button></div>`);
   },
@@ -6388,12 +6511,12 @@ const RPT = {
         <div class="modal-s">${T2("لن يُضاف أي صف قبل تأكيدك", "Nothing is added before you confirm")}</div></div>
       <div class="modal-b">
         <div class="imp-sum">
-          <div class="it"><div class="v" style="color:#136B48">${ok.length}</div><div class="k">${T2("جاهز للإضافة", "ready")}</div></div>
-          <div class="it"><div class="v" style="color:#97352F">${bad.length}</div><div class="k">${T2("سيُتخطى", "skipped")}</div></div>
-          <div class="it"><div class="v">${checked.length}</div><div class="k">${T2("إجمالي الصفوف", "rows")}</div></div>
-          ${dupCount ? `<div class="it"><div class="v" style="color:#8A5A12">${dupCount}</div><div class="k">${T2("ممكن يكون مكرر", "possible duplicates")}</div></div>` : ""}
+          <div class="it"><div class="v" style="color:#136B48">${ok.length}</div><div class="k">${T2("جاهز للإضافة", "Ready")}</div></div>
+          <div class="it"><div class="v" style="color:#97352F">${bad.length}</div><div class="k">${T2("سيُتخطى", "Skipped")}</div></div>
+          <div class="it"><div class="v">${checked.length}</div><div class="k">${T2("إجمالي الصفوف", "Rows")}</div></div>
+          ${dupCount ? `<div class="it"><div class="v" style="color:#8A5A12">${dupCount}</div><div class="k">${T2("ممكن يكون مكرر", "Possible duplicates")}</div></div>` : ""}
         </div>
-        ${dupCount ? `<div class="hint" style="margin-bottom:8px">${T2("في " + arNum(dupCount) + " صف بنفس الاسم و{group} ورقم ولي الأمر لطالب موجود بالفعل — راجعهم قبل ما تضيف، لأن الاستيراد مش بيمنع التكرار.", arNum(dupCount) + " rows have the same name, {group} and parent number as a student you already have — check them before adding, because the import does not block duplicates.")}</div>` : ""}
+        ${dupCount ? `<div class="hint" style="margin-bottom:8px">${T2("في " + arNum(dupCount) + " " + arCount(dupCount, "صف", "صفين", "صفوف", "صفاً") + " بنفس الاسم و{group} ورقم ولي الأمر لطالب موجود بالفعل — راجعهم قبل ما تضيف، لأن الاستيراد مش بيمنع التكرار.", arNum(dupCount) + " rows have the same name, {group} and parent number as a student you already have — check them before adding, because the import does not block duplicates.")}</div>` : ""}
         <div class="tbl-wrap" style="max-height:320px;overflow:auto"><table>
           <thead><tr><th class="num">#</th>${(imp.cols || [{label:T2("الاسم","Name")},{label:T2("ال{group}","{Group}")},{label:T2("الاشتراك","Fee")}]).map(c => `<th>${c.label}</th>`).join("")}<th>${T2("الحالة", "Status")}</th></tr></thead>
           <tbody>${body}</tbody></table></div>
@@ -6417,7 +6540,7 @@ const RPT = {
       App.go(kind);
       toast(T2("تمت إضافة ", "Added ") + rows.length + T2(" {student}اً", " {students}"));
     } catch (e) {
-      err.textContent = errText(e) + " — " + T2("لم يُضف أي صف", "nothing was added");
+      err.textContent = errText(e) + " — " + T2("لم يُضف أي صف", "Nothing was added");
     } finally {
       busy(btn, false);
     }
@@ -6510,7 +6633,7 @@ RPT.register("groups", {
   ]),
   importCfg: {
     headers: () => [T2("اسم ال{group}", "{Group} name"), T2("الكود", "Code"), T2("المادة", "Subject"),
-                    T2("المعلم", "{Teacher}"), T2("الاشتراك", "Fee"), T2("السعة", "Capacity")],
+                    T2("ال{teacher}", "{Teacher}"), T2("الاشتراك الشهري", "Fee"), T2("السعة", "Capacity")],
     cols: [{ label: T2("ال{group}", "{Group}"), key: "name" },
            { label: T2("الكود", "Code"), key: "code" },
            { label: T2("الاشتراك", "Fee"), key: "fee" }],
@@ -6549,7 +6672,7 @@ RPT.register("groups", {
 RPT.register("fees", {
   sheetName: () => T2("الاشتراكات", "Fees"),
   headers: () => [T2("ال{student}", "{Student}"), T2("ال{group}", "{Group}"), T2("الشهر", "Month"),
-                  T2("المستحق", "Due"), T2("المدفوع", "Paid"), T2("المتبقي", "Left"),
+                  T2("المستحق", "Due"), T2("المدفوع", "Paid"), T2("المتبقي", "Remaining"),
                   T2("متأخرات سابقة", "Earlier arrears"), T2("الحالة", "Status")],
   rows: () => feeRows().map(x => {
     const st = x.student || {};
@@ -6692,13 +6815,23 @@ const DUPS = {
 /* ---------- 2. trash: one place that lists everything deleted ---------- */
 const TRASH = {
   kinds: {
-    students:            { table: "students",            ar: "لاعب",     en: "Student" },
-    groups:              { table: "groups",              ar: "فريق",     en: "Group" },
+    students:            { table: "students",            ar: null,        en: "Student" },
+    groups:              { table: "groups",              ar: null,        en: "Group" },
     payments:            { table: "payments",            ar: "دفعة",     en: "Payment" },
-    fee_periods:         { table: "fee_periods",         ar: "اشتراك شهر", en: "Fee month" },
+    fee_periods:         { table: "fee_periods",         ar: "شهر اشتراك", en: "Fee month" },
     attendance_sessions: { table: "attendance_sessions", ar: "حصة",      en: "Session" }
   },
-  label(kind){ const k = this.kinds[kind]; return k ? T2(k.ar, k.en) : kind; }
+  label(kind){
+    /* the academy's own words, not fixed ones: a teaching centre must not read "player".
+       English keeps one word for each thing, as the terminology table decides. */
+    const EN = { students: "Student", groups: "Group", attendance_sessions: "Session" };
+    if (I18n.lang !== "ar" && EN[kind]) return EN[kind];
+    if (kind === "students") return VOC.get("student");
+    if (kind === "groups") return VOC.get("group");
+    if (kind === "attendance_sessions") return VOC.get("session");
+    const k = this.kinds[kind];
+    return k ? T2(k.ar, k.en) : kind;
+  }
 };
 
 DB.softDelete = async function(table, id, on){
@@ -6837,7 +6970,7 @@ const PRINT = {
     const c = RPT.cfg(kind);
     const head = c.headers();
     const rows = c.rows();
-    const academy = (S.academy && S.academy.name_ar) || "درب";
+    const academy = S.academy ? (I18n.lang === "ar" ? (S.academy.name_ar || S.academy.name_en) : (S.academy.name_en || S.academy.name_ar)) : T2("درب", "Darb");
     const logo = (S.academy && S.academy.id && window.Logo) ? Logo.url(S.academy.id) : "";
     const esc2 = v => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const filters = (RPT.filterLine ? RPT.filterLine(kind) : "");
@@ -6853,7 +6986,7 @@ const PRINT = {
       </div>
       <table><thead><tr>${head.map(h => `<th>${esc2(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
       <div class="p-foot"><span>${esc2(academy)} — ${T2("درب لإدارة الأكاديميات", "Darb Academy Suite")} · ${T2("الإصدار", "Version")} ${esc2(VERSION)} · ${esc2(buildTimeLabel())}</span>
-        <span class="p-num">${esc2((S.profile && S.profile.name_ar) || "")}</span></div>`;
+        <span class="p-num">${esc2(S.profile ? (I18n.lang === "ar" ? (S.profile.name_ar || S.profile.name_en) : (S.profile.name_en || S.profile.name_ar)) : "")}</span></div>`;
     return rows.length;
   },
   go(kind){
@@ -6976,7 +7109,7 @@ R.payments = function(){
       <td><div class="strong">${esc(nm)}</div><div class="t-sub">${esc((r.fee_periods && monthLabel(r.fee_periods.period)) || "")}</div></td>
       <td class="num">${money(r.amount)}</td>
       <td class="hide-sm">${esc(payMethodName(r.method))}</td>
-      <td class="hide-sm num" dir="ltr">${esc(String(r.paid_at || "").slice(0,10))}</td>
+      <td class="hide-sm num">${esc(fmtDate(String(r.paid_at || "").slice(0,10)))}</td>
       <td class="num">${can("fees.edit") ? `<button class="icon-sm danger" onclick="App.delPayment('${r.id}')" title="${T2("حذف", "Delete")}">${IC.trash}</button>` : ""}</td>
     </tr>`;
   }).join("");
@@ -6984,15 +7117,15 @@ R.payments = function(){
   $("#s-payments").innerHTML = `
   <div class="sec-head">
     <div><div class="sec-title">${I18n.d.page.payments[0]}</div>
-      <div class="sec-sub">${arNum((P.rows || []).length)} ${T2("دفعة", "payments")} · ${money(total)}</div></div>
+      <div class="sec-sub">${arNum((P.rows || []).length)} ${T2(arCount((P.rows||[]).length, "دفعة", "دفعتين", "دفعات", "دفعة"), plural((P.rows||[]).length, "payment", "payments"))} · ${money(total)}</div></div>
     <div class="sec-actions">${reportBar("payments")}</div>
   </div>
   <div class="card">
     <div class="card-h fbar">
       <label class="fl" style="flex:1 1 100%">${T2("بحث", "Search")}
         <input class="inp" style="width:100%" value="${esc(P.q || "")}" placeholder="${T2("اسم ال{student}", "Student name")}" oninput="App.payFilter('q', this.value)"></label>
-      <label class="fl">${T2("من", "From")}<input class="inp" type="date" value="${esc(P.from)}" onchange="App.payFilter('from', this.value)"></label>
-      <label class="fl">${T2("إلى", "To")}<input class="inp" type="date" value="${esc(P.to)}" onchange="App.payFilter('to', this.value)"></label>
+      <label class="fl">${T2("من تاريخ", "From")}<input class="inp" type="date" value="${esc(P.from)}" onchange="App.payFilter('from', this.value)"></label>
+      <label class="fl">${T2("إلى تاريخ", "To")}<input class="inp" type="date" value="${esc(P.to)}" onchange="App.payFilter('to', this.value)"></label>
       <label class="fl">${T2("الطريقة", "Method")}
         <select class="inp" onchange="App.payFilter('method', this.value)">
           <option value="all" ${P.method === "all" ? "selected" : ""}>${T2("الكل", "All")}</option>
@@ -7002,7 +7135,7 @@ R.payments = function(){
     </div>
     <div class="tbl-wrap"><table>
       <thead><tr><th>${T2("ال{student}", "{Student}")}</th><th class="num">${T2("المبلغ", "Amount")}</th>
-        <th class="hide-sm">${T2("الطريقة", "Method")}</th><th class="hide-sm num">${T2("التاريخ", "Date")}</th><th></th></tr></thead>
+        <th class="hide-sm">${T2("الطريقة", "Method")}</th><th class="hide-sm num">${T2("التاريخ", "Date")}</th><th class="sr">${T2("إجراءات", "Actions")}</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="5"><div class="empty">${T2("لا توجد دفعات في هذه الفترة", "No payments in this range")}</div></td></tr>`}</tbody>
     </table></div>
   </div>`;
@@ -7039,7 +7172,7 @@ App.restoreAll = async function(kind){
   if (roBlock()) return;
   const items = (S.trash || []).filter(x => !kind || x.kind === kind);
   if (!items.length) return;
-  if (!confirm(T2("هيترجع " + items.length + " عنصر. تكمل؟", "Restore " + items.length + " items?"))) return;
+  if (!confirm(T2("هيترجع " + arNum(items.length) + " " + arCount(items.length, "عنصر", "عنصرين", "عناصر", "عنصر") + ". تكمل؟", "Restore " + items.length + " " + plural(items.length, "item", "items") + "?"))) return;
   let ok = 0; const skipped = [];
   for (const it of items){
     try { await DB.restore(it.kind, it.id); ok++; }
@@ -7047,10 +7180,10 @@ App.restoreAll = async function(kind){
   }
   await DB.loadAll(); await DB.loadBalances(); await App.trashLoad();
   R.students(); R.groups();
-  if (!skipped.length){ toast(T2("رجع الكل — " + ok + " عنصر", "Restored all " + ok + " items")); return; }
+  if (!skipped.length){ toast(T2("رجع الكل — " + arNum(ok) + " " + arCount(ok, "عنصر", "عنصرين", "عناصر", "عنصر"), "Restored all " + ok + " items")); return; }
   /* never half-fail in silence: say exactly how many came back and why the rest did not */
   UI.openModal(`
-    <div class="modal-h"><div class="modal-t">${T2("رجع " + ok + " من " + items.length, "Restored " + ok + " of " + items.length)}</div>
+    <div class="modal-h"><div class="modal-t">${T2("رجع " + arNum(ok) + " من " + arNum(items.length), "Restored " + ok + " of " + items.length)}</div>
       <div class="modal-s">${T2("الباقي ما رجعش، والسبب مكتوب جنبه", "The rest did not come back, with the reason beside each")}</div></div>
     <div class="modal-b">${skipped.map(x => `<div class="hint" style="margin-bottom:8px"><b>${esc(TRASH.label(x.item.kind))} · ${esc(x.item.title)}</b><br>${esc(x.why)}</div>`).join("")}</div>
     <div class="modal-f"><button class="btn btn-g" onclick="UI.closeModal()">${T2("تمام", "Got it")}</button></div>`);
@@ -7069,8 +7202,8 @@ R.trash = function(){
   }
   if (S.noTrash){
     $("#s-trash").innerHTML = `<div class="sec-head"><div><div class="sec-title">${I18n.d.page.trash[0]}</div></div></div>
-      ${emptyState(T2("السلة محتاجة تحديث الداتابيز", "The trash needs the database update"),
-        T2("شغّل ملف الـ SQL الجديد (القسم ١١) وبعدها السلة هتشتغل. لحد ما تشغّله، البرنامج شغال عادي بس مفيش سلة ولا حذف قابل للاسترجاع.",
+      ${emptyState(T2("السلة محتاجة تحديث قاعدة البيانات", "The trash needs the database update"),
+        T2("شغّل ملف SQL الجديد (القسم ١١) وبعدها السلة هتشتغل. لحد ما تشغّله، البرنامج شغال عادي بس مفيش سلة ولا حذف قابل للاسترجاع.",
            "Run the new SQL card (section 11) and the trash starts working. Until then the app works normally, without a trash and without restorable deletes."), "", "", IC.alert)}`;
     return;
   }
@@ -7078,7 +7211,7 @@ R.trash = function(){
   const rows = items.map(x => `<tr>
       <td><span class="pill p-grey"><i></i>${esc(TRASH.label(x.kind))}</span></td>
       <td><div class="strong">${esc(x.title)}</div><div class="t-sub">${esc(x.sub || "")}</div></td>
-      <td class="hide-sm num" dir="ltr">${esc(String(x.at || "").slice(0,16).replace("T"," "))}</td>
+      <td class="hide-sm num">${esc(fmtStamp(x.at))}</td>
       <td class="num"><button class="btn btn-g btn-sm" onclick="App.restoreItem('${x.kind}','${x.id}')">${T2("استرجاع", "Restore")}</button></td>
     </tr>`).join("");
   $("#s-trash").innerHTML = `
@@ -7095,7 +7228,7 @@ R.trash = function(){
   <div class="card">
     <div class="tbl-wrap"><table>
       <thead><tr><th>${T2("النوع", "Type")}</th><th>${T2("العنصر", "Item")}</th>
-        <th class="hide-sm num">${T2("تاريخ الحذف", "Deleted")}</th><th></th></tr></thead>
+        <th class="hide-sm num">${T2("تاريخ الحذف", "Deleted")}</th><th class="sr">${T2("إجراءات", "Actions")}</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="4"><div class="empty">${T2("السلة فاضية", "The trash is empty")}</div></td></tr>`}</tbody>
     </table></div>
   </div>
@@ -7110,11 +7243,11 @@ R.trash = function(){
         <td>${esc(TRASH.label(e.table_name) || e.table_name)}</td>
         <td>${esc(e.label || "—")}</td>
         <td>${esc(e.actor_name || "—")}</td>
-        <td class="hide-sm num" dir="ltr">${esc(String(e.created_at || "").slice(0,16).replace("T"," "))}</td>
+        <td class="hide-sm num">${esc(fmtStamp(e.created_at))}</td>
       </tr>`).join("")}</tbody></table></div>
   </div>` : ""}
-  ${(S.profile && S.profile.is_operator) ? `<div class="hint" style="margin-top:10px">${T2("دي سلة الأكاديمية: اللاعبين والدفعات والحصص جوّاها. الأكاديميات نفسها ليها سلة تانية عند المشغّل، في لوحة المشغّل.", "This is the academy's trash: students, payments and sessions inside it. Academies themselves have their own trash on the operator dashboard.")}</div>` : ""}
-  <div class="hint" style="margin-top:10px">${T2("الحذف مبيّمسحش حاجة من الداتابيز: الدفعة أو ال{student} بيتشال من الحسابات والقوايم بس، ويرجع زي ما كان بالزرار. عشان كده الأرقام بتتغيّر مع الحذف وترجع مع الاسترجاع.", "Nothing is erased from the database: a payment or a {student} leaves the totals and the lists, and the button puts it back exactly as it was. That is why the figures change on delete and return on restore.")}</div>`;
+  ${(S.profile && S.profile.is_operator) ? `<div class="hint" style="margin-top:10px">${T2("دي سلة الأكاديمية: ال{students} والدفعات وال{sessions} جوّاها. الأكاديميات نفسها ليها سلة تانية عند المشغّل، في لوحة المشغّل.", "This is the academy's trash: {students}, payments and {sessions} inside it. Academies themselves have their own trash on the operator dashboard.")}</div>` : ""}
+  <div class="hint" style="margin-top:10px">${T2("الحذف مبيتمسحش حاجة: الدفعة أو ال{student} بيتشال من الحسابات والقوايم بس، ويرجع زي ما كان بالزرار. عشان كده الأرقام بتتغيّر مع الحذف وترجع مع الاسترجاع.", "Nothing is erased: a payment or a {student} leaves the totals and the lists, and the button puts it back exactly as it was. That is why the figures change on delete and return on restore.")}</div>`;
 };
 
 /* ---------- 9. merge two students ---------- */
@@ -7146,7 +7279,7 @@ UI.mergePreview = function(){
   const a = S.students.find(x => x.id === A.value), b = S.students.find(x => x.id === B.value);
   if (!a || !b || a.id === b.id){ box.textContent = T2("اختار اتنين مختلفين", "Pick two different students"); return; }
   const line = st => `<div style="margin-bottom:6px"><b>${esc(st.name_ar || st.name_en)}</b> · ${esc(groupName(groupById(st.group_id)))}
-    · <span dir="ltr">${esc(st.phone || "—")}</span> · ${T2("عليه", "owes")} ${money(owes(st.id))}</div>`;
+    · <span dir="ltr">${esc(st.phone || "—")}</span> · ${T2("عليه", "Owes")} ${money(owes(st.id))}</div>`;
   box.innerHTML = line(a) + line(b) +
     `<div style="margin-top:6px">${T2("كل الدفعات والاشتراكات والحضور هتتنقل للباقي، والتاني هيروح للسلة.", "Every payment, fee month and attendance mark moves to the survivor; the other goes to the trash.")}</div>`;
 };
@@ -7258,7 +7391,7 @@ App.purgeAcademy = async function(id, slug){
   const typed = ($("#purgeSlug").value || "").trim().toLowerCase();
   if (err) err.textContent = "";
   if (typed !== String(slug).toLowerCase()){
-    if (err) err.textContent = T2("الاسم المختصر غير مطابق — اكتبه زي ما هو: " + slug, "That does not match — type it exactly: " + slug);
+    if (err) err.textContent = T2("الرابط المختصر غير مطابق — اكتبه زي ما هو: " + slug, "That does not match — type it exactly: " + slug);
     return;
   }
   busy(btn, true, T2("جارٍ الحذف النهائي…", "Deleting for good…"));
@@ -7317,12 +7450,12 @@ App.readBackup = function(file){
     const n = k => (t[k] || []).length;
     UI.openModal(`
       <div class="modal-h"><div class="modal-t">${T2("استرجاع من نسخة احتياطية", "Restore from a backup")}</div>
-        <div class="modal-s">${esc(String(data.exported_at || "").slice(0,16).replace("T"," "))}</div></div>
+        <div class="modal-s">${esc(fmtStamp(data.exported_at))}</div></div>
       <div class="modal-b">
         <div class="hint">${T2("الملف فيه:", "The file holds:")}</div>
         <ul class="warn-list" style="margin-top:6px">
-          <li>${arNum(n("students"))} ${T2("{student}", "{students}")} · ${arNum(n("groups"))} ${T2("{group}", "{groups}")}</li>
-          <li>${arNum(n("fee_periods"))} ${T2("شهر اشتراك", "fee months")} · ${arNum(n("payments"))} ${T2("دفعة", "payments")}</li>
+          <li>${countOf(n("students"), "students")} · ${countOf(n("groups"), "groups")}</li>
+          <li>${arNum(n("fee_periods"))} ${T2(arCount(n("fee_periods"), "شهر اشتراك", "شهرين اشتراك", "شهور اشتراك", "شهر اشتراك"), "fee " + plural(n("fee_periods"), "month", "months"))} · ${arNum(n("payments"))} ${T2(arCount(n("payments"), "دفعة", "دفعتين", "دفعات", "دفعة"), plural(n("payments"), "payment", "payments"))}</li>
           <li>${arNum(n("attendance_sessions"))} ${T2("حصة", "sessions")} · ${arNum(n("attendance_marks"))} ${T2("تسجيل حضور", "attendance marks")}</li>
         </ul>
         <div class="hint" style="margin-top:10px">${T2("الاسترجاع بيضيف اللي مش موجود وبيحدّث اللي موجود بنفس الرقم — مش بيمسح حاجة. البيانات بترجع لنفس الأكاديمية اللي انت فيها دلوقتي.", "Restoring adds what is missing and updates what already exists by id — it deletes nothing. The data lands in the academy you are signed into now.")}</div>
@@ -7379,7 +7512,7 @@ App.restoreBackup = async function(){
 /* ---------- 15. receipt + statement ---------- */
 PRINT.doc = function(title, subtitle, bodyHtml){
   this.mount();
-  const academy = (S.academy && S.academy.name_ar) || "درب";
+  const academy = S.academy ? (I18n.lang === "ar" ? (S.academy.name_ar || S.academy.name_en) : (S.academy.name_en || S.academy.name_ar)) : T2("درب", "Darb");
   const logo = (S.academy && S.academy.id && window.Logo) ? Logo.url(S.academy.id) : "";
   const esc2 = v => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   document.getElementById("printArea").innerHTML = `
@@ -7393,7 +7526,7 @@ PRINT.doc = function(title, subtitle, bodyHtml){
     </div>
     ${bodyHtml}
     <div class="p-foot"><span>${esc2(academy)} — ${T2("درب لإدارة الأكاديميات", "Darb Academy Suite")} · ${T2("الإصدار", "Version")} ${esc2(VERSION)} · ${esc2(buildTimeLabel())}</span>
-      <span class="p-num">${esc2((S.profile && S.profile.name_ar) || "")}</span></div>`;
+      <span class="p-num">${esc2(S.profile ? (I18n.lang === "ar" ? (S.profile.name_ar || S.profile.name_en) : (S.profile.name_en || S.profile.name_ar)) : "")}</span></div>`;
   setTimeout(() => window.print(), 150);
 };
 
@@ -7436,7 +7569,7 @@ App.statement = async function(studentId){
     `<div style="display:flex;gap:6mm;margin-bottom:5mm;font-size:9.5pt">
        <div>${T2("المستحق", "Due")}: <b>${money(due)}</b></div>
        <div>${T2("المدفوع", "Paid")}: <b>${money(paid)}</b></div>
-       <div>${T2("المتبقي", "Left")}: <b>${money(left)}</b></div>
+       <div>${T2("المتبقي", "Remaining")}: <b>${money(left)}</b></div>
      </div>
      <table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead>
      <tbody>${body.length ? body.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")
@@ -7472,26 +7605,28 @@ const ParentPage = {
     }
     const att = d.attendance || {};
     const rate = att.total ? Math.round(((Number(att.present) + Number(att.late)) / Number(att.total)) * 100) : 0;
-    const pays = (d.payments || []).map(p => `<tr>
-        <td class="num" dir="ltr">${esc(String(p.date || "").slice(0,10))}</td>
+    const pays = (d.last_payments || d.payments || []).map(p => `<tr>
+        <td class="num">${esc(fmtDate(String(p.date || "").slice(0,10)))}</td>
         <td class="num">${money(p.amount)}</td>
         <td>${esc(payMethodName(p.method))}</td></tr>`).join("");
     const last = (d.last_sessions || []).map(x => `<tr>
-        <td class="num" dir="ltr">${esc(String(x.date || "").slice(0,10))}</td>
+        <td class="num">${esc(fmtDate(String(x.date || "").slice(0,10)))}</td>
         <td><span class="pill ${x.status === "p" ? "p-green" : x.status === "l" ? "p-gold" : "p-red"}"><i></i>${attLabel(x.status)}</span></td></tr>`).join("");
     host.innerHTML = `
       <div class="pp-wrap">
         <div class="pp-card">
-          <div class="pp-acad">${esc(d.academy || "")}</div>
-          <div class="pp-t">${esc(d.student || "")}</div>
-          <div class="pp-s">${esc(d.group || "")}</div>
+          <div class="pp-acad" dir="auto">${esc(typeof d.academy === "object" && d.academy
+            ? (I18n.lang === "ar" ? (d.academy.name_ar || d.academy.name_en) : (d.academy.name_en || d.academy.name_ar))
+            : (d.academy || ""))}</div>
+          <div class="pp-t" dir="auto">${esc(d.student || "")}</div>
+          <div class="pp-s" dir="auto">${esc(d.group || "")}</div>
           <div class="pp-kpis">
-            <div class="pp-k"><span>${T2("المتبقي", "Left")}</span><b>${money(d.balance)}</b></div>
+            <div class="pp-k"><span>${T2("المتبقي", "Remaining")}</span><b>${money(d.balance)}</b></div>
             <div class="pp-k"><span>${T2("المدفوع", "Paid")}</span><b>${money(d.paid_total)}</b></div>
-            <div class="pp-k"><span>${T2("الحضور", "Attendance")}</span><b>${arNum(rate)}%</b></div>
+            <div class="pp-k"><span>${T2("الحضور", "Attendance")}</span><b>${arNum(rate)}${I18n.lang === "ar" ? "٪" : "%"}</b></div>
           </div>
-          <div class="pp-sec">${T2("آخر الحصص", "Recent sessions")}</div>
-          <table class="pp-tbl"><tbody>${last || `<tr><td>${T2("مفيش حصص مسجّلة", "No sessions yet")}</td></tr>`}</tbody></table>
+          <div class="pp-sec">${T2("آخر ال{sessions}", "Recent {sessions}")}</div>
+          <table class="pp-tbl"><tbody>${last || `<tr><td>${T2("مفيش {sessions} مسجّلة", "No {sessions} yet")}</td></tr>`}</tbody></table>
           <div class="pp-sec">${T2("آخر الدفعات", "Recent payments")}</div>
           <table class="pp-tbl"><tbody>${pays || `<tr><td>${T2("مفيش دفعات", "No payments yet")}</td></tr>`}</tbody></table>
           <div class="pp-foot">${T2("دي صفحة للعرض بس — للاستفسار كلّم الأكاديمية.", "This page is read-only — contact the academy with any question.")}</div>
